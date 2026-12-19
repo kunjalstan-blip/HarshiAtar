@@ -326,7 +326,7 @@ function home(){
  ${pend.length?`<section class="sec"><h2>New from your coach</h2><div class="rounds">${pend.map(b=>`<button class="rd now" data-b="${esc(b.id)}"><span class="n">★</span><span><b>${esc(b.t)}</b><span>${b.qs.length} question${b.qs.length>1?"s":""} written from your answers · 2 min</span></span></button>`).join("")}</div></section>`:""}
  <section class="sec"><h2>The grill</h2><div class="rounds">${ROUNDS.map((r,i)=>{
   const st=S.done[r.id]?"done":r===nx?"now":unlocked(i)?"":"lock";
-  return`<button class="rd ${st}" data-r="${r.id}" ${st==="lock"?"aria-disabled=true":""}><span class="n">${S.done[r.id]?"✓":i+1}</span><span><b>${esc(r.t)}</b><span>${esc(r.s)} · ${r.m} min${st==="lock"?" · finish the round before":""}${S.done[r.id]?" · tap to redo":""}</span></span></button>`}).join("")}
+  return`<button class="rd ${st}" data-r="${r.id}" ${st==="lock"?"aria-disabled=true":""}><span class="n">${S.done[r.id]?"✓":i+1}</span><span><b>${esc(r.t)}</b><span>${esc(r.s)} · ${r.m} min${st==="lock"?" · finish the round before":""}${S.done[r.id]?" · tap to review or change answers":""}</span></span></button>`}).join("")}
   <button class="rd ${dn>=3?"":"lock"}" data-r="wk"><span class="n">↻</span><span><b>Weekly check-in</b><span>${dn>=3?(lastC?"Last one "+days(lastC.d,today())+" days ago · "+S.checkins.length+" done":"Do one every Sunday"):"Unlocks after Round 3"}</span></span></button>
  </div></section>
  <section class="sec"><div class="tiles">
@@ -356,27 +356,36 @@ function startRound(id){
 function advance(stay){
  const p=S.pos;if(!stay)p.i++;
  p.fb=null;sel=[];tries=0;
- while(p.i<p.list.length){const q=QM[p.list[p.i]];if(!q.if||q.if(S))break;p.i++}
+ while(p.i<p.list.length){const q=QM[p.list[p.i]];if(!q.if||q.if(S))break;
+  const st=p.r==="wk"&&q.id[0]==="w"?S.wk:S.ans;if(q.k!=="quiz")delete st[q.id];p.i++}
  save();
  if(p.i>=p.list.length)return finish();
  V="q";qv();
 }
+function prevIdx(){const p=S.pos;for(let j=p.i-1;j>=0;j--){const q=QM[p.list[j]];if(q&&(!q.if||q.if(S)))return j}return-1}
+function goBack(){const p=S.pos,j=prevIdx();if(j<0)return;p.i=j;p.fb=null;p.draft="";tries=0;save();qv()}
+function quizLocked(q){const p=S.pos;return q.k==="quiz"&&((p.qa&&p.qa[q.id]!==undefined)||(p.r!=="rv"&&p.r!=="wk"&&!S.review.includes(q.id)&&S.ans[q.id]!==undefined))}
 function qv(){
- const p=S.pos,q=QM[p.list[p.i]],R=rnd(p.r);
+ const p=S.pos,q=QM[p.list[p.i]],R=rnd(p.r),prev=A(q.id),lock=quizLocked(q);
  const pct=Math.round(p.i/p.list.length*100);
+ if(!p.fb&&q.k==="multi")sel=Array.isArray(prev)?prev.filter(i=>i<q.o.length):[];
+ const chosen=lock?(p.qa&&p.qa[q.id]!==undefined?p.qa[q.id]:S.ans[q.id]):undefined;
  let body="";
- if(q.k==="mc"||q.k==="quiz")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(optT(o))}</button>`).join("")}</div>`;
- else if(q.k==="rate")body=`<div class="rate">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
- else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="false">${esc(optT(o))}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">Done</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
- else if(q.k==="free")body=`<label for="fIn" class="muted small">${esc(q.hint||"Type your answer. Honest beats perfect.")}</label><textarea id="fIn" rows="4" maxlength="1200">${esc(p.draft||"")}</textarea><div id="grill"></div><div class="row"><button class="btn" id="fGo">Submit</button></div>`;
+ if(q.k==="quiz")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op${lock&&i===q.a?" right":lock&&i===chosen?" wrong":""}" data-i="${i}"${lock?" disabled":""}>${esc(optT(o))}</button>`).join("")}</div>`;
+ else if(q.k==="mc")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${prev===i}">${esc(optT(o))}</button>`).join("")}</div>`;
+ else if(q.k==="rate")body=`<div class="rate">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${prev===i}">${esc(o)}</button>`).join("")}</div>`;
+ else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(optT(o))}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">${sel.length&&!p.fb?"Save":"Done"}</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
+ else if(q.k==="free")body=`<label for="fIn" class="muted small">${esc(q.hint||"Type your answer. Honest beats perfect.")}</label><textarea id="fIn" rows="4" maxlength="1200">${esc(p.draft||(typeof prev==="string"?prev:""))}</textarea><div id="grill"></div><div class="row"><button class="btn" id="fGo">${typeof prev==="string"&&!p.fb?"Save":"Submit"}</button></div>`;
  else if(q.k==="info")body=`<p class="info">${esc(q.t)}</p><div class="row"><button class="btn" id="iGo">Got it</button></div>`;
+ const back=prevIdx()>=0;
  $("app").innerHTML=`<section id="qv"><div class="rt"><span>${esc(R.t)}</span><span>${p.i+1} of ${p.list.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
-  <h2>${esc(q.q)}</h2>${body}<div id="fbx"></div>
-  <div class="row"><button class="btn ghost" id="qHome">Save and exit</button></div></section>`;
+  <h2>${esc(q.q)}</h2>${prev!==undefined&&!lock&&!p.fb&&q.k!=="info"?`<p class="muted small" id="prevNote" style="margin:-8px 0 12px">Your earlier answer is selected. Change it or keep it.</p>`:""}${body}<div id="fbx"></div>
+  <div class="row">${back?`<button class="btn alt" id="qBack">Back</button>`:""}<button class="btn ghost" id="qHome">Save and exit</button></div></section>`;
  window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
- $("qHome").onclick=home;
+ $("qHome").onclick=home;if(back)$("qBack").onclick=goBack;
+ if(lock){if(!p.fb)p.fb={msg:`<b>Already answered${chosen===q.a?" — you got it.":"."}</b> ${esc(q.why)}`,xp:0,locked:1};showFb(p.fb);return}
  if(q.k==="mc"||q.k==="rate"||q.k==="quiz")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(q,+b.dataset.i,b));
- if(q.k==="multi"){document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+ if(q.k==="multi"){document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{if(p.fb)return;const i=+b.dataset.i;
   if(sel.includes(i))sel=sel.filter(x=>x!==i);else{if(q.max&&sel.length>=q.max){$("mNote").textContent="Max "+q.max+" — untick one first";return}sel.push(i)}
   b.setAttribute("aria-pressed",sel.includes(i))});
   $("mDone").onclick=()=>{if(!sel.length){$("mNote").textContent="Pick at least one";return}answer(q,sel.slice())}}
@@ -408,9 +417,10 @@ function freeReply(v,q){
 function answer(q,v,btn){
  const p=S.pos;if(p.fb)return;
  const wk=p.r==="wk"&&q.id[0]==="w",store=wk?S.wk:S.ans;
- const first=wk||store[q.id]===undefined,wasRev=S.review.includes(q.id);
+ const first=store[q.id]===undefined,wasRev=S.review.includes(q.id);
  let xp=0,msg="";
  if(q.k==="quiz"){
+  p.qa=p.qa||{};p.qa[q.id]=v;
   const ok=v===q.a;S.quiz[q.id]={ok,n:((S.quiz[q.id]||{}).n||0)+1};
   if(ok)S.review=S.review.filter(x=>x!==q.id);else if(!S.review.includes(q.id))S.review.push(q.id);
   xp=ok?15:5;
@@ -426,7 +436,7 @@ function answer(q,v,btn){
   else if(q.k==="multi"){const rs=v.map(i=>q.o[i]&&q.o[i].r).filter(Boolean);msg=esc(rs.length?rs.slice(0,3).join(" "):q.r||"Got it.")}
   else if(q.k==="free")msg=esc(freeReply(v,q));
   else msg="";
-  if(btn)btn.setAttribute("aria-pressed","true");
+  if(btn)document.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===btn));
   document.querySelectorAll(".op").forEach(b=>b.disabled=true);
  }
  if(!first)xp=0;
@@ -449,9 +459,9 @@ function ackFor(q,v){
  return"Got it.";
 }
 function showFb(fb){
- const x=$("fbx");if(!x)return;
- x.innerHTML=`<div class="fb">${fb.xp?`<span class="xpg">+${fb.xp} XP</span> `:""}<span id="fbMsg">${fb.msg}</span><div class="row"><button class="btn" id="nGo">Next</button></div></div>`;
- $("nGo").onclick=()=>advance();$("nGo").focus({preventScroll:true});
+ const x=$("fbx");if(!x)return;$("prevNote")?.remove();
+ x.innerHTML=`<div class="fb">${fb.xp?`<span class="xpg">+${fb.xp} XP</span> `:""}<span id="fbMsg">${fb.msg}</span><div class="row"><button class="btn" id="nGo">Next</button>${fb.locked||!S.pos||["quiz","info"].includes(QM[S.pos.list[S.pos.i]].k)?"":`<button class="btn alt" id="fbChg">Change answer</button>`}</div></div>`;
+ $("nGo").onclick=()=>advance();const ch=$("fbChg");if(ch)ch.onclick=()=>{S.pos.fb=null;save();qv()};$("nGo").focus({preventScroll:true});
  const fe=$("fGo");if(fe)fe.disabled=true;const md=$("mDone");if(md)md.disabled=true;
 }
 function finish(){
