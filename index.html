@@ -82,6 +82,15 @@ main{padding:22px 0 40px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .info{font-size:18px;background:var(--soft);padding:16px 18px;border-radius:18px}
 .grill{color:var(--coral);font-weight:700;margin-top:8px}
+.road h2{font-size:clamp(26px,5vw,34px);margin:4px 0 10px}.road h3{font-size:21px;margin:24px 0 8px}
+.goals{display:flex;flex-wrap:wrap;gap:8px}.goals .op{width:auto;padding:10px 14px;font-size:15px;border-radius:999px}
+.subj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.sj{border-radius:16px;padding:14px;background:var(--soft);border-left:6px solid var(--line)}.sj b{font-family:Outfit,sans-serif;font-size:18px;display:block}
+.sj p{margin:6px 0 0;font-size:14px;color:var(--mut)}.sj .tg{font-size:13px;font-weight:700}
+.sj.must{border-left-color:var(--coral)}.sj.must .tg{color:var(--coral)}.sj.rec{border-left-color:var(--brand)}.sj.rec .tg{color:var(--brand)}
+.sj.bonus{border-left-color:var(--sun)}.sj.pick{border-left-color:var(--ok)}.sj.pick .tg{color:var(--ok)}
+.crs{display:grid;gap:10px}.cr{border:2px solid var(--line);border-radius:16px;padding:14px}.cr b{display:block;font-size:17px}.cr p{margin:6px 0}.cr a{color:var(--brand);font-weight:700}
+.tl ul{margin:4px 0 0;padding-left:18px}.rcard{background:var(--brand);color:#fff}.rcard span{color:#fff;opacity:.9}
 .lesson{background:color-mix(in srgb,var(--sun) 22%,var(--card));border-radius:18px;padding:16px 18px;margin:0 0 16px;font-size:18px}
 .lesson b{font-family:Outfit,sans-serif;display:block;margin-bottom:4px}.lesson p{margin:0}
 .lesson+.opts{margin-top:0}
@@ -267,11 +276,124 @@ const CHECK={id:"wk",t:"Weekly check-in",s:"3 minutes. Every Sunday.",m:3,qs:[
  {id:"w7",k:"mc",q:"Next week’s focus:",o:["Maths","Science","English","A test or assignment coming up","Just keep the routine"]}
 ]};
 
+/* ---------- road map: Queensland pathways (entry info checked Dec 2026, for 2026–27 entry) ---------- */
+const UQ_BONUS="UQ adds 2 bonus ranks for Specialist Maths (C or better) and 2 for a language other than English, up to 5 in total — and that counts toward UQ’s medicine entry too.";
+const GOALS=[
+ {id:"doctor",t:"Doctor",aim:"99+",need:"UQ medicine needs at least 95 plus UCAT and interview; Griffith’s school-leaver pathway has needed about 99.85.",
+  subj:[["English","must","Every course needs it, and you must pass it for an ATAR."],["Mathematical Methods","must","JCU needs it, and so does UQ Biomedical Science, the usual first degree for UQ medicine."],["Chemistry","must","JCU needs it; it’s the base of every medical degree."],["Biology","rec","Not always required, but recommended and it makes uni anatomy and physiology much easier."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject. The best 5 count, so this is insurance."]],
+  tests:["UCAT in Year 12 (July–early August) for UQ, and optional for Griffith","Interviews (UQ, JCU, Bond)","Bond’s own medicine test, if you apply there"],
+  courses:[
+   {n:"Doctor of Medicine — provisional entry",u:"UQ (Brisbane)",d:"Get a guaranteed medicine place straight from school: do a 3-year UQ degree first (like Biomedical Science) with a GPA of 5.0 and two set science courses, then move into medicine.",r:"Year 12 English; minimum adjusted ATAR 95 (2026 entry); UCAT; interview.",l:"https://study.uq.edu.au/admissions/doctor-medicine"},
+   {n:"Bachelor of Medical Science → Doctor of Medicine",u:"Griffith (Gold Coast)",d:"A 2-year fast-track degree that leads into Griffith’s medicine if you keep a GPA of 5.5.",r:"English; ATAR is the main selection tool (about 99.85 in recent years); UCAT optional.",l:"https://www148.griffith.edu.au/programs-courses/Program/1280/Overview/Domestic"},
+   {n:"Bachelor of Medicine, Bachelor of Surgery",u:"JCU (Townsville or Cairns)",d:"Six years, straight in from school — no second degree.",r:"English, Maths Methods and Chemistry; written application, school-predicted results and interview; no fixed ATAR cut-off. Apply to QTAC and JCU by 30 September of Year 12.",l:"https://www.jcu.edu.au/courses-and-study/courses/bachelor-of-medicine-bachelor-of-surgery"},
+   {n:"Bond Medical Program",u:"Bond (Gold Coast, private, full fees)",d:"Bachelor of Medical Studies + Doctor of Medicine. Must be your first QTAC preference.",r:"English; academic rank, then Bond’s psychometric test, then interview.",l:"https://bond.edu.au/medical-program-entry-requirements"}],
+  extra:["Book the UCAT early in Year 12 — bookings open around March and close around mid-May.","Plan B: any UQ bachelor’s degree, then graduate-entry medicine later. Missing out at 17 isn’t the end of the road."]},
+ {id:"dentist",t:"Dentist",aim:"99+",need:"UQ dentistry needs at least 99.0 plus UCAT.",
+  subj:[["English","must","Required."],["Chemistry","must","Required by UQ dentistry."],["Biology","rec","Recommended by UQ."],["Mathematical Methods","rec","Keeps medicine and science doors open too."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject."]],
+  tests:["UCAT in Year 12 (July–early August)","Griffith dental interview, offered based on your UCAT score"],
+  courses:[
+   {n:"Bachelor of Dental Science (Honours)",u:"UQ (Brisbane)",d:"Five years to become a dentist.",r:"English and Chemistry; minimum ATAR 99.0; UCAT from the year you apply.",l:"https://study.uq.edu.au/study-options/programs/bachelor-dental-science-honours-2367"},
+   {n:"Bachelor of Dental Health Science → Master of Dentistry",u:"Griffith (Gold Coast)",d:"Then a master’s degree to qualify as a dentist.",r:"UCAT; interview offered based on your UCAT score.",l:"https://www.qtac.edu.au/courses/listing/bachelor-of-dental-health-science-233812/"}],
+  extra:["Book the UCAT early in Year 12."]},
+ {id:"physio",t:"Physiotherapist",aim:"99+",need:"UQ physio’s recent entry threshold was about 99.05.",
+  subj:[["English","must","Required."],["Biology","must","UQ needs one of Biology, Chemistry or Physics — Biology fits physio best."],["Chemistry","rec","Keeps medicine and pharmacy open too."],["Mathematical Methods","rec","Keeps science doors open."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Psychology or a sport-science subject could suit."]],
+  tests:["No entry test for UQ physio — your ATAR does the work"],
+  courses:[
+   {n:"Bachelor of Physiotherapy (Honours)",u:"UQ (Brisbane)",d:"Four years, with lots of clinical placements.",r:"English plus one of Chemistry, Biology or Physics; recent threshold about 99.05.",l:"https://study.uq.edu.au/study-options/programs/bachelor-physiotherapy-honours-2369"},
+   {n:"Bachelor of Physiotherapy (Honours)",u:"UniSQ (Ipswich or Toowoomba)",d:"A less competitive option.",r:"English plus one of Biology, Maths Methods, PE, Chemistry, Physics or Psychology; ATAR 85.",l:"https://unisq.edu.au/study/degrees/bachelor-of-physiotherapy-honours"}],
+  extra:[]},
+ {id:"pharmacy",t:"Pharmacist",aim:"95+",need:"UQ pharmacy’s middle offer in 2026 was about 94 with bonus points.",
+  subj:[["English","must","Required."],["Chemistry","must","Required."],["Mathematical Methods","must","UQ accepts any senior maths, but Methods keeps more doors open."],["Biology","rec","Recommended by UQ."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Pharmacy (Honours)",u:"UQ (Brisbane)",d:"Four years, with placements in hospital and community pharmacies.",r:"English, a senior maths (General, Methods or Specialist) and Chemistry; 2026 offers ranged from about 80 to 99.95 with bonus points.",l:"https://study.uq.edu.au/study-options/programs/bachelor-pharmacy-honours-2373"}],
+  extra:[]},
+ {id:"vet",t:"Vet",aim:"99+",need:"UQ vet science has had thresholds around 98.25.",
+  subj:[["English","must","Required."],["Chemistry","must","Required."],["Mathematical Methods","must","Required by UQ and JCU."],["Biology","must","UQ needs Physics or Biology — Biology fits vets."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject."]],
+  tests:["Casper — an online situational judgement test, in the year you apply (UQ)","JCU application form, by 30 September of Year 12"],
+  courses:[
+   {n:"Bachelor of Veterinary Science (Honours)",u:"UQ (Gatton)",d:"Five years.",r:"English, Chemistry, Maths Methods and Physics or Biology; plus the Casper test.",l:"https://study.uq.edu.au/study-options/programs/bachelor-veterinary-science-honours-2378"},
+   {n:"Bachelor of Veterinary Science",u:"JCU (Townsville)",d:"Focus on tropical and rural practice.",r:"English, Maths Methods and Chemistry; application form by 30 September.",l:"https://www.qtac.edu.au/courses/listing/52066/"}],
+  extra:[]},
+ {id:"psych",t:"Psychologist",aim:"95+",need:"UQ psychology’s threshold has been about 89.",
+  subj:[["English","must","The only prerequisite at UQ — and your strength."],["Psychology","rec","A great preview of the degree."],["Mathematical Methods","rec","Psychology degrees use lots of statistics."],["Biology","rec","Brain and behaviour science."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Literature, Legal Studies or Modern History could suit."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Psychological Science (Honours)",u:"UQ (Brisbane)",d:"Four years; the first step to registering as a psychologist.",r:"English; threshold about 89.",l:"https://study.uq.edu.au/study-options/programs/bachelor-psychological-science-honours-2379"}],
+  extra:["Becoming a registered psychologist takes more study or supervised practice after the degree."]},
+ {id:"nurse",t:"Nurse or midwife",aim:"90+",need:"QUT nursing’s lowest 2026 offer was about 74 with bonus points.",
+  subj:[["English","must","Required or assumed everywhere."],["Biology","rec","The body, every day."],["Chemistry","rec","Medicines and how they work."],["Mathematical Methods","rec","Or General Maths — keeps options open."],["Psychology","pick","Useful for patient care."],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[
+   {n:"Bachelor of Nursing",u:"QUT (Brisbane)",d:"Placements across Brisbane and regional Queensland.",r:"English assumed; lowest 2026 offer about 74 with bonus points.",l:"https://www.qtac.edu.au/courses/listing/30325/"},
+   {n:"Bachelor of Nursing",u:"UQ (Brisbane)",d:"",r:"English (C or better).",l:"https://www.qtac.edu.au/courses/listing/30181/"}],
+  extra:[]},
+ {id:"ot",t:"Occupational therapist",aim:"97+",need:"UQ OT’s threshold has been about 95.5.",
+  subj:[["English","must","Required."],["Biology","must","UQ needs one of Biology, Chemistry or Physics."],["Psychology","rec","Fits OT well."],["Mathematical Methods","rec","Keeps science doors open."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Occupational Therapy (Honours)",u:"UQ (Brisbane)",d:"Four years, with over 1,000 hours of clinical practice.",r:"English plus one of Biology, Chemistry or Physics; threshold about 95.5.",l:"https://study.uq.edu.au/study-options/programs/bachelor-occupational-therapy-honours-2368"}],
+  extra:[]},
+ {id:"imaging",t:"Radiographer (scans)",aim:"99+",need:"Very competitive, and QUT gives no bonus points for this course.",
+  subj:[["English","must","Required."],["Mathematical Methods","must","Or Specialist Maths — required."],["Physics","must","Required — scans are physics."],["Chemistry","rec","Keeps health doors open."],["Biology","rec","Anatomy."],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Medical Imaging (Honours)",u:"QUT (Brisbane)",d:"X-ray, CT and MRI, with lots of hospital placements.",r:"English, Maths Methods or Specialist, and Physics. QUT’s bonus-point scheme doesn’t apply.",l:"https://www.qut.edu.au/study/courses/bachelor-of-medical-imaging-honours"}],
+  extra:[]},
+ {id:"paramedic",t:"Paramedic",aim:"95+",need:"At QUT, an ATAR of 95+ guarantees an offer (2025 entry).",
+  subj:[["English","must","Required."],["Biology","rec","The body under pressure."],["Chemistry","rec","Medicines."],["Mathematical Methods","rec","Dose calculations."],["Psychology","pick","Useful for emergencies."],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Paramedic Science",u:"QUT (Brisbane)",d:"Placements with the Queensland Ambulance Service.",r:"English; lowest 2025 offer 87 with bonus points; guaranteed offer at 95+.",l:"https://qut.edu.au/courses/bachelor-of-paramedic-science"}],
+  extra:[]},
+ {id:"biomed",t:"Biomedical scientist",aim:"95+",need:"Also the most common first degree on the way to UQ medicine.",
+  subj:[["English","must","Required."],["Mathematical Methods","must","Required."],["Chemistry","must","UQ needs one of Chemistry, Biology or Physics — take Chemistry and Biology."],["Biology","rec","Core of the degree."],["Specialist Mathematics or a language","bonus",UQ_BONUS],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Biomedical Science",u:"UQ (Brisbane)",d:"Cells to body systems; a pathway into medicine and allied health.",r:"English, Maths Methods and one of Chemistry, Biology or Physics.",l:"https://study.uq.edu.au/study-options/programs/bachelor-biomedical-science-2546"}],
+  extra:[]},
+ {id:"bioeng",t:"Biomedical engineer",aim:"95+",need:"Engineering plus medicine: devices, implants, imaging.",
+  subj:[["English","must","Required."],["Mathematical Methods","must","Required."],["Specialist Mathematics","rec","UQ recommends it — and it earns UQ bonus ranks."],["Physics","rec","UQ recommends both Physics and Chemistry."],["Chemistry","rec","Needed for some engineering double degrees."],["One you love","pick","Your best-scoring subject."]],
+  tests:["No entry test"],
+  courses:[{n:"Bachelor of Engineering (Honours) — biomedical major",u:"UQ (Brisbane)",d:"Choose a specialisation with a biomedical major.",r:"English and Maths Methods; Specialist Maths, Chemistry and Physics recommended.",l:"https://study.uq.edu.au/study-options/programs/bachelor-engineering-honours-2455"}],
+  extra:[]},
+ {id:"unsure",t:"Not sure yet",aim:"99+",need:"This set keeps nearly every health door open while you decide.",
+  subj:[["English","must","Needed for everything."],["Mathematical Methods","must","Needed for medicine at JCU, vet, biomedical science, engineering and imaging."],["Chemistry","must","Needed for medicine, dentistry, pharmacy and vet."],["Biology","rec","Recommended across health."],["Specialist Mathematics or Physics","bonus","Specialist earns UQ bonus ranks; Physics opens imaging and engineering."],["One you love","pick","Your best-scoring subject."]],
+  tests:["UCAT in Year 12 if medicine or dentistry is still on the table"],
+  courses:[],extra:["Revisit this in Year 10, before you pick subjects."]}];
+const PICKS=["Literature","Legal Studies","Modern History","Ancient History","Psychology","A language","Physics","Specialist Mathematics","Music","Visual Art"];
+const M1GOAL=["doctor","physio","pharmacy","biomed","psych","nurse","imaging","bioeng","paramedic","dentist","ot","vet","unsure"];
+const TAG={must:"Must",rec:"Strongly recommended",bonus:"Bonus points",pick:"Your pick"};
+function goal(){if(!S.goal&&Array.isArray(S.ans.m1)){const g=S.ans.m1.map(i=>M1GOAL[i]).find(x=>x&&x!=="unsure");if(g)S.goal=g}return GOALS.find(g=>g.id===S.goal)}
+function roadmap(){
+ V="road";hero();const g=goal();
+ const chips=`<div class="goals">${GOALS.map(x=>`<button class="op gl" data-g="${x.id}" aria-pressed="${S.goal===x.id}">${esc(x.t)}</button>`).join("")}</div>`;
+ if(!g){$("app").innerHTML=`<section class="road"><h2>Where do you want to land?</h2><p>Pick one. You can change it any time, and the plan updates.</p>${chips}<div class="row"><button class="btn ghost" id="rHome">Back</button></div></section>`;bindRoad();return}
+ const ent=x=>x[0]==="One you love"&&S.pick?[S.pick,"pick","Your pick — your best-scoring subject. Only the best 5 count, so this is insurance."]:x;
+ const Y=[
+  ["2027","Year 9 — build the engine",["Aim for A’s in Maths and Science every term. Methods and Chemistry in Year 11 are built on Year 9–10 maths.","Fix any maths gaps now (Khan Academy is free).","Read widely — it keeps English, your strength, sharp.",...(g.subj.some(s=>/language/i.test(s[0]))?["If you study a language, think about keeping it to Year 12: that’s UQ bonus ranks."]:[]),"Try one health test-drive: a first aid course, a book on the body, or talking to someone in the job."]],
+  ["2028","Year 10 — the deciding year",["Choose your Year 11–12 subjects (the list above). Check which ones Citipointe offers, any Year 10 results it needs for Methods or Specialist, and that they fit the timetable together.","Push Maths and Science hardest this year.","Talk to the careers adviser; try health work experience."]],
+  ["2029","Year 11 — rehearsal",["Units 1–2 don’t count toward the ATAR: learn how each assessment is marked and practise under exam conditions.",...(g.tests.some(t=>/UCAT/.test(t))?["Late in the year: look at free UCAT practice so the format isn’t new."]:[]),"Volunteer or work somewhere that helps people."]],
+  ["2030","Year 12 — it counts",[...(g.tests.some(t=>/UCAT/.test(t))?["Term 1: book the UCAT (bookings open around March, close around mid-May). Sit it July–early August."]:[]),"Every assessment counts. Most subjects: 75% school work, 25% final exam; Maths and Sciences: 50/50.","August: QTAC applications open. Put your dream course first; on-time applications close around late September.",...(g.courses.some(c=>/JCU/.test(c.u))?["JCU: QTAC application and JCU form by 30 September."]:[]),...(g.tests.some(t=>/Casper/.test(t))?["Do the Casper test in the year you apply."]:[]),"Term 4: external exams.","December: ATAR released; offers and any interviews follow."]]];
+ $("app").innerHTML=`<section class="road">
+ <div class="target">Road map: ${esc(g.t)}<b>Aim: ATAR ${esc(g.aim)}</b>${esc(g.need)}</div>
+ <h3>Your Year 11–12 subjects</h3><p class="why">Most Queensland students take 6. Only your best 5 count, so the 6th is insurance. Chosen in Year 10.</p>
+ <div class="subj">${g.subj.map(ent).map(s=>`<div class="sj ${s[1]}"><b>${esc(s[0])}</b><span class="tg">${TAG[s[1]]}</span><p>${esc(s[2])}</p></div>`).join("")}</div>
+ <details class="small" style="margin-top:8px"><summary>Choose your pick</summary><div class="goals" style="margin-top:8px">${PICKS.map(p=>`<button class="op pk" data-p="${esc(p)}" aria-pressed="${S.pick===p}">${esc(p)}</button>`).join("")}</div></details>
+ <h3>Tests and interviews</h3><ul>${g.tests.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+ ${g.courses.length?`<h3>Where to land in Queensland</h3><div class="crs">${g.courses.map(c=>`<div class="cr"><b>${esc(c.n)}</b><span class="muted small">${esc(c.u)}</span>${c.d?`<p>${esc(c.d)}</p>`:""}<p class="small"><strong>Entry:</strong> ${esc(c.r)}</p><a href="${esc(c.l)}" target="_blank" rel="noopener">Official page</a></div>`).join("")}</div>`:""}
+ <h3>Year by year</h3><div class="tl">${Y.map(y=>`<div><b>${y[0]}</b><span><strong>${esc(y[1])}.</strong><ul>${y[2].map(i=>`<li>${esc(i)}</li>`).join("")}</ul></span></div>`).join("")}</div>
+ ${g.extra.length?`<h3>Good to know</h3><ul>${g.extra.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+ <h3>Change your goal</h3>${chips}
+ <p class="why" style="margin-top:16px">Entry details were checked in December 2026 from QTAC and university pages, mostly for 2026–27 entry. Thresholds move every year and can change by 2030, so check the official pages again in Year 10 and Year 12.</p>
+ <div class="row"><button class="btn" id="rHabits">Study habits plan</button><button class="btn ghost" id="rHome">Back</button></div></section>`;
+ bindRoad();window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
+}
+function bindRoad(){
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.goal=b.dataset.g;save();roadmap()});
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.pick=S.pick===b.dataset.p?null:b.dataset.p;save();roadmap()});
+ $("rHome").onclick=home;const h=$("rHabits");if(h)h.onclick=plan;
+}
+
 /* ---------- state ---------- */
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
@@ -314,7 +436,8 @@ function hero(){
  $("ecgBase").setAttribute("d",ECG);$("ecgLive").setAttribute("d",ECG);$("ecgRect").setAttribute("width",Math.max(6,pct*300));
  $("nudge").textContent=nudge();
  const go=$("go"),nx=nextRound(),pend=S.bonus.filter(b=>!b.done);
- if(S.pos){const R=rnd(S.pos.r);go.textContent="Continue: "+R.t}
+ if(true){go.textContent=goal()?"Open your road map":"Build your road map"}
+ else if(S.pos){const R=rnd(S.pos.r);go.textContent="Continue: "+R.t}
  else if(pend.length){go.textContent="Answer your coach ("+pend.length+" new)"}
  else if(nx){go.textContent="Start Round "+(ROUNDS.indexOf(nx)+1)+": "+nx.t}
  else go.textContent="Weekly check-in";
@@ -323,19 +446,24 @@ function rnd(id){if(id&&id[0]==="b")return S.bonus.find(b=>b.id===id)||{id,t:"Co
 function nextRound(){return ROUNDS.find(r=>!S.done[r.id])}
 function unlocked(i){return i===0||!!S.done[ROUNDS[i-1].id]}
 
+function roadCard(){const g=goal();
+ if(!g)return`<section class="sec"><button class="tile" id="tRoad" style="width:100%"><b>Build your road map</b><span>Pick where you want to land. Get your subjects, tests, courses and a year-by-year plan.</span></button></section>`;
+ const sj=g.subj.map(x=>x[0]==="One you love"&&S.pick?S.pick:x[0]);
+ return`<section class="sec"><button class="tile rcard" id="tRoad" style="width:100%"><b>Your road map: ${esc(g.t)}</b><span>Aim: ATAR ${esc(g.aim)} · ${esc(sj.join(" · "))}</span></button></section>`}
 function home(){
  V="home";hero();
  const nx=nextRound(),dn=Object.keys(S.done).length;
  const lastC=S.checkins.at(-1),pend=S.bonus.filter(b=>!b.done);
  $("app").innerHTML=`
  ${pend.length?`<section class="sec"><h2>New from your coach</h2><div class="rounds">${pend.map(b=>`<button class="rd now" data-b="${esc(b.id)}"><span class="n">★</span><span><b>${esc(b.t)}</b><span>${b.qs.length} question${b.qs.length>1?"s":""} written from your answers · 2 min</span></span></button>`).join("")}</div></section>`:""}
- <section class="sec"><h2>The grill</h2><div class="rounds">${ROUNDS.map((r,i)=>{
+ ${roadCard()}
+ <section class="sec"><h2>Coach rounds</h2><p class="muted small" style="margin-top:-4px">Optional. They tune your study habits plan.</p><div class="rounds">${ROUNDS.map((r,i)=>{
   const st=S.done[r.id]?"done":r===nx?"now":unlocked(i)?"":"lock";
   return`<button class="rd ${st}" data-r="${r.id}" ${st==="lock"?"aria-disabled=true":""}><span class="n">${S.done[r.id]?"✓":i+1}</span><span><b>${esc(r.t)}</b><span>${esc(r.s)} · ${r.m} min${st==="lock"?" · finish the round before":""}${S.done[r.id]?" · tap to review or change answers":""}</span></span></button>`}).join("")}
   <button class="rd ${dn>=3?"":"lock"}" data-r="wk"><span class="n">↻</span><span><b>Weekly check-in</b><span>${dn>=3?(lastC?"Last one "+days(lastC.d,today())+" days ago · "+S.checkins.length+" done":"Do one every Sunday"):"Unlocks after Round 3"}</span></span></button>
  </div></section>
  <section class="sec"><div class="tiles">
-  <button class="tile" id="tPlan"><b>Your game plan</b><span>${dn?"Built from your answers. Grows each round.":"Starts after Round 1"}</span></button>
+  <button class="tile" id="tPlan"><b>Study habits plan</b><span>${dn?"Built from your answers. Grows each round.":"Starts after Round 1"}</span></button>
   <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
   <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
   <button class="tile" id="tPar"><b>Parent view</b><span>For Dad. PIN locked.</span></button>
@@ -347,7 +475,7 @@ function home(){
   if(id==="wk"){if(dn>=3)startRound("wk");return}
   if(!unlocked(i))return;startRound(id)});
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
- $("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+ $("tRoad").onclick=roadmap;$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
 }
 
 function startRound(id){
@@ -544,19 +672,11 @@ function plan(){
   <li>One question to a teacher.</li></ul>
  <h3>Your fix-it list</h3>${fix.length?`<ul>${fix.map(x=>`<li>${esc(x[0])} <span class="why">— because ${esc(x[1])}.</span></li>`).join("")}</ul>`:""}${L("r3","More fixes appear after Round 3: The habits grill.")}${D.r3&&!fix.length?"<p>No big leaks found. Keep the routine and raise the bar.</p>":""}
  <h3>Subject moves</h3>${subj.length?`<ul>${subj.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:L("r2","Unlocks after Round 2: Where you’re at.")}
- <h3>Year 11–12 subjects to keep open</h3>
- <ul class="subjects"><li>English</li><li>Mathematical Methods</li><li>Chemistry</li><li>Biology</li><li>+ one you love</li></ul>
- <p class="why">The fifth is where your English and Humanities strength can shine, like Literature, Modern History, Legal Studies or Psychology. Check Citipointe’s senior subject list and QTAC prerequisites during Year 10.</p>
+ <p class="tell">Subjects, tests and courses for your goal are in <b>Your road map</b>.</p>
  <h3>Medicine track</h3>${meds.length||drives.length?`<ul>${meds.length?`<li>Careers to explore: ${esc(meds.join(", "))}.</li>`:""}${drives.map(x=>`<li>${esc(x)}</li>`).join("")}<li>Each holiday, try one test drive and tell Dad what you learned.</li></ul>`:L("r6","Unlocks after Round 6: Your medicine map.")}
- <h3>The road to 2030</h3><div class="tl">
-  <div><b>2027</b><span><strong>Year 9 — build the engine.</strong> Daily habits, close any maths gaps, read widely, test-drive health careers.</span></div>
-  <div><b>2028</b><span><strong>Year 10 — the deciding year.</strong> Push maths and science hardest. Choose senior subjects (keep Methods and Chemistry open). Talk to the careers adviser; try health work experience.</span></div>
-  <div><b>2029</b><span><strong>Year 11 — rehearsal.</strong> Units 1–2 don’t count toward the ATAR: learn how each assessment is marked and practise under exam conditions.</span></div>
-  <div><b>2030</b><span><strong>Year 12 — it counts.</strong> School assessments plus external exams in Term 4 (50% in Maths and Sciences, 25% in most others). UCAT mid-year if you’re going for medicine or dentistry. ATAR arrives in December.</span></div>
- </div>
  <h3>Things that don’t count but matter</h3><ul><li>Sleep 8–10 hours. It’s where learning sticks.</li><li>Keep a sport or hobby. Balance is how people last to Year 12.</li><li>Friends, family, church, rest. Burnout costs more marks than a night off.</li></ul>
- <div class="row"><button class="btn" id="pHome">Back</button></div></section>`;
- $("pHome").onclick=home;window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
+ <div class="row"><button class="btn" id="pRoad">Your road map</button><button class="btn ghost" id="pHome">Back</button></div></section>`;
+ $("pHome").onclick=home;$("pRoad").onclick=roadmap;window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
 }
 
 /* ---------- backup ---------- */
@@ -789,13 +909,13 @@ function addBonus(j,title){
 
 /* ---------- boot ---------- */
 const H=window.claude?.hot;
-$("go").onclick=()=>{if(S.pos)return startRound(S.pos.r);const pb=S.bonus.find(b=>!b.done);if(pb)return startRound(pb.id);const nx=nextRound();if(nx)return startRound(nx.id);startRound("wk")};
+$("go").onclick=()=>{return roadmap();if(S.pos)return startRound(S.pos.r);const pb=S.bonus.find(b=>!b.done);if(pb)return startRound(pb.id);const nx=nextRound();if(nx)return startRound(nx.id);startRound("wk")};
 function start(d){
  const l=load();
  if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
  migrate();S.bonus.forEach(regBonus);
  const n=S.first&&S.first!==today()?"Hi again, Harshi":"Hi Harshi";$("hi").textContent=n;
- if(S.pos){V="q";hero();qv()}else home();
+ home();
 }
 H?.snapshot?.(()=>({S}));
 if(H?.ready)H.ready(start);else start(H?.data??{});
