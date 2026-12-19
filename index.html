@@ -169,7 +169,7 @@ const ROUNDS=[
   {t:"9:30–10:30",r:"Solid. Teens need about 8–10 hours."},
   {t:"10:30–11:30",r:"A bit late for a 13-year-old brain. Small shifts will help."},
   {t:"After 11:30",r:"That’s a big one. Your brain locks in learning while you sleep."}]},
- {id:"r3_bed",k:"mc",if:s=>A("r3_sleep")>=2,q:"What’s usually happening in the last hour before you sleep?",o:["Phone or screen in bed","Homework","Reading","TV or gaming","Chatting with friends"],r:"Noted. This goes in your plan as one simple rule."},
+ {id:"r3_bed",k:"multi",if:s=>A("r3_sleep")>=2,q:"What’s usually happening in the last hour before you sleep? Pick all that fit.",o:["Phone or screen in bed","Homework","Reading","TV or gaming","Chatting with friends"],r:"Noted. This goes in your plan as one simple rule."},
  {id:"r3_prep",k:"mc",q:"A test is one week away. When do you really start studying?",o:[
   {t:"A week out",r:"That’s the top-student pattern."},
   {t:"3–4 days before",r:"Okay. Pushing it to 7 days with 20-minute sessions is easier, not harder."},
@@ -219,7 +219,7 @@ const ROUNDS=[
 ]},
 {id:"r6",t:"Your medicine map",s:"Careers to explore and how to test-drive them",m:5,qs:[
  {id:"m1",k:"multi",q:"Which of these could you see yourself doing one day?",o:["Doctor","Physiotherapist","Pharmacist","Biomedical scientist (lab and research)","Psychologist","Nurse or midwife","Radiographer (scans and imaging)","Biomedical engineer (medical tech)","Paramedic","Dentist","Occupational therapist","Vet","Not sure yet"],r:"You don’t have to choose now. A top ATAR keeps all of these open."},
- {id:"m2",k:"mc",q:"What matters most to you in a future job?",o:["Working directly with patients","Solving puzzles and diagnosing","Inventing and building things","Helping lots of people at once (research, public health)","Respect and good pay","Flexibility and balance"],r:"Good to know. That helps narrow things down in Year 10."},
+ {id:"m2",k:"multi",max:2,q:"What matters most to you in a future job? Pick up to 2.",o:["Working directly with patients","Solving puzzles and diagnosing","Inventing and building things","Helping lots of people at once (research, public health)","Respect and good pay","Flexibility and balance"],r:"Good to know. That helps narrow things down in Year 10."},
  {id:"m3",k:"info",q:"The secret about ‘medicine’",t:"You don’t need to decide now. Doctor, physio, pharmacy, biomedical science, engineering — most of these doors open with the same Year 11–12 core: English, Mathematical Methods, and Chemistry and/or Biology. Keep those strong and you keep your options. A top ATAR keeps even more open."},
  {id:"m4",k:"free",min:40,q:"It’s 2036. Describe a normal day in your job: where you are, who you help, what you do."},
  {id:"m5",k:"multi",max:3,q:"Pick up to 3 ‘test drives’ for 2027 to see if health suits you:",o:["Do a first aid course","Read one book about the body or brain each term","Join a science club or competition","Watch talks by doctors and scientists","Volunteer somewhere that helps people","Interview a health worker about their job"],r:"These are in your plan. Ask Dad to help book the first one."},
@@ -250,7 +250,7 @@ const CHECK={id:"wk",t:"Weekly check-in",s:"3 minutes. Every Sunday.",m:3,qs:[
  {id:"w1",k:"rate",q:"How was school this week?",o:["Rough","Meh","Okay","Good","Great"]},
  {id:"w2",k:"mc",q:"How many school days did you hit your non-negotiables?",o:["0","1–2","3–4","All 5"]},
  {id:"w3",k:"mc",q:"Maths and science this week?",o:["Got it","Mostly okay","Struggled"]},
- {id:"w3b",k:"mc",if:s=>A("w3")===2,q:"What tripped you up?",o:[
+ {id:"w3b",k:"multi",if:s=>A("w3")===2,q:"What tripped you up? Pick all that fit.",o:[
   {t:"A new topic I don’t get",r:"Do this tomorrow: write the exact question you’re stuck on and ask your teacher before or after class."},
   {t:"Homework took forever",r:"Try 25 minutes on, 5 off. If you’re stuck for 5 minutes, star it and move on."},
   {t:"Mood or energy",r:"Mood-proof start: do 3 easy questions first to warm up. Momentum beats motivation."},
@@ -367,7 +367,7 @@ function qv(){
  let body="";
  if(q.k==="mc"||q.k==="quiz")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(optT(o))}</button>`).join("")}</div>`;
  else if(q.k==="rate")body=`<div class="rate">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
- else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">Done</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
+ else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="false">${esc(optT(o))}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">Done</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
  else if(q.k==="free")body=`<label for="fIn" class="muted small">${esc(q.hint||"Type your answer. Honest beats perfect.")}</label><textarea id="fIn" rows="4" maxlength="1200">${esc(p.draft||"")}</textarea><div id="grill"></div><div class="row"><button class="btn" id="fGo">Submit</button></div>`;
  else if(q.k==="info")body=`<p class="info">${esc(q.t)}</p><div class="row"><button class="btn" id="iGo">Got it</button></div>`;
  $("app").innerHTML=`<section id="qv"><div class="rt"><span>${esc(R.t)}</span><span>${p.i+1} of ${p.list.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
@@ -423,7 +423,7 @@ function answer(q,v,btn){
   xp=q.k==="free"?20:q.k==="info"?5:10;
   if(q.k==="mc"){const o=q.o[v];msg=esc(o.r||q.r||ackFor(q,v))}
   else if(q.k==="rate")msg=esc(["Rough weeks happen. One good day next week is the goal.","Meh is okay. Let’s find one thing to make it better.","Okay is a solid base.","Good week. Lock in what worked.","Great week! What made it great? Do more of that."][v]);
-  else if(q.k==="multi")msg=esc(q.r||"Got it.");
+  else if(q.k==="multi"){const rs=v.map(i=>q.o[i]&&q.o[i].r).filter(Boolean);msg=esc(rs.length?rs.slice(0,3).join(" "):q.r||"Got it.")}
   else if(q.k==="free")msg=esc(freeReply(v,q));
   else msg="";
   if(btn)btn.setAttribute("aria-pressed","true");
@@ -479,7 +479,7 @@ function finish(){
 function flags(){
  const f={};
  f.phone=[0,3].includes(A("r3_phone"))||A("r3_chk")>=2||A("r1_after")===3;
- f.sleep=A("r3_sleep")>=2;f.bedscreen=A("r3_bed")===0||A("r3_bed")===3;
+ f.sleep=A("r3_sleep")>=2;f.bedscreen=has("r3_bed",0)||has("r3_bed",3);
  f.cram=A("r3_prep")>=2;f.passive=Array.isArray(S.ans.r3_method)&&!has("r3_method",3)&&!has("r3_method",4);
  f.feedback=A("r3_fb")===1||A("r3_fb")===2;f.quiet=A("r2_ask")===3;f.skip=A("r2_stuck")===0||A("r2_stuck")===4;
  f.mood=A("r2_mood")<2;f.firststep=has("r2_moodwhy",0);f.gaps=has("r2_moodwhy",6);f.rush=has("r2_moodwhy",5);
@@ -560,7 +560,7 @@ function backup(){
  $("bHome").onclick=home;
  $("bLoad").onclick=()=>{
   try{const t=$("bIn").value.trim();if(!t.startsWith("HG1."))throw 0;const x=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));if(x.v!==1)throw 0;
-   ask("Replace what’s on this device with the code’s progress?",()=>{S={...blank(),...x};S.bonus.forEach(regBonus);save();home()})}
+   ask("Replace what’s on this device with the code’s progress?",()=>{S={...blank(),...x};migrate();S.bonus.forEach(regBonus);save();home()})}
   catch(e){$("bMsg").innerHTML=`<p class="grill">That code doesn’t look right. Copy the whole thing, starting with HG1.</p>`}};
 }
 function ask(msg,yes){
@@ -586,7 +586,7 @@ function parent(){
   $("pMsg").innerHTML=`<p class="grill">Wrong PIN.</p>`};
 }
 function txt(id){const q=QM[id],a=id[0]==="w"?undefined:S.ans[id];if(a===undefined)return"—";
- if(q.k==="free")return a;if(q.k==="multi")return a.map(i=>q.o[i]).join("; ");if(q.k==="quiz")return(S.quiz[id]?.ok?"correct":"incorrect");if(q.k==="info")return"read";return optT(q.o[a])}
+ if(q.k==="free")return a;if(q.k==="multi")return a.map(i=>optT(q.o[i])).join("; ");if(q.k==="quiz")return(S.quiz[id]?.ok?"correct":"incorrect");if(q.k==="info")return"read";return optT(q.o[a])}
 function report(){
  const f=flags(),lines=[];
  lines.push("HARSHI — ATAR COACH REPORT ("+today()+")","XP "+S.xp+" · rank "+rankOf(S.xp).r[1]+" · rounds done "+Object.keys(S.done).length+"/7 · check-ins "+S.checkins.length);
@@ -680,14 +680,15 @@ const TASKS={
 Return JSON: {"reply": string, "concern": boolean, "concern_note": string}`},
  followups:{max:2000,ask:`Task: she just finished the round in "round"; her answers are in "answers" and her overall picture is in "profile".
 Write exactly 3 follow-up questions that dig deeper into the most important thing she revealed (a habit to fix, a strength to use, or a medicine interest to explore). Make them personal and specific, not generic.
-Use at least 1 "mc" and at least 1 "free". Each question at most 160 characters.
-For "mc", give 3 or 4 options; each option has "text" (at most 80 characters) and "reply" (what the coach says if she picks it, at most 40 words, with one concrete tip).
+Use at least 1 choice question and at least 1 "free". Each question at most 160 characters.
+Choice questions are "multi" (she can pick all that fit) by default: word them that way, e.g. "Which of these… (pick all that fit)", never "which one most". Use "single" only when exactly one answer can be true, like a time, a yes/no or a scale.
+For "multi" and "single", give 3 to 5 options; each option has "text" (at most 80 characters) and "reply" (what the coach says if she picks it, at most 40 words, with one concrete tip).
 For "free", add a short "hint" (at most 80 characters).
-Return JSON: {"questions": [{"type": "mc"|"free", "q": string, "options"?: [{"text": string, "reply": string}], "hint"?: string}], "concern": boolean, "concern_note": string}`},
+Return JSON: {"questions": [{"type": "multi"|"single"|"free", "q": string, "options"?: [{"text": string, "reply": string}], "hint"?: string}], "concern": boolean, "concern_note": string}`},
  weekly:{max:2000,ask:`Task: she just did her weekly check-in. "profile.recent_checkins" holds her last few weeks, newest last.
 Write a coaching "note" to her of at most 80 words: name one thing that went well, the main thing to change, and why it matters for her ATAR.
 Give 3 "goals" for next week: concrete, small, measurable, at most 12 words each. If she missed her habits for two weeks, make the goals smaller.
-Then write 1 or 2 follow-up "questions" in the same format as before ("mc" with options {text, reply} or "free" with hint).
+Then write 1 or 2 follow-up "questions" in the same format as before ("multi" or "single" with options {text, reply}, or "free" with hint).
 Return JSON: {"note": string, "goals": [string], "questions": [...], "concern": boolean, "concern_note": string}`}};
 function clean(v,d=0){if(d>5)return null;if(typeof v==="string")return v.slice(0,600);if(Array.isArray(v))return v.slice(0,14).map(x=>clean(x,d+1));
  if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).slice(0,30))o[k.slice(0,40)]=clean(v[k],d+1);return o}return typeof v==="number"||typeof v==="boolean"?v:null}
@@ -749,11 +750,18 @@ function profile(){
   recent_checkins:S.checkins.slice(-3).map(c=>({date:c.d,week:QM.w1.o[c.w1],habit_days:QM.w2.o[c.w2],maths_science:QM.w3.o[c.w3],marks:c.w4!==undefined?QM.w4.o[c.w4]:null,rules:c.w5!==undefined?QM.w5.o[c.w5]:null,win:c.w6||null,next_focus:c.w7!==undefined?QM.w7.o[c.w7]:null})),
   coach_rounds_done:S.bonus.filter(b=>b.done).length};
 }
+function migrate(){
+ const wrap=(o,k)=>{if(o&&typeof o[k]==="number")o[k]=[o[k]]};
+ S.bonus.forEach(b=>b.qs.forEach(q=>{if(q.k==="mc"&&!q.single){q.k="multi";wrap(S.ans,q.id)}}));
+ ["r3_bed","m2"].forEach(id=>wrap(S.ans,id));
+ S.checkins.forEach(c=>wrap(c,"w3b"));wrap(S.wk,"w3b");
+ save();
+}
 function regBonus(b){b.qs.forEach(q=>QM[q.id]={...q,round:b.id})}
 function addBonus(j,title){
  const raw=j&&Array.isArray(j.questions)?j.questions:[],bid="b"+Date.now().toString(36);
  const qs=raw.slice(0,3).map((x,i)=>{const q=String(x&&x.q||"").slice(0,220).trim();if(!q)return null;const id="x_"+bid+"_"+i;
-  if(x.type==="mc"&&Array.isArray(x.options)){const o=x.options.slice(0,5).map(y=>({t:String(y&&y.text||"").slice(0,110).trim(),r:String(y&&y.reply||"").slice(0,260)})).filter(y=>y.t);if(o.length>=2)return{id,k:"mc",q,o}}
+  if(/^(mc|multi|single)$/.test(x.type)&&Array.isArray(x.options)){const o=x.options.slice(0,5).map(y=>({t:String(y&&y.text||"").slice(0,110).trim(),r:String(y&&y.reply||"").slice(0,260)})).filter(y=>y.t);if(o.length>=2)return x.type==="single"?{id,k:"mc",single:true,q,o}:{id,k:"multi",q,o}}
   return{id,k:"free",q,min:15,hint:String(x.hint||"").slice(0,120)||undefined}}).filter(Boolean);
  const n=$("aiNote");
  if(!qs.length){if(n&&V==="done")n.textContent="Your coach couldn’t write new questions right now. They’ll come next time.";return}
@@ -769,7 +777,7 @@ $("go").onclick=()=>{if(S.pos)return startRound(S.pos.r);const pb=S.bonus.find(b
 function start(d){
  const l=load();
  if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
- S.bonus.forEach(regBonus);
+ migrate();S.bonus.forEach(regBonus);
  const n=S.first&&S.first!==today()?"Hi again, Harshi":"Hi Harshi";$("hi").textContent=n;
  if(S.pos){V="q";hero();qv()}else home();
 }

@@ -34,17 +34,18 @@ Return JSON: {"reply": string, "concern": boolean, "concern_note": string}`,
     max: 2000,
     ask: `Task: she just finished the round in "round"; her answers are in "answers" and her overall picture is in "profile".
 Write exactly 3 follow-up questions that dig deeper into the most important thing she revealed (a habit to fix, a strength to use, or a medicine interest to explore). Make them personal and specific, not generic.
-Use at least 1 "mc" and at least 1 "free". Each question at most 160 characters.
-For "mc", give 3 or 4 options; each option has "text" (at most 80 characters) and "reply" (what the coach says if she picks it, at most 40 words, with one concrete tip).
+Use at least 1 choice question and at least 1 "free". Each question at most 160 characters.
+Choice questions are "multi" (she can pick all that fit) by default: word them that way, e.g. "Which of these… (pick all that fit)", never "which one most". Use "single" only when exactly one answer can be true, like a time, a yes/no or a scale.
+For "multi" and "single", give 3 to 5 options; each option has "text" (at most 80 characters) and "reply" (what the coach says if she picks it, at most 40 words, with one concrete tip).
 For "free", add a short "hint" (at most 80 characters).
-Return JSON: {"questions": [{"type": "mc"|"free", "q": string, "options"?: [{"text": string, "reply": string}], "hint"?: string}], "concern": boolean, "concern_note": string}`,
+Return JSON: {"questions": [{"type": "multi"|"single"|"free", "q": string, "options"?: [{"text": string, "reply": string}], "hint"?: string}], "concern": boolean, "concern_note": string}`,
   },
   weekly: {
     max: 2000,
     ask: `Task: she just did her weekly check-in. "profile.recent_checkins" holds her last few weeks, newest last.
 Write a coaching "note" to her of at most 80 words: name one thing that went well, the main thing to change, and why it matters for her ATAR.
 Give 3 "goals" for next week: concrete, small, measurable, at most 12 words each. If she missed her habits for two weeks, make the goals smaller.
-Then write 1 or 2 follow-up "questions" in the same format as before ("mc" with options {text, reply} or "free" with hint).
+Then write 1 or 2 follow-up "questions" in the same format as before ("multi" or "single" with options {text, reply}, or "free" with hint).
 Return JSON: {"note": string, "goals": [string], "questions": [...], "concern": boolean, "concern_note": string}`,
   },
 };
