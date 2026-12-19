@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harshi's ATAR coach</title>
+<meta name="claude:search" content="An adaptive, game-like study coach for a Year 9 Queensland student aiming for a top ATAR with an interest in health and medicine careers. She answers multiple-choice and written questions in short rounds, earns XP and ranks, and gets a personal game plan and weekly check-ins. Progress saves in her browser with a backup code, and a PIN-locked parent view summarises her answers. Like a quiz app crossed with a school careers planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f2e);--ink:light-dark(#14173a,#eef0ff);--mut:light-dark(#545a82,#aab0dc);--brand:light-dark(#2337ff,#3346ff);--sun:#ffd23f;--coral:light-dark(#e8392d,#ff6a5e);--card:light-dark(#ffffff,#151a47);--soft:light-dark(#f4f5ff,#1a1f52);--line:light-dark(#dde0f6,#2c3270);--ok:light-dark(#0b7a55,#5fd9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--coral);color:#fff;font-weight:700;padding:12px 20px}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:inherit;text-decoration:underline;padding:8px 4px}
+textarea,input{font:inherit;font-size:16px;width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
+.muted{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{background:var(--brand);color:#fff;padding:22px 0 26px}
+#hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#hero h1{font-size:clamp(32px,7vw,48px);font-weight:800}
+#hero .rank{background:var(--sun);color:#14173a;font-weight:800;border-radius:999px;padding:6px 14px;font-family:Outfit,sans-serif}
+#ecg{width:100%;height:auto;display:block;margin:14px 0 6px}
+#hero .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:600;opacity:.95}
+#nudge{font-size:18px;margin:14px 0 16px;max-width:60ch}
+#hero .btn{background:var(--sun);color:#14173a;font-size:18px;padding:14px 22px}
+</style>
+<header id="hero">
+ <div class="wrap">
+  <div class="top"><h1 id="hi">Hi Harshi</h1><span class="rank" id="rank">Med student</span></div>
+  <svg id="ecg" viewBox="0 0 300 60" aria-label="Your progress line"><path id="ecgBase" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linejoin="round"/><clipPath id="ecgClip"><rect id="ecgRect" x="0" y="0" width="0" height="60"/></clipPath><path id="ecgLive" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linejoin="round" clip-path="url(#ecgClip)"/></svg>
+  <div class="meta"><span id="xp">0 XP</span><span id="next">150 XP to Intern</span></div>
+  <p id="nudge">Your coach for the highest ATAR you can get. Short rounds, honest questions, a plan that changes as you do.</p>
+  <button class="btn" id="go">Start Round 1</button>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 40px}
+.sec{margin:0 0 26px}
+.sec h2{font-size:24px;margin-bottom:10px}
+.rounds{display:grid;gap:10px}
+.rd{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:14px}
+.rd .n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:800;background:var(--soft)}
+.rd.done .n{background:var(--ok);color:#fff}
+.rd.now{border-color:var(--coral)}.rd.now .n{background:var(--coral);color:#fff}
+.rd.lock{opacity:.55}
+.rd b{display:block;font-size:17px;color:var(--ink)}.rd span{color:var(--mut);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.tile{background:var(--soft);border-radius:16px;padding:16px;text-align:left;color:var(--ink);border:0}
+.tile b{display:block;font-family:Outfit,sans-serif;font-size:19px}
+.tile span{font-size:14px;color:var(--mut)}
+.tell{border-left:4px solid var(--sun);padding:8px 12px;background:var(--soft);border-radius:0 12px 12px 0;font-size:15px}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+#qv .bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+#qv .bar i{display:block;height:100%;background:var(--coral);border-radius:99px;transition:width .3s}
+#qv .rt{font-weight:700;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+#qv h2{font-size:clamp(24px,5vw,32px);margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.op{width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:13px 16px;font-weight:600;font-size:17px}
+.op[aria-pressed=true]{border-color:var(--brand);background:var(--soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.op.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.op.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--card))}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rate .op{text-align:center;padding:12px 4px;font-size:15px}
+.fb{margin-top:18px;background:var(--soft);border-radius:18px;padding:16px 18px}
+.fb .xpg{font-family:Outfit,sans-serif;font-weight:800;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.info{font-size:18px;background:var(--soft);padding:16px 18px;border-radius:18px}
+.grill{color:var(--coral);font-weight:700;margin-top:8px}
+</style>
+
+<style>
+.plan h3{font-size:21px;margin:22px 0 8px}
+.plan ul{padding-left:20px;margin:0}.plan li{margin:6px 0}
+.why{font-size:14px;color:var(--mut)}
+.tl{display:grid;gap:10px}
+.tl div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;background:var(--soft);border-radius:14px;padding:12px}
+.tl b{font-family:Outfit,sans-serif;font-size:20px;color:var(--brand)}
+.target{background:var(--brand);color:#fff;border-radius:20px;padding:20px}
+.target b{font-family:Outfit,sans-serif;font-size:44px;display:block;color:var(--sun)}
+.quote{font-style:italic;border-left:4px solid var(--coral);padding-left:12px}
+.subjects{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important}
+.subjects li{background:var(--sun);color:#14173a;font-weight:700;border-radius:999px;padding:6px 14px;margin:0!important}
+.lockd{border:2px dashed var(--line);border-radius:14px;padding:12px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 12px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:8px}}
+.modal{position:fixed;inset:0;background:rgba(10,12,40,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal>div{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:480px;width:100%}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+</style>
+<footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers go to an AI (OpenAI) through Dad’s private server so it can write feedback and new questions for you; your name and school aren’t sent.</p></footer>
+
+<script src="config.js"></script>
+<script>
+{
+/* ---------- content ---------- */
+const G=["Mostly A","Mostly B","Mostly C","D or lower","Not sure"];
+const ROUNDS=[
+{id:"r1",t:"Meet your coach",s:"Who you are and what pulls you to medicine",m:5,qs:[
+ {id:"r1_feel",k:"mc",q:"Quick check: how do you feel about doing this?",o:[
+  {t:"Excited, let’s go",r:"Love that energy. Grill mode is on."},
+  {t:"Curious, a bit unsure",r:"Perfect. Unsure is how everyone starts. This is how you find out."},
+  {t:"Honestly, Dad asked me to",r:"Honest answer, respect. Give it one round. This plan is about what you want, not anyone else."},
+  {t:"Nervous about school stuff",r:"That’s really normal, and it’s exactly why we’re doing this. Small steps, no judgement."}]},
+ {id:"r1_med",k:"multi",q:"Medicine is huge. Which parts pull you in? Pick all that fit.",o:["Helping people feel better, face to face","How the body works on the inside","Lab work and finding cures","The brain and how people think","Scans, devices and medical tech","How medicines work","Babies and kids","Sport, movement and injuries","Animals and their health"],r:"Great mix. I’ll use this for your medicine map in Round 6."},
+ {id:"r1_why",k:"free",min:25,q:"What first made you interested in medicine? A moment, a show, a person, a question you had — anything.",hint:"One or two sentences is perfect."},
+ {id:"r1_love",k:"multi",q:"Outside school, what do you enjoy?",o:["Building or making things","Art, drawing or design","Music","Sport or dance","Reading or writing stories","Gaming","Animals and pets","Hanging out with friends"],r:"Keep these going. A life outside study is what makes Year 12 sustainable."},
+ {id:"r1_energy",k:"mc",q:"When does your brain have the most energy?",o:[
+  {t:"Morning, before school",r:"Morning brain! We can use that for flashcards before school."},
+  {t:"Straight after school",r:"Great — homework right after a snack will be your power slot."},
+  {t:"Evening, after dinner",r:"Evening it is. We’ll protect that slot from the phone."},
+  {t:"Late at night",r:"Night-owl brains are real for teens, but late nights cost memory. We’ll work on it."}]},
+ {id:"r1_after",k:"mc",q:"What does a normal afternoon after school look like right now?",o:[
+  {t:"Homework first, then free time",r:"That’s a top-ATAR habit already. Keep it."},
+  {t:"Snack and phone, then homework",r:"Common. The danger is ‘5 minutes’ turning into 50. Noted."},
+  {t:"Sport or activities, then homework",r:"Busy is good. We just need a set homework window."},
+  {t:"Mostly phone, YouTube or games",r:"Thanks for being honest — that’s the most useful answer in this round."}]},
+ {id:"r1_act",k:"free",min:3,q:"What activities are you doing in 2027? Sport, music, clubs, church, anything.",hint:"Type ‘none yet’ if nothing."}
+]},
+{id:"r2",t:"Where you’re at",s:"Grades, your best subject, your hardest one",m:5,qs:[
+ {id:"r2_eng",k:"mc",q:"English: what did your last report mostly say?",o:G},
+ {id:"r2_math",k:"mc",q:"Maths: what did your last report mostly say?",o:G},
+ {id:"r2_sci",k:"mc",q:"Science: what did your last report mostly say?",o:G},
+ {id:"r2_hass",k:"mc",q:"History or Geography: what did your last report mostly say?",o:G},
+ {id:"r2_mood",k:"mc",q:"Be honest: do your maths and science results depend on your mood, the teacher or the year?",o:[
+  {t:"A lot",r:"Thanks. That’s fixable — it means the ability is there, the system isn’t yet."},
+  {t:"Sometimes",r:"Okay. We’ll build a routine that works on bad days too."},
+  {t:"Not really",r:"Nice. Consistency is a superpower in Year 12."}]},
+ {id:"r2_moodwhy",k:"multi",if:s=>A("r2_mood")<2,q:"On a ‘bad’ maths or science day, what’s going on?",o:["I don’t get the first step, so I give up","I’m tired","I don’t click with the teacher or class","Something earlier upset me","It’s boring and repetitive","I rush and make silly mistakes","It builds on stuff I missed before"],r:"Got it. Each of those has a different fix, and they’re in your plan now."},
+ {id:"r2_stuck",k:"mc",q:"You hit a maths question you can’t do. What usually happens?",o:[
+  {t:"I skip it and never come back",r:"Skipped questions are where marks hide. We’ll fix this with a ‘star and ask’ rule."},
+  {t:"I look at the answer straight away",r:"Answers are great — after a real attempt. Try 3 minutes first."},
+  {t:"I re-read the example and try again",r:"That’s exactly what strong maths students do."},
+  {t:"I ask someone",r:"Asking is a skill. Top students ask more questions, not fewer."},
+  {t:"I stare at it until I’m annoyed",r:"Relatable. New rule: 5 minutes, then star it and move on."}]},
+ {id:"r2_best",k:"free",min:20,q:"Which subject do you feel most like yourself in — and why?"},
+ {id:"r2_hard",k:"free",min:20,q:"Which subject feels hardest right now? What exactly is hard: the content, the homework or the tests?"},
+ {id:"r2_ask",k:"mc",q:"You’ve got a question in class. Usually you…",o:[
+  {t:"Ask straight away",r:"Brave and smart."},
+  {t:"Ask after class",r:"Works well — teachers love it."},
+  {t:"Ask a friend",r:"Fine for small things. For big ones, go to the teacher."},
+  {t:"Keep quiet and hope it makes sense later",r:"Lots of people do this. It’s on your fix-it list now — gently."}]}
+]},
+{id:"r3",t:"The habits grill",s:"Phone, sleep, study methods. No judgement.",m:6,qs:[
+ {id:"r3_phone",k:"mc",q:"Where is your phone while you do homework?",o:[
+  {t:"In my hand or on the desk",r:"Honest. Just having it in sight pulls attention away."},
+  {t:"Same room, face down",r:"Better. Another room is best."},
+  {t:"Another room",r:"Elite move. Keep it."},
+  {t:"I need it for homework, so it’s open",r:"Fair. Then notifications off and Focus mode on."}]},
+ {id:"r3_chk",k:"mc",if:s=>[0,1,3].includes(A("r3_phone")),q:"Be real: in a 30-minute homework block, how many times do you check it?",o:["Zero","1–2","3–5","Lost count"],r:"Every check costs a few minutes to refocus. That adds up fast."},
+ {id:"r3_sleep",k:"mc",q:"What time do you usually fall asleep on school nights?",o:[
+  {t:"Before 9:30",r:"Excellent. Sleep is free marks."},
+  {t:"9:30–10:30",r:"Solid. Teens need about 8–10 hours."},
+  {t:"10:30–11:30",r:"A bit late for a 13-year-old brain. Small shifts will help."},
+  {t:"After 11:30",r:"That’s a big one. Your brain locks in learning while you sleep."}]},
+ {id:"r3_bed",k:"mc",if:s=>A("r3_sleep")>=2,q:"What’s usually happening in the last hour before you sleep?",o:["Phone or screen in bed","Homework","Reading","TV or gaming","Chatting with friends"],r:"Noted. This goes in your plan as one simple rule."},
+ {id:"r3_prep",k:"mc",q:"A test is one week away. When do you really start studying?",o:[
+  {t:"A week out",r:"That’s the top-student pattern."},
+  {t:"3–4 days before",r:"Okay. Pushing it to 7 days with 20-minute sessions is easier, not harder."},
+  {t:"The night before",r:"Cramming feels efficient but fades fast. We’ll fix this."},
+  {t:"I don’t really study for tests",r:"Thanks for the honesty. This is the biggest single upgrade available to you."}]},
+ {id:"r3_method",k:"multi",q:"How do you usually study for a test? Pick everything you really do.",o:["Re-read notes or the textbook","Highlight","Write summaries","Do practice questions","Test myself (flashcards, blank page)","Watch YouTube explanations","Explain it to someone"],r:"Round 5 will show you which of these actually work best."},
+ {id:"r3_hw",k:"mc",q:"It’s 8pm. Homework due tomorrow, not started. What happens?",o:[
+  {t:"I do it properly, just late",r:"Responsible — let’s move it earlier so it doesn’t eat sleep."},
+  {t:"I rush it",r:"Rushed homework teaches you to rush tests. We’ll fix the timing."},
+  {t:"I copy it or skip it",r:"Honest. Homework is practice for the marks that count, so it matters."},
+  {t:"That never happens to me",r:"Legend."}]},
+ {id:"r3_head",k:"free",min:25,q:"When you sit down to study but don’t start, what’s going on in your head? Describe it like you’re telling a friend."},
+ {id:"r3_fb",k:"mc",q:"You get a marked assignment back. What do you do with the teacher’s comments?",o:[
+  {t:"Read them and use them next time",r:"That’s how A students get to A+."},
+  {t:"Look at the grade and skip the comments",r:"The comments are the cheat codes. We’ll fix this."},
+  {t:"Skim them",r:"Next time: write two ‘next time I will…’ lines from them."},
+  {t:"We don’t get many comments",r:"Then ask: ‘What’s one thing that would lift this to an A?’"}]},
+ {id:"r3_plan",k:"mc",q:"Do you use a planner or calendar for due dates?",o:[
+  {t:"Yes, and I check it",r:"Great system."},
+  {t:"I have one but don’t use it",r:"Classic. A 1-minute daily check fixes it."},
+  {t:"Just the school app",r:"Fine, if you check it every afternoon."},
+  {t:"No, I keep it in my head",r:"Your head is for thinking, not storing. Planner time."}]}
+]},
+{id:"r4",t:"ATAR decoded",s:"How the game is actually scored in Queensland",m:5,qs:[
+ {id:"a1",k:"quiz",q:"In Queensland, how many subject results make up your ATAR?",o:["All your subjects","Your best 5","Only English and Maths","Your best 3"],a:1,why:"Your ATAR comes from your best five General subjects (or four General plus one Applied subject or a Certificate III or higher). Five strong subjects is the game."},
+ {id:"a2",k:"quiz",q:"Do you need English to get an ATAR?",o:["No","Yes, at least a C in an English subject","Only for medicine","Only Literature counts"],a:1,why:"You must pass an English subject with a C or better. It only goes into the calculation if it’s one of your best five — and since English is a strength, it probably will be."},
+ {id:"a3",k:"quiz",q:"In Maths and Science subjects, the external exam at the end of Year 12 is worth…",o:["10%","25%","50%","100%"],a:2,why:"50% in Maths and Sciences like Methods, Chemistry and Biology. In most other subjects, like English, it’s 25%."},
+ {id:"a4",k:"quiz",q:"So in English, what’s worth more overall?",o:["The final external exam","Your school assessments during Year 12"],a:1,why:"School assessments are 75% in most subjects. Every Year 12 assignment matters — there’s no ‘saving it for the exam’."},
+ {id:"a5",k:"quiz",q:"Which results actually go into the ATAR?",o:["Years 9 and 10","Year 11 (Units 1 and 2)","Year 12 (Units 3 and 4)","All of high school"],a:2,why:"Units 3 and 4, in Year 12. Years 9 to 11 don’t go into the number, but they decide whether you’re ready for the subjects that do."},
+ {id:"a6",k:"quiz",q:"If Year 9 doesn’t count, why does it matter?",o:["It doesn’t, really","It builds the maths, science and study habits Year 11–12 subjects need","Only for report cards"],a:1,why:"Mathematical Methods and Chemistry build on Year 9–10 maths. Gaps now become big problems in Year 11. Year 9 is where the ATAR is quietly built."},
+ {id:"a7",k:"quiz",q:"What’s the UCAT?",o:["A Year 10 maths exam","An aptitude test many medicine and dentistry courses need, sat in Year 12","A university subject","A type of medical scan"],a:1,why:"UCAT ANZ can only be sat in your final school year, in a window around July to early August. Year-12 you will sit it between assessments, so strong habits early make that easier."},
+ {id:"a8",k:"quiz",q:"UQ’s Doctor of Medicine, provisional entry for school leavers (2026 entry). Minimum adjusted ATAR?",o:["80","90","95","99.95"],a:2,why:"95 was the minimum — plus a UCAT score and an interview. It’s competitive, so aiming for 99+ gives you breathing room. Numbers can change before 2030."},
+ {id:"a9",k:"quiz",q:"UQ’s Bachelor of Biomedical Science (a popular road to medicine) needs which Year 12 subjects?",o:["Biology only","English, Mathematical Methods, and one of Chemistry, Biology or Physics","Specialist Maths and Physics","None"],a:1,why:"That’s why keeping Methods and a science strong through Year 10 matters — it keeps lots of health doors open."},
+ {id:"a10",k:"quiz",q:"What’s ‘scaling’?",o:["A bonus for picking hard subjects","Adjusting results so different subjects can be compared fairly","Rounding your ATAR up"],a:1,why:"Scaling makes subjects comparable. A subject that ‘scales well’ only helps if you do well in it. Pick subjects you can ace and that your course needs."},
+ {id:"a11",k:"quiz",if:s=>quizScore(["a1","a2","a3","a4","a5","a6","a7","a8","a9","a10"])>=7,q:"Bonus round, you’ve earned it. Which Year 11 set keeps the most health doors open?",o:["English, General Maths, Drama, Business, Art","English, Mathematical Methods, Chemistry, Biology + one you love","Essential English, Essential Maths, Biology, Sport, Music"],a:1,why:"Exact needs vary by course, so check QTAC in Year 10 — but this set keeps nearly every door open, and the fifth subject is where your English and Humanities strength can shine."}
+]},
+{id:"r5",t:"Study like a scientist",s:"What the research says actually works",m:6,qs:[
+ {id:"s1",k:"quiz",q:"Which study method has the strongest evidence for long-term memory?",o:["Re-reading notes","Highlighting","Testing yourself (retrieval practice)","Listening to the lesson again"],a:2,why:"Pulling information out of your brain strengthens it. Re-reading feels productive but mostly builds familiarity, not memory."},
+ {id:"s2",k:"quiz",q:"Same 3 hours. Which wins?",o:["3 hours the night before","1 hour on three different days"],a:1,why:"Spacing beats cramming. Forgetting a little, then remembering again, makes the memory stronger."},
+ {id:"s3",k:"quiz",q:"Practising maths for a test: which is better?",o:["20 questions of the same type in a row","Mixing different types of questions together"],a:1,why:"Mixing (interleaving) trains you to recognise which method to use — exactly what a test asks you to do."},
+ {id:"s4",k:"quiz",q:"Why does sleep matter before a test?",o:["It doesn’t much","Your brain locks in memories while you sleep","It only matters for sport"],a:1,why:"Sleep is when the brain consolidates learning. Teens need about 8–10 hours. An all-nighter trades memory for panic."},
+ {id:"s5",k:"quiz",q:"The ‘blank page’ method means…",o:["Leaving answers blank","Writing everything you remember about a topic, then checking what you missed","Starting a new notebook"],a:1,why:"The gaps you find are your study list. Ten minutes, huge payoff."},
+ {id:"s6",k:"quiz",q:"You got 62% on a maths test. Best next move?",o:["Put it away and move on","Re-read the chapter","Redo every wrong question without looking, then name the type of mistake","Feel bad about it"],a:2,why:"Mistakes are free lessons. Label each one: didn’t know it, misread, careless, ran out of time. Each needs a different fix."},
+ {id:"s7",k:"free",min:80,q:"Teach-it test: pick one thing you learned this year and explain it to a Year 5 kid in 3–4 sentences.",hint:"If you can explain it simply, you really know it."},
+ {id:"s8",k:"quiz",q:"Which is true about maths?",o:["Some people just aren’t maths people","Maths skills grow with the right kind of practice","Only fast people are good at maths"],a:1,why:"Maths skill is built — by working through hard questions and fixing mistakes. Mood-proofing your maths is a habit problem, not a talent problem."},
+ {id:"s9",k:"multi",q:"Which will you try this week?",o:["Blank-page recall after one lesson a day","Flashcards for science words","Mixed practice for maths","Explaining a topic to Mum or Dad"],r:"Locked into your plan. Try it for one week, then tell me how it went at check-in."}
+]},
+{id:"r6",t:"Your medicine map",s:"Careers to explore and how to test-drive them",m:5,qs:[
+ {id:"m1",k:"multi",q:"Which of these could you see yourself doing one day?",o:["Doctor","Physiotherapist","Pharmacist","Biomedical scientist (lab and research)","Psychologist","Nurse or midwife","Radiographer (scans and imaging)","Biomedical engineer (medical tech)","Paramedic","Dentist","Occupational therapist","Vet","Not sure yet"],r:"You don’t have to choose now. A top ATAR keeps all of these open."},
+ {id:"m2",k:"mc",q:"What matters most to you in a future job?",o:["Working directly with patients","Solving puzzles and diagnosing","Inventing and building things","Helping lots of people at once (research, public health)","Respect and good pay","Flexibility and balance"],r:"Good to know. That helps narrow things down in Year 10."},
+ {id:"m3",k:"info",q:"The secret about ‘medicine’",t:"You don’t need to decide now. Doctor, physio, pharmacy, biomedical science, engineering — most of these doors open with the same Year 11–12 core: English, Mathematical Methods, and Chemistry and/or Biology. Keep those strong and you keep your options. A top ATAR keeps even more open."},
+ {id:"m4",k:"free",min:40,q:"It’s 2036. Describe a normal day in your job: where you are, who you help, what you do."},
+ {id:"m5",k:"multi",max:3,q:"Pick up to 3 ‘test drives’ for 2027 to see if health suits you:",o:["Do a first aid course","Read one book about the body or brain each term","Join a science club or competition","Watch talks by doctors and scientists","Volunteer somewhere that helps people","Interview a health worker about their job"],r:"These are in your plan. Ask Dad to help book the first one."},
+ {id:"m6",k:"free",min:10,q:"What’s one question about health careers you want answered? Dad can help find someone to ask."}
+]},
+{id:"r7",t:"Lock it in",s:"Your target, daily non-negotiables, how I nudge you",m:5,qs:[
+ {id:"g1",k:"mc",q:"Your ATAR target. Aim high — you can adjust later.",o:[
+  {t:"99+ (top 1%)",r:"That’s the goal. Top 1% is built from small things done every week for four years."},
+  {t:"95–98",r:"Strong target. I’m going to quietly nudge you toward 99."},
+  {t:"90–94",r:"Good start. Most people underestimate themselves in Year 9 — we’ll revisit."},
+  {t:"Not sure yet",r:"Then we aim for 99+ and see how close we get. Nothing lost."}]},
+ {id:"g2",k:"multi",max:3,q:"Pick up to 3 daily non-negotiables for school days (10–25 min each):",o:["15 min maths practice","10 min flashcards or blank-page recall","20 min reading for fun","Phone in another room during homework","Check planner every afternoon"],r:"Small and daily beats big and rare. These are your core."},
+ {id:"g3",k:"mc",q:"Extra study each week on top of homework (Year 9):",o:[
+  {t:"2–3 hours",r:"Good base for Year 9. We’ll grow it in Year 10."},
+  {t:"4–5 hours",r:"That’s the sweet spot for Year 9."},
+  {t:"6+ hours",r:"Ambitious! Start at 4–5 and earn your way up. Consistency beats bursts."}]},
+ {id:"g4",k:"mc",q:"Your school-night lights-out target:",o:["9:30","10:00","10:30"],r:"Locked in. Phone charges outside the bedroom — that’s the trick that makes it work."},
+ {id:"g5",k:"mc",q:"How should I nudge you?",o:[
+  {t:"Gentle and kind",r:"Gentle it is."},
+  {t:"Coach: friendly but honest",r:"Coach mode. Friendly, but I won’t let you off easy."},
+  {t:"Drill sergeant: no excuses",r:"Drill mode activated. You asked for it."}]},
+ {id:"g6",k:"multi",q:"Who will you go to when you’re stuck?",o:["Mum or Dad","A teacher","A friend in class","Online (Khan Academy, YouTube)","A tutor"],r:"Good. Being stuck is normal. Staying stuck is optional."},
+ {id:"g7",k:"free",min:40,q:"Write a note to Year-12 you, to read the night before your first external exam."},
+ {id:"g8",k:"info",q:"That’s the full grill.",t:"Your Game Plan is unlocked. From now on: do your daily non-negotiables, and come back every Sunday for a 3-minute check-in. That’s where the plan adapts to you."}
+]}
+];
+const CHECK={id:"wk",t:"Weekly check-in",s:"3 minutes. Every Sunday.",m:3,qs:[
+ {id:"w1",k:"rate",q:"How was school this week?",o:["Rough","Meh","Okay","Good","Great"]},
+ {id:"w2",k:"mc",q:"How many school days did you hit your non-negotiables?",o:["0","1–2","3–4","All 5"]},
+ {id:"w3",k:"mc",q:"Maths and science this week?",o:["Got it","Mostly okay","Struggled"]},
+ {id:"w3b",k:"mc",if:s=>A("w3")===2,q:"What tripped you up?",o:[
+  {t:"A new topic I don’t get",r:"Do this tomorrow: write the exact question you’re stuck on and ask your teacher before or after class."},
+  {t:"Homework took forever",r:"Try 25 minutes on, 5 off. If you’re stuck for 5 minutes, star it and move on."},
+  {t:"Mood or energy",r:"Mood-proof start: do 3 easy questions first to warm up. Momentum beats motivation."},
+  {t:"I missed a lesson",r:"Get the notes from a friend and do 5 questions from that lesson this week."}]},
+ {id:"w4",k:"mc",q:"Any marks back this week?",o:["None","Better than expected","About what I expected","Worse than expected"]},
+ {id:"w4b",k:"free",min:20,if:s=>A("w4")===3,q:"What do you think happened — and what’s one fix for next time?"},
+ {id:"w5",k:"mc",q:"Sleep and phone rules this week?",o:["Kept both","Kept one","Kept neither"]},
+ {id:"w6",k:"free",min:5,q:"One win this week, big or small:"},
+ {id:"w7",k:"mc",q:"Next week’s focus:",o:["Maths","Science","English","A test or assignment coming up","Just keep the routine"]}
+]};
+
+/* ---------- state ---------- */
+const KEY="harshiAtarCoach.v1";
+const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
+const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,bonus:[],week:null,concerns:[],aiR:{}});
+let S=blank(),V="home",sel=[],tries=0,saveOk=true;
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.v===1)return{...blank(),...x}}catch(e){}return null}
+function A(id){return(S.pos&&S.pos.r==="wk"&&id[0]==="w"?S.wk:S.ans)[id]}
+function has(id,i){const a=S.ans[id];return Array.isArray(a)&&a.includes(i)}
+function quizScore(ids){return ids.filter(i=>S.quiz[i]&&S.quiz[i].ok).length}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const optT=o=>typeof o==="string"?o:o.t;
+const rankOf=x=>{let r=RANKS[0],n=null;for(const k of RANKS){if(x>=k[0])r=k;else{n=n||k}}return{r,n}};
+
+/* ---------- tone ---------- */
+const TONE={gentle:["You’re doing really well. One small step today is enough.","Proud of you for showing up. Let’s keep it light and steady.","Every little bit counts. Ready when you are."],
+ coach:["Good to see you. Small daily wins build a 99.","Consistency beats talent when talent isn’t consistent. Let’s go.","You know what to do. Let’s do the next bit."],
+ drill:["No excuses today. Next round. Move.","Top 1% doesn’t wait for motivation. Start now.","You said no excuses. I’m holding you to it."]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function nudge(){
+ const t=TONE[S.tone]||TONE.coach,dn=Object.keys(S.done).length,lastC=S.checkins.at(-1);
+ if(!dn)return"I’m your coach for the highest ATAR you can get. Seven short rounds, honest questions, then a plan that changes as you do. Round 1 takes about 5 minutes.";
+ if(S.last&&days(S.last,today())>=8)return(S.tone==="drill"?"You vanished for "+days(S.last,today())+" days. ":"Welcome back! ")+"Let’s do a quick check-in and get you back on track.";
+ if(dn>=7&&(!lastC||days(lastC.d,today())>=6))return"Check-in time. Three minutes and your plan updates.";
+ const low=S.checkins.slice(-2);
+ if(low.length===2&&low.every(c=>c.w2<=1))return"Two weeks of missed non-negotiables. That’s a sign the goal is too big, not that you’re failing. Shrink it to 10 minutes and win that.";
+ if(lastC&&lastC.w4===1)return"Better-than-expected marks last week. That’s the system working. Keep stacking.";
+ return pick(t);
+}
+
+/* ---------- ECG ---------- */
+function beat(x){return`L${x+14},30 L${x+17},27 L${x+20},30 L${x+23},30 L${x+25},36 L${x+28},6 L${x+31},44 L${x+33},30 L${x+38},30 L${x+42},24 L${x+46},30 L${x+50},30`}
+const ECG="M0,30 "+[0,50,100,150,200,250].map(beat).join(" ");
+
+/* ---------- views ---------- */
+function hero(){
+ const {r,n}=rankOf(S.xp);
+ $("rank").textContent=r[1];$("xp").textContent=S.xp+" XP";
+ $("next").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached";
+ const pct=n?(S.xp-r[0])/(n[0]-r[0]):1;
+ $("ecgBase").setAttribute("d",ECG);$("ecgLive").setAttribute("d",ECG);$("ecgRect").setAttribute("width",Math.max(6,pct*300));
+ $("nudge").textContent=nudge();
+ const go=$("go"),nx=nextRound(),pend=S.bonus.filter(b=>!b.done);
+ if(S.pos){const R=rnd(S.pos.r);go.textContent="Continue: "+R.t}
+ else if(pend.length){go.textContent="Answer your coach ("+pend.length+" new)"}
+ else if(nx){go.textContent="Start Round "+(ROUNDS.indexOf(nx)+1)+": "+nx.t}
+ else go.textContent="Weekly check-in";
+}
+function rnd(id){if(id&&id[0]==="b")return S.bonus.find(b=>b.id===id)||{id,t:"Coach follow-up",qs:[]};return id==="wk"?CHECK:id==="rv"?{id:"rv",t:"Retry missed questions",qs:[]}:ROUNDS.find(r=>r.id===id)}
+function nextRound(){return ROUNDS.find(r=>!S.done[r.id])}
+function unlocked(i){return i===0||!!S.done[ROUNDS[i-1].id]}
+
+function home(){
+ V="home";hero();
+ const nx=nextRound(),dn=Object.keys(S.done).length;
+ const lastC=S.checkins.at(-1),pend=S.bonus.filter(b=>!b.done);
+ $("app").innerHTML=`
+ ${pend.length?`<section class="sec"><h2>New from your coach</h2><div class="rounds">${pend.map(b=>`<button class="rd now" data-b="${esc(b.id)}"><span class="n">★</span><span><b>${esc(b.t)}</b><span>${b.qs.length} question${b.qs.length>1?"s":""} written from your answers · 2 min</span></span></button>`).join("")}</div></section>`:""}
+ <section class="sec"><h2>The grill</h2><div class="rounds">${ROUNDS.map((r,i)=>{
+  const st=S.done[r.id]?"done":r===nx?"now":unlocked(i)?"":"lock";
+  return`<button class="rd ${st}" data-r="${r.id}" ${st==="lock"?"aria-disabled=true":""}><span class="n">${S.done[r.id]?"✓":i+1}</span><span><b>${esc(r.t)}</b><span>${esc(r.s)} · ${r.m} min${st==="lock"?" · finish the round before":""}${S.done[r.id]?" · tap to redo":""}</span></span></button>`}).join("")}
+  <button class="rd ${dn>=3?"":"lock"}" data-r="wk"><span class="n">↻</span><span><b>Weekly check-in</b><span>${dn>=3?(lastC?"Last one "+days(lastC.d,today())+" days ago · "+S.checkins.length+" done":"Do one every Sunday"):"Unlocks after Round 3"}</span></span></button>
+ </div></section>
+ <section class="sec"><div class="tiles">
+  <button class="tile" id="tPlan"><b>Your game plan</b><span>${dn?"Built from your answers. Grows each round.":"Starts after Round 1"}</span></button>
+  <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
+  <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
+  <button class="tile" id="tPar"><b>Parent view</b><span>For Dad. PIN locked.</span></button>
+ </div></section>
+ ${saveOk?"":`<p class="tell">Your browser isn’t letting this page save automatically. Use “Save code” after each round so nothing is lost.</p>`}
+ <p class="tell small">Tip: on iPhone, tap Share then “Add to Home Screen” so this opens like an app. Progress saves in this browser after every answer.</p>`;
+ document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.r,i=ROUNDS.findIndex(r=>r.id===id);
+  if(id==="wk"){if(dn>=3)startRound("wk");return}
+  if(!unlocked(i))return;startRound(id)});
+ document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
+ $("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+}
+
+function startRound(id){
+ if(S.pos&&S.pos.r===id){V="q";return qv()}
+ let list;
+ if(id==="rv")list=S.review.slice(0,8);
+ else{list=rnd(id).qs.map(q=>q.id);
+  if(id==="wk"){S.wk={};S.review.slice(0,2).forEach(q=>list.splice(list.length-1,0,q))}}
+ S.pos={r:id,list,i:0,fb:null};advance(true);
+}
+function advance(stay){
+ const p=S.pos;if(!stay)p.i++;
+ p.fb=null;sel=[];tries=0;
+ while(p.i<p.list.length){const q=QM[p.list[p.i]];if(!q.if||q.if(S))break;p.i++}
+ save();
+ if(p.i>=p.list.length)return finish();
+ V="q";qv();
+}
+function qv(){
+ const p=S.pos,q=QM[p.list[p.i]],R=rnd(p.r);
+ const pct=Math.round(p.i/p.list.length*100);
+ let body="";
+ if(q.k==="mc"||q.k==="quiz")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(optT(o))}</button>`).join("")}</div>`;
+ else if(q.k==="rate")body=`<div class="rate">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+ else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">Done</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
+ else if(q.k==="free")body=`<label for="fIn" class="muted small">${esc(q.hint||"Type your answer. Honest beats perfect.")}</label><textarea id="fIn" rows="4" maxlength="1200">${esc(p.draft||"")}</textarea><div id="grill"></div><div class="row"><button class="btn" id="fGo">Submit</button></div>`;
+ else if(q.k==="info")body=`<p class="info">${esc(q.t)}</p><div class="row"><button class="btn" id="iGo">Got it</button></div>`;
+ $("app").innerHTML=`<section id="qv"><div class="rt"><span>${esc(R.t)}</span><span>${p.i+1} of ${p.list.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+  <h2>${esc(q.q)}</h2>${body}<div id="fbx"></div>
+  <div class="row"><button class="btn ghost" id="qHome">Save and exit</button></div></section>`;
+ window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
+ $("qHome").onclick=home;
+ if(q.k==="mc"||q.k==="rate"||q.k==="quiz")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>answer(q,+b.dataset.i,b));
+ if(q.k==="multi"){document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(sel.includes(i))sel=sel.filter(x=>x!==i);else{if(q.max&&sel.length>=q.max){$("mNote").textContent="Max "+q.max+" — untick one first";return}sel.push(i)}
+  b.setAttribute("aria-pressed",sel.includes(i))});
+  $("mDone").onclick=()=>{if(!sel.length){$("mNote").textContent="Pick at least one";return}answer(q,sel.slice())}}
+ if(q.k==="free"){const f=$("fIn");f.oninput=()=>{p.draft=f.value;H?.snapshot?.(()=>({S}))};
+  $("fGo").onclick=()=>{const v=f.value.trim();
+   if(v.length<(q.min||1)&&tries<1){tries++;$("grill").innerHTML=`<p class="grill">${S.tone==="gentle"?"Could you add a little more? Even one more sentence helps.":"Grill mode: give me one more sentence. Details make your plan better."}</p>`;$("fGo").textContent="Submit anyway";return}
+   if(!v){$("grill").innerHTML=`<p class="grill">Type something — even a few words.</p>`;return}
+   p.draft="";answer(q,v)}}
+ if(q.k==="info")$("iGo").onclick=()=>answer(q,1);
+ if(p.fb)showFb(p.fb);
+}
+const KW=[
+ [/scared|anxi|stress|worr|nervous|panic|overwhelm|too much|cry|hate myself/i,"That feeling is really common, and it doesn’t mean you can’t do this. When it gets heavy, tell Mum, Dad or a teacher — talking it out is a skill, not a weakness."],
+ [/phone|tiktok|insta|snap|youtube|reels|scroll|game/i,"The phone is designed to win that fight — so don’t fight it, move it. Another room, 25-minute timer, then a break."],
+ [/confus|don.?t (get|understand|know)|stuck|lost|where to start|start/i,"‘I don’t know where to start’ is the number one blocker. Fix: write down the very first tiny step, then do only that."],
+ [/tired|sleep|exhaust|sleepy/i,"Tired brains learn badly. Sleep is part of the plan, not a reward."],
+ [/bor(ed|ing)/i,"Boredom often means the task feels pointless or too easy. Shorter, sharper sessions with a reason attached help."],
+ [/lazy|procrastinat|later|tomorrow|can.?t be bothered/i,"Not lazy — your brain is dodging a feeling. Make the start tiny: two minutes. Starting is the hard part."],
+ [/help|care|family|grand|nan|sick|hospital|people/i,"Wanting to help people is the best fuel for a health career. Keep that reason close."],
+ [/body|brain|heart|cell|blood|bone|organ|dna|gene|science/i,"Curiosity about how things work is exactly what Chemistry and Biology reward. Feed it."],
+ [/teacher/i,"Teachers matter, but your system matters more. We’ll make your routine work whoever you get."]];
+function freeReply(v,q){
+ if(q.id==="s7")return v.length>=80?"Nice explanation. If a Year 5 kid could follow it, you really understand it. Try this with one topic a week.":"Good start. Next time, add an example — examples are what make explanations stick.";
+ if(q.id==="g7")return"Saved. Year-12 you is going to be glad you wrote this.";
+ if(q.id==="w6")return"That counts. Write wins down — they’re proof the system works.";
+ for(const[re,t]of KW)if(re.test(v))return t;
+ return{gentle:"Thank you for sharing that. It helps me shape your plan.",coach:"Honest and useful. Noted for your plan.",drill:"Noted. Next."}[S.tone]||"Noted for your plan.";
+}
+function answer(q,v,btn){
+ const p=S.pos;if(p.fb)return;
+ const wk=p.r==="wk"&&q.id[0]==="w",store=wk?S.wk:S.ans;
+ const first=wk||store[q.id]===undefined,wasRev=S.review.includes(q.id);
+ let xp=0,msg="";
+ if(q.k==="quiz"){
+  const ok=v===q.a;S.quiz[q.id]={ok,n:((S.quiz[q.id]||{}).n||0)+1};
+  if(ok)S.review=S.review.filter(x=>x!==q.id);else if(!S.review.includes(q.id))S.review.push(q.id);
+  xp=ok?15:5;
+  document.querySelectorAll(".op").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("right");else if(i===v)b.classList.add("wrong")});
+  msg=`<b>${ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite — it’ll come back later."}</b> ${esc(q.why)}`;
+  if(p.r!=="rv"&&store[q.id]===undefined)store[q.id]=v;
+ } else {
+  store[q.id]=v;
+  if(q.id==="g5")S.tone=["gentle","coach","drill"][v];
+  xp=q.k==="free"?20:q.k==="info"?5:10;
+  if(q.k==="mc"){const o=q.o[v];msg=esc(o.r||q.r||ackFor(q,v))}
+  else if(q.k==="rate")msg=esc(["Rough weeks happen. One good day next week is the goal.","Meh is okay. Let’s find one thing to make it better.","Okay is a solid base.","Good week. Lock in what worked.","Great week! What made it great? Do more of that."][v]);
+  else if(q.k==="multi")msg=esc(q.r||"Got it.");
+  else if(q.k==="free")msg=esc(freeReply(v,q));
+  else msg="";
+  if(btn)btn.setAttribute("aria-pressed","true");
+  document.querySelectorAll(".op").forEach(b=>b.disabled=true);
+ }
+ if(!first)xp=0;
+ if(wasRev&&q.k==="quiz")xp=S.quiz[q.id].ok?10:0;
+ S.xp+=xp;S.last=today();
+ p.fb={msg,xp};save();hero();
+ if(q.k==="info")return advance();
+ showFb(p.fb);
+ if(q.k==="free"&&aiUrl()){const el=$("fbMsg"),fbRef=p.fb;if(el){const tag=document.createElement("p");tag.className="muted small";tag.textContent="Your coach is reading this…";el.after(tag);
+  coach("reply",{question:q.q,answer:v,tone:S.tone,profile:profile()}).then(j=>{
+   if(j&&j.reply){const rep=String(j.reply).slice(0,600);S.aiR[q.id]=rep;fbRef.msg=esc(rep);save();el.textContent=rep;tag.textContent="From your coach"}else tag.remove()})}}
+}
+function ackFor(q,v){
+ if(q.id==="w2")return["Zero is information, not failure. Next week: just one non-negotiable, every day.","A start. Pick the easiest one and make it automatic.","Solid. One more day and it’s a habit.","Perfect week. That’s exactly how a 99 is built."][v];
+ if(q.id==="w3")return["Love it.","Okay is fine. Keep the daily 15 minutes going.","Thanks for saying it. Let’s find out why."][v];
+ if(q.id==="w4")return["No problem.","That’s the system working. Note what you did differently.","Steady. Check the comments for the next level.","That stings. It’s also the most useful thing that happened this week."][v];
+ if(q.id==="w5")return["Both! Your brain thanks you.","One out of two. Which one slipped, and why?","Reset this week: phone charges outside the bedroom."][v];
+ if(q.id==="w7")return"Focus set. Your plan will show it at the top.";
+ if(q.id.startsWith("r2_")&&q.o===G)return v===0?"Great — let’s keep it there.":v===1?"Good. B to A is mostly about method, not brains.":v===4?"No stress. Check your report with Dad next time.":"Thanks for being honest. This is exactly where we can climb.";
+ return"Got it.";
+}
+function showFb(fb){
+ const x=$("fbx");if(!x)return;
+ x.innerHTML=`<div class="fb">${fb.xp?`<span class="xpg">+${fb.xp} XP</span> `:""}<span id="fbMsg">${fb.msg}</span><div class="row"><button class="btn" id="nGo">Next</button></div></div>`;
+ $("nGo").onclick=()=>advance();$("nGo").focus({preventScroll:true});
+ const fe=$("fGo");if(fe)fe.disabled=true;const md=$("mDone");if(md)md.disabled=true;
+}
+function finish(){
+ const id=S.pos.r;let bonus=0,title,line;
+ if(id==="wk"){const last=S.checkins.at(-1);bonus=!last||days(last.d,today())>=5?60:15;S.checkins.push({d:today(),...S.wk});S.wk={};title="Check-in done";line="Your plan just updated. See you next Sunday."}
+ else if(id==="rv"){title="Retry round done";line=S.review.length?S.review.length+" still to master. They’ll come back.":"All missed questions cleared!";bonus=10}
+ else if(id[0]==="b"){const b=rnd(id);if(!b.done){b.done=today();bonus=30}title="Coach follow-up done";line="Your coach will use these answers next time."}
+ else{if(!S.done[id]){bonus=50;S.done[id]=today()}title=rnd(id).t+" complete";line=nextRound()?"Next up: "+nextRound().t+".":"Every round done. Your full Game Plan is ready."}
+ S.xp+=bonus;S.pos=null;S.last=today();save();hero();V="done";
+ let aiNote="";
+ if(aiUrl()){
+  if(ROUNDS.some(r=>r.id===id)){const R=rnd(id);aiNote="Your coach is writing follow-up questions about this round…";
+   coach("followups",{round:R.t,answers:R.qs.filter(q=>S.ans[q.id]!==undefined&&q.k!=="info").map(q=>({q:q.q,a:txt(q.id)})),tone:S.tone,profile:profile()}).then(j=>addBonus(j,"Coach follow-up: "+R.t))}
+  else if(id==="wk"){aiNote="Your coach is writing this week’s note…";
+   coach("weekly",{tone:S.tone,profile:profile()}).then(j=>{if(j&&j.note){S.week={d:today(),note:String(j.note).slice(0,700),goals:(Array.isArray(j.goals)?j.goals:[]).slice(0,3).map(x=>String(x).slice(0,160))};save()}addBonus(j,"This week’s coach questions")})}
+ }
+ $("app").innerHTML=`<section class="sec"><h2 style="font-size:34px">${esc(title)}</h2><p style="font-size:19px">${bonus?`<b style="color:var(--coral)">+${bonus} XP.</b> `:""}${esc(line)}</p>
+ ${aiNote?`<div id="aiNote" class="tell">${esc(aiNote)}</div>`:""}
+ <div class="row"><button class="btn" id="dPlan">See your game plan</button>${nextRound()&&id!=="wk"&&id!=="rv"?`<button class="btn alt" id="dNext">Keep going</button>`:""}<button class="btn alt" id="dHome">Home</button></div>
+ <p class="tell" style="margin-top:20px">Good habit: tap “Save code” on the home screen once a week and paste it into your Notes app.</p></section>`;
+ $("dPlan").onclick=plan;$("dHome").onclick=home;const dn=$("dNext");if(dn)dn.onclick=()=>startRound(nextRound().id);
+}
+
+/* ---------- plan ---------- */
+function flags(){
+ const f={};
+ f.phone=[0,3].includes(A("r3_phone"))||A("r3_chk")>=2||A("r1_after")===3;
+ f.sleep=A("r3_sleep")>=2;f.bedscreen=A("r3_bed")===0||A("r3_bed")===3;
+ f.cram=A("r3_prep")>=2;f.passive=Array.isArray(S.ans.r3_method)&&!has("r3_method",3)&&!has("r3_method",4);
+ f.feedback=A("r3_fb")===1||A("r3_fb")===2;f.quiet=A("r2_ask")===3;f.skip=A("r2_stuck")===0||A("r2_stuck")===4;
+ f.mood=A("r2_mood")<2;f.firststep=has("r2_moodwhy",0);f.gaps=has("r2_moodwhy",6);f.rush=has("r2_moodwhy",5);
+ f.planner=A("r3_plan")>=1;f.late=A("r3_hw")===1||A("r3_hw")===2;
+ f.math=A("r2_math")>=1&&A("r2_math")!==undefined;f.sci=A("r2_sci")>=1&&A("r2_sci")!==undefined;
+ return f;
+}
+function plan(){
+ V="plan";hero();
+ const f=flags(),D=S.done,tgt=["99+","95–98","90–94","99+"][A("g1")??0];
+ const fix=[];
+ if(f.phone)fix.push(["Phone lives in another room during homework. Work in 25-minute blocks.","you said the phone is close by or checked often"]);
+ if(f.sleep)fix.push([`Lights out by ${["9:30","10:00","10:30"][A("g4")??1]} on school nights; aim for 8–10 hours.`,"you’re falling asleep after 10:30"]);
+ if(f.bedscreen)fix.push(["Phone charges outside the bedroom. Last hour = reading or chill, no screens.","screens are in your last hour before sleep"]);
+ if(f.cram)fix.push(["Start test prep 7 days out: 20 minutes a day, finishing with a practice test.","you start studying late for tests"]);
+ if(f.passive)fix.push(["Swap re-reading and highlighting for blank-page recall and practice questions.","your methods are mostly re-reading"]);
+ if(f.skip)fix.push(["‘Star and ask’: stuck for 5 minutes? Star it, move on, and ask a teacher within 24 hours.","stuck questions get skipped or stared at"]);
+ if(f.firststep)fix.push(["First-step rule: write the very first line of working before deciding you can’t do it.","not knowing the first step makes you give up"]);
+ if(f.gaps)fix.push(["Gap hunt: each holiday, redo one earlier maths topic you felt shaky on (Khan Academy is free).","new topics build on stuff you missed"]);
+ if(f.rush)fix.push(["Slow-down check: before submitting, re-read every question and check units and signs.","you rush and make silly mistakes"]);
+ if(f.feedback)fix.push(["After every marked task, write two ‘next time I will…’ lines from the comments.","comments get skipped"]);
+ if(f.quiet)fix.push(["Ask one teacher question a week — after class is fine.","you tend to keep questions to yourself"]);
+ if(f.planner)fix.push(["One minute every afternoon: check the planner, write tomorrow’s top task.","your planner isn’t doing its job yet"]);
+ if(f.late)fix.push(["Homework starts within an hour of getting home, after a snack.","homework gets rushed or skipped late at night"]);
+ const nn=Array.isArray(S.ans.g2)?S.ans.g2.map(i=>QM.g2.o[i]):["15 min maths practice","10 min flashcards or blank-page recall","Phone in another room during homework"];
+ const subj=[];
+ const ge=A("r2_eng"),gm=A("r2_math"),gs=A("r2_sci");
+ if(ge!==undefined)subj.push(ge===0?"English is a strength: protect it with 20 minutes of reading most days and one extra writing piece a term (a comp, a blog, anything).":"English: read 20 minutes most days; ask for feedback on one draft per assignment.");
+ if(gm!==undefined)subj.push(gm===0?"Maths: you’re strong. Add harder ‘extension’ questions weekly — Year 10 Methods prep starts now.":"Maths is the big lever for health courses. 15 minutes of mixed practice every school day, and corrections for every test.");
+ if(gs!==undefined)subj.push(gs===0?"Science: strong. Start a ‘how the body works’ notebook — it’s fuel for Chemistry and Biology later.":"Science: flashcards for key words (5 a day), and redo every wrong test question.");
+ if(f.mood)subj.push("Mood-proof maths and science: start each session with 3 easy questions to warm up. Momentum beats motivation, and bad days still get 15 minutes.");
+ const meds=Array.isArray(S.ans.m1)?S.ans.m1.filter(i=>i!==12).map(i=>QM.m1.o[i]):[];
+ const drives=[...(S.ans.m5||[]).map(i=>QM.m5.o[i]),...(S.ans.s9||[]).map(i=>QM.s9.o[i])];
+ const lastC=S.checkins.at(-1);
+ const focus=lastC?QM.w7.o[lastC.w7]:null;
+ const L=(id,txt)=>D[id]?"":`<p class="lockd">${txt}</p>`;
+ $("app").innerHTML=`<section class="plan">
+ <div class="target">Target ATAR<b>${esc(tgt)}</b>${[0,3,undefined].includes(A("g1"))?"Top 1% of Queensland. Built from small things done every week from Year 9 to Year 12.":"A strong target. Hit it, then raise it."}${focus?`<p style="margin:10px 0 0"><b style="font-size:18px;display:inline;color:#fff">This week’s focus:</b> ${esc(focus)}</p>`:""}</div>
+ ${S.week?`<h3>Coach’s note</h3><p>${esc(S.week.note)}</p>${S.week.goals.length?`<ul>${S.week.goals.map(g=>`<li><b>${esc(g)}</b></li>`).join("")}</ul>`:""}<p class="why">Written ${esc(S.week.d)} from your check-in.</p>`:""}
+ ${S.ans.r1_why?`<h3>Your why</h3><p class="quote">${esc(S.ans.r1_why)}</p>`:""}
+ <h3>Every school day</h3><ul>${nn.map(x=>`<li>${esc(x)}</li>`).join("")}<li>Homework first, then free time.</li></ul>${D.r7?"":`<p class="why">Defaults for now — you choose your own in Round 7.</p>`}
+ <h3>Every week</h3><ul>
+  <li>Sunday: 3-minute check-in here, then glance at the week’s due dates.</li>
+  <li>${esc(["2–3","4–5","6+"][A("g3")??1])} hours of extra study, spread over at least 3 days.</li>
+  <li>Friday: 10-minute blank-page recall of the week’s hardest topic.</li>
+  <li>One question to a teacher.</li></ul>
+ <h3>Your fix-it list</h3>${fix.length?`<ul>${fix.map(x=>`<li>${esc(x[0])} <span class="why">— because ${esc(x[1])}.</span></li>`).join("")}</ul>`:""}${L("r3","More fixes appear after Round 3: The habits grill.")}${D.r3&&!fix.length?"<p>No big leaks found. Keep the routine and raise the bar.</p>":""}
+ <h3>Subject moves</h3>${subj.length?`<ul>${subj.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:L("r2","Unlocks after Round 2: Where you’re at.")}
+ <h3>Year 11–12 subjects to keep open</h3>
+ <ul class="subjects"><li>English</li><li>Mathematical Methods</li><li>Chemistry</li><li>Biology</li><li>+ one you love</li></ul>
+ <p class="why">The fifth is where your English and Humanities strength can shine, like Literature, Modern History, Legal Studies or Psychology. Check Citipointe’s senior subject list and QTAC prerequisites during Year 10.</p>
+ <h3>Medicine track</h3>${meds.length||drives.length?`<ul>${meds.length?`<li>Careers to explore: ${esc(meds.join(", "))}.</li>`:""}${drives.map(x=>`<li>${esc(x)}</li>`).join("")}<li>Each holiday, try one test drive and tell Dad what you learned.</li></ul>`:L("r6","Unlocks after Round 6: Your medicine map.")}
+ <h3>The road to 2030</h3><div class="tl">
+  <div><b>2027</b><span><strong>Year 9 — build the engine.</strong> Daily habits, close any maths gaps, read widely, test-drive health careers.</span></div>
+  <div><b>2028</b><span><strong>Year 10 — the deciding year.</strong> Push maths and science hardest. Choose senior subjects (keep Methods and Chemistry open). Talk to the careers adviser; try health work experience.</span></div>
+  <div><b>2029</b><span><strong>Year 11 — rehearsal.</strong> Units 1–2 don’t count toward the ATAR: learn how each assessment is marked and practise under exam conditions.</span></div>
+  <div><b>2030</b><span><strong>Year 12 — it counts.</strong> School assessments plus external exams in Term 4 (50% in Maths and Sciences, 25% in most others). UCAT mid-year if you’re going for medicine or dentistry. ATAR arrives in December.</span></div>
+ </div>
+ <h3>Things that don’t count but matter</h3><ul><li>Sleep 8–10 hours. It’s where learning sticks.</li><li>Keep a sport or hobby. Balance is how people last to Year 12.</li><li>Friends, family, church, rest. Burnout costs more marks than a night off.</li></ul>
+ <div class="row"><button class="btn" id="pHome">Back</button></div></section>`;
+ $("pHome").onclick=home;window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
+}
+
+/* ---------- backup ---------- */
+function code(){return"HG1."+btoa(unescape(encodeURIComponent(JSON.stringify({...S,pos:null}))))}
+async function copy(txt,btn,ta){try{await navigator.clipboard.writeText(txt);btn.textContent="Copied!"}catch(e){ta.hidden=false;ta.value=txt;ta.select();btn.textContent="Select and copy the text below"}}
+function backup(){
+ V="backup";
+ $("app").innerHTML=`<section class="sec"><h2>Save code</h2>
+ <p>Your progress saves in this browser automatically. A save code is a backup: if you clear Safari, switch phones or use the iPad, paste it back here.</p>
+ <div class="row"><button class="btn" id="bCopy">Copy my save code</button></div>
+ <textarea id="bOut" rows="4" readonly hidden></textarea>
+ <p class="tell">Paste it into your Notes app as “ATAR coach backup”. Do it once a week.</p>
+ <h3 style="margin-top:24px">Restore from a code</h3>
+ <textarea id="bIn" rows="4" placeholder="Paste a code starting with HG1."></textarea><div id="bMsg"></div>
+ <div class="row"><button class="btn alt" id="bLoad">Restore</button><button class="btn ghost" id="bHome">Back</button></div></section>`;
+ $("bCopy").onclick=()=>copy(code(),$("bCopy"),$("bOut"));
+ $("bHome").onclick=home;
+ $("bLoad").onclick=()=>{
+  try{const t=$("bIn").value.trim();if(!t.startsWith("HG1."))throw 0;const x=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));if(x.v!==1)throw 0;
+   ask("Replace what’s on this device with the code’s progress?",()=>{S={...blank(),...x};S.bonus.forEach(regBonus);save();home()})}
+  catch(e){$("bMsg").innerHTML=`<p class="grill">That code doesn’t look right. Copy the whole thing, starting with HG1.</p>`}};
+}
+function ask(msg,yes){
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div role="dialog" aria-modal="true"><p style="font-size:18px">${esc(msg)}</p><div class="row"><button class="btn" id="mY">Yes</button><button class="btn alt" id="mN">Cancel</button></div></div>`;
+ document.body.append(m);$("mN").onclick=()=>m.remove();$("mY").onclick=()=>{m.remove();yes()};$("mY").focus();
+}
+
+/* ---------- parent ---------- */
+function hash(s){let h=5381;for(const c of"atar:"+s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)}
+function parent(){
+ V="parent";
+ $("app").innerHTML=`<section class="sec"><h2>Parent view</h2>
+ <p>${S.pin?"Enter the parent PIN.":"Set a 4-digit parent PIN. Harshi can see that this view exists, but not what’s inside without the PIN."}</p>
+ <label for="pin" class="muted small">PIN</label><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:180px">
+ <div id="pMsg"></div><div class="row"><button class="btn" id="pGo">${S.pin?"Open":"Set PIN"}</button><button class="btn ghost" id="pBack">Back</button></div>
+ <p class="why">The PIN is a soft lock to keep things private, not real security.</p></section>`;
+ $("pBack").onclick=home;
+ $("pGo").onclick=()=>{const v=$("pin").value.trim();
+  if(!/^\d{4}$/.test(v)){$("pMsg").innerHTML=`<p class="grill">Four digits, please.</p>`;return}
+  if(!S.pin){S.pin=hash(v);save();return dash()}
+  if(hash(v)===S.pin)return dash();
+  $("pMsg").innerHTML=`<p class="grill">Wrong PIN.</p>`};
+}
+function txt(id){const q=QM[id],a=id[0]==="w"?undefined:S.ans[id];if(a===undefined)return"—";
+ if(q.k==="free")return a;if(q.k==="multi")return a.map(i=>q.o[i]).join("; ");if(q.k==="quiz")return(S.quiz[id]?.ok?"correct":"incorrect");if(q.k==="info")return"read";return optT(q.o[a])}
+function report(){
+ const f=flags(),lines=[];
+ lines.push("HARSHI — ATAR COACH REPORT ("+today()+")","XP "+S.xp+" · rank "+rankOf(S.xp).r[1]+" · rounds done "+Object.keys(S.done).length+"/7 · check-ins "+S.checkins.length);
+ const qs=Object.values(QM).filter(q=>q.round!=="wk"&&q.k!=="quiz"&&q.k!=="info");
+ lines.push("","QUIZ: ATAR decoded "+quizScore(ROUNDS[3].qs.map(q=>q.id))+"/"+ROUNDS[3].qs.length+" · Study science "+quizScore(ROUNDS[4].qs.filter(q=>q.k==="quiz").map(q=>q.id))+"/"+ROUNDS[4].qs.filter(q=>q.k==="quiz").length+" · still to master: "+(S.review.map(i=>QM[i].q).join(" | ")||"none"));
+ lines.push("","FLAGS: "+(Object.keys(f).filter(k=>f[k]).join(", ")||"none yet"));
+ lines.push("","ANSWERS:");qs.forEach(q=>{const t=txt(q.id);if(t!=="—")lines.push("- "+q.q+" → "+t)});
+ if(S.week)lines.push("","LATEST COACH NOTE ("+S.week.d+"): "+S.week.note+" Goals: "+S.week.goals.join("; "));
+ if(S.concerns.length)lines.push("","AI COACH FLAGS: "+S.concerns.map(c=>c.d+" "+c.note).join(" | "));
+ if(S.checkins.length){lines.push("","CHECK-INS:");S.checkins.slice(-8).forEach(c=>lines.push("- "+c.d+": week "+QM.w1.o[c.w1]+"; non-negotiables "+QM.w2.o[c.w2]+"; maths/sci "+QM.w3.o[c.w3]+(c.w4!==undefined?"; marks "+QM.w4.o[c.w4]:"")+(c.w4b?" ("+c.w4b+")":"")+"; rules "+QM.w5.o[c.w5]+"; win: "+(c.w6||"—")))}
+ return lines.join("\n");
+}
+function dash(){
+ V="dash";const f=flags(),fk=Object.keys(f).filter(k=>f[k]);
+ const stress=Object.values(S.ans).concat(S.checkins.flatMap(c=>[c.w4b,c.w6])).some(v=>typeof v==="string"&&KW[0][0].test(v));
+ const qs=Object.values(QM).filter(q=>q.round!=="wk"&&q.k!=="quiz"&&q.k!=="info"&&S.ans[q.id]!==undefined);
+ $("app").innerHTML=`<section class="sec"><h2>Parent view</h2>
+ <div class="tiles" style="margin:14px 0">
+  <div class="tile"><b>${S.xp} XP</b><span>${esc(rankOf(S.xp).r[1])}</span></div>
+  <div class="tile"><b>${Object.keys(S.done).length}/7 rounds</b><span>${S.checkins.length} check-ins</span></div>
+  <div class="tile"><b>${S.last?days(S.last,today())+" days":"—"}</b><span>since last visit</span></div></div>
+ ${stress?`<p class="tell">She mentioned stress, worry or feeling overwhelmed in a written answer. Worth a gentle, no-pressure chat.</p>`:""}
+ <h3>What the coach spotted</h3><p>${fk.length?esc(fk.map(k=>LABEL[k]).join(" · ")):"Nothing yet."}</p>
+ ${S.concerns.length?`<p class="tell">The AI coach flagged ${S.concerns.length} moment${S.concerns.length>1?"s":""} worth a gentle check-in. Latest (${esc(S.concerns.at(-1).d)}): ${esc(S.concerns.at(-1).note||"no detail")}</p>`:""}
+ <h3>AI coach</h3>
+ <p class="small">${aiUrl()?"Connected to "+esc(aiUrl())+".":"Off. The app works without it, using built-in rules."} ${S.bonus.length} coach rounds written so far.</p>
+ <label for="aiU" class="muted small">Worker address</label><input id="aiU" autocomplete="off" placeholder="https://harshi-coach.yourname.workers.dev" value="${esc(ls(AIK.url)||window.COACH_API||"")}">
+ <label for="aiC" class="muted small" style="display:block;margin-top:8px">Access code (the ACCESS_CODE you set on the Worker)</label><input id="aiC" type="password" autocomplete="off" value="${esc(ls(AIK.code))}">
+ <div id="aiMsg"></div><div class="row"><button class="btn alt" id="aiSave">Save and test</button></div>
+ <div class="row"><button class="btn" id="dCopy">Copy full report</button><button class="btn alt" id="dAI">Copy as a prompt for Claude</button></div>
+ <textarea id="dOut" rows="6" readonly hidden></textarea>
+ <h3 style="margin-top:22px">Her answers</h3><dl class="kv">${qs.map(q=>`<dt>${esc(q.q)}</dt><dd>${esc(txt(q.id))}</dd>`).join("")||"<dd>No answers yet.</dd>"}</dl>
+ ${S.checkins.length?`<h3 style="margin-top:22px">Check-ins</h3><dl class="kv">${S.checkins.slice(-10).reverse().map(c=>`<dt>${esc(c.d)}</dt><dd>${esc(QM.w1.o[c.w1]+" week · habits "+QM.w2.o[c.w2]+" days · maths/sci "+QM.w3.o[c.w3]+" · win: "+(c.w6||"—"))}</dd>`).join("")}</dl>`:""}
+ <div class="row" style="margin-top:24px"><button class="btn alt" id="dPin">Change PIN</button><button class="btn alt" id="dReset">Reset everything</button><button class="btn ghost" id="dBack">Back</button></div></section>`;
+ $("dBack").onclick=home;
+ $("dCopy").onclick=()=>copy(report(),$("dCopy"),$("dOut"));
+ $("dAI").onclick=()=>copy("I’m the parent of Harshi, a Year 9 student (2027) at Citipointe Christian College in Brisbane, Queensland, interested in health and medicine and aiming for the highest ATAR she can get. Below is the data from her ATAR coach app. Please (1) summarise her strengths and biggest risks, (2) suggest 3 specific changes for the next month, and (3) give me 3 encouraging, non-pressuring ways to talk with her about it.\n\n"+report(),$("dAI"),$("dOut"));
+ $("dPin").onclick=()=>{S.pin=null;save();parent()};
+ $("aiSave").onclick=async()=>{ls(AIK.url,$("aiU").value.trim());ls(AIK.code,$("aiC").value.trim());$("aiMsg").innerHTML=`<p class="small">Testing…</p>`;
+  const j=await coach("ping",{});$("aiMsg").innerHTML=`<p class="${j&&j.ok?"small":"grill"}">${j&&j.ok?"Connected. The coach is live.":aiUrl()?"Couldn’t reach it. Check the address, the access code and that the Worker allows this site’s address.":"Saved as off."}</p>`};
+ $("dReset").onclick=()=>ask("Delete all of Harshi’s progress on this device? Copy a save code first if you might want it back.",()=>{const p=S.pin;S=blank();S.pin=p;save();home()});
+}
+
+/* ---------- AI coach (via Dad's Cloudflare Worker) ---------- */
+const LABEL={phone:"phone distraction",sleep:"late sleep",bedscreen:"screens before bed",cram:"cramming",passive:"passive study methods",feedback:"skips feedback",quiet:"doesn’t ask questions",skip:"gives up on hard questions",mood:"mood-dependent maths/science",firststep:"stuck on first step",gaps:"earlier maths gaps",rush:"rushes",planner:"no planner habit",late:"late or rushed homework",math:"maths below A",sci:"science below A"};
+const AIK={url:"coachApi",code:"coachCode"};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
+function aiUrl(){return(ls(AIK.url)||window.COACH_API||"").trim().replace(/\/+$/,"")}
+async function coach(task,data){
+ const u=aiUrl();if(!/^https:\/\//.test(u))return null;
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(u+"/coach",{method:"POST",headers:{"content-type":"application/json","x-coach-code":ls(AIK.code)},body:JSON.stringify({task,data}),signal:c.signal});
+  if(!r.ok)return null;const j=await r.json();
+  if(j&&j.concern===true){S.concerns.push({d:today(),note:String(j.concern_note||"").slice(0,300)});save()}
+  return j}catch(e){return null}finally{clearTimeout(t)}
+}
+const txtA=id=>Array.isArray(S.ans[id])?S.ans[id].map(i=>optT(QM[id].o[i])):[];
+function profile(){
+ const f=flags(),g=id=>S.ans[id]===undefined?null:G[S.ans[id]];
+ return{school_stage:"Year 9 in 2027, Queensland (QCE and ATAR system)",grades:{english:g("r2_eng"),maths:g("r2_math"),science:g("r2_sci"),humanities:g("r2_hass")},
+  health_interests:txtA("r1_med"),careers_considered:txtA("m1"),hobbies:txtA("r1_love"),
+  atar_target:S.ans.g1!==undefined?optT(QM.g1.o[S.ans.g1]):"99+",daily_non_negotiables:txtA("g2"),
+  watch_outs:Object.keys(f).filter(k=>f[k]).map(k=>LABEL[k]),
+  written_answers:Object.values(QM).filter(q=>q.k==="free"&&typeof S.ans[q.id]==="string").slice(-8).map(q=>({q:q.q,a:S.ans[q.id].slice(0,400)})),
+  recent_checkins:S.checkins.slice(-3).map(c=>({date:c.d,week:QM.w1.o[c.w1],habit_days:QM.w2.o[c.w2],maths_science:QM.w3.o[c.w3],marks:c.w4!==undefined?QM.w4.o[c.w4]:null,rules:c.w5!==undefined?QM.w5.o[c.w5]:null,win:c.w6||null,next_focus:c.w7!==undefined?QM.w7.o[c.w7]:null})),
+  coach_rounds_done:S.bonus.filter(b=>b.done).length};
+}
+function regBonus(b){b.qs.forEach(q=>QM[q.id]={...q,round:b.id})}
+function addBonus(j,title){
+ const raw=j&&Array.isArray(j.questions)?j.questions:[],bid="b"+Date.now().toString(36);
+ const qs=raw.slice(0,3).map((x,i)=>{const q=String(x&&x.q||"").slice(0,220).trim();if(!q)return null;const id="x_"+bid+"_"+i;
+  if(x.type==="mc"&&Array.isArray(x.options)){const o=x.options.slice(0,5).map(y=>({t:String(y&&y.text||"").slice(0,110).trim(),r:String(y&&y.reply||"").slice(0,260)})).filter(y=>y.t);if(o.length>=2)return{id,k:"mc",q,o}}
+  return{id,k:"free",q,min:15,hint:String(x.hint||"").slice(0,120)||undefined}}).filter(Boolean);
+ const n=$("aiNote");
+ if(!qs.length){if(n&&V==="done")n.textContent="Your coach couldn’t write new questions right now. They’ll come next time.";return}
+ const b={id:bid,t:title,s:"Written from your answers",m:2,qs,made:today()};
+ S.bonus.push(b);regBonus(b);save();hero();
+ if(V==="home")home();
+ else if(V==="done"&&n){n.innerHTML=`<b>Your coach has ${qs.length} follow-up question${qs.length>1?"s":""} for you.</b><div class="row"><button class="btn" id="bNow">Answer now</button></div>`;$("bNow").onclick=()=>startRound(bid)}
+}
+
+/* ---------- boot ---------- */
+const H=window.claude?.hot;
+$("go").onclick=()=>{if(S.pos)return startRound(S.pos.r);const pb=S.bonus.find(b=>!b.done);if(pb)return startRound(pb.id);const nx=nextRound();if(nx)return startRound(nx.id);startRound("wk")};
+function start(d){
+ const l=load();
+ if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
+ S.bonus.forEach(regBonus);
+ const n=S.first&&S.first!==today()?"Hi again, Harshi":"Hi Harshi";$("hi").textContent=n;
+ if(S.pos){V="q";hero();qv()}else home();
+}
+H?.snapshot?.(()=>({S}));
+if(H?.ready)H.ready(start);else start(H?.data??{});
+addEventListener("claude:export",e=>e.detail.setRows("#app",Object.values(QM).filter(q=>S.ans[q.id]!==undefined).map(q=>({Question:q.q,Answer:txt(q.id)}))));
+}
+</script>
+</body>
+</html>

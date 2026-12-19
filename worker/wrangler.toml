@@ -1,0 +1,19 @@
+name = "harshi-coach"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# The GitHub Pages address that may call this Worker (comma-separate several).
+ALLOWED_ORIGINS = "https://kunjalstan-blip.github.io"
+# Any current small OpenAI model your account can use.
+OPENAI_MODEL = "gpt-5-mini"
+DAILY_LIMIT = "80"
+
+# Secrets: set with `npx wrangler secret put NAME`, never written here.
+#   OPENAI_API_KEY   your OpenAI key
+#   ACCESS_CODE      a code you make up and enter once in the app's parent view
+
+# Optional daily cap: create a KV namespace and uncomment.
+# [[kv_namespaces]]
+# binding = "USAGE"
+# id = "your-kv-namespace-id"
