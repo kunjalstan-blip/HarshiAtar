@@ -104,7 +104,7 @@ main{padding:22px 0 40px}
 .modal>div{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:480px;width:100%}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
 </style>
-<footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers go to an AI (OpenAI) through Dad’s private server so it can write feedback and new questions for you; your name and school aren’t sent.</p></footer>
+<footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers go to an AI (OpenAI) so it can write feedback and new questions for you; your name and school aren’t sent.</p></footer>
 
 <script src="config.js"></script>
 <script>
@@ -435,7 +435,7 @@ function answer(q,v,btn){
  p.fb={msg,xp};save();hero();
  if(q.k==="info")return advance();
  showFb(p.fb);
- if(q.k==="free"&&aiUrl()){const el=$("fbMsg"),fbRef=p.fb;if(el){const tag=document.createElement("p");tag.className="muted small";tag.textContent="Your coach is reading this…";el.after(tag);
+ if(q.k==="free"&&aiOn()){const el=$("fbMsg"),fbRef=p.fb;if(el){const tag=document.createElement("p");tag.className="muted small";tag.textContent="Your coach is reading this…";el.after(tag);
   coach("reply",{question:q.q,answer:v,tone:S.tone,profile:profile()}).then(j=>{
    if(j&&j.reply){const rep=String(j.reply).slice(0,600);S.aiR[q.id]=rep;fbRef.msg=esc(rep);save();el.textContent=rep;tag.textContent="From your coach"}else tag.remove()})}}
 }
@@ -462,7 +462,7 @@ function finish(){
  else{if(!S.done[id]){bonus=50;S.done[id]=today()}title=rnd(id).t+" complete";line=nextRound()?"Next up: "+nextRound().t+".":"Every round done. Your full Game Plan is ready."}
  S.xp+=bonus;S.pos=null;S.last=today();save();hero();V="done";
  let aiNote="";
- if(aiUrl()){
+ if(aiOn()){
   if(ROUNDS.some(r=>r.id===id)){const R=rnd(id);aiNote="Your coach is writing follow-up questions about this round…";
    coach("followups",{round:R.t,answers:R.qs.filter(q=>S.ans[q.id]!==undefined&&q.k!=="info").map(q=>({q:q.q,a:txt(q.id)})),tone:S.tone,profile:profile()}).then(j=>addBonus(j,"Coach follow-up: "+R.t))}
   else if(id==="wk"){aiNote="Your coach is writing this week’s note…";
@@ -612,10 +612,14 @@ function dash(){
  <h3>What the coach spotted</h3><p>${fk.length?esc(fk.map(k=>LABEL[k]).join(" · ")):"Nothing yet."}</p>
  ${S.concerns.length?`<p class="tell">The AI coach flagged ${S.concerns.length} moment${S.concerns.length>1?"s":""} worth a gentle check-in. Latest (${esc(S.concerns.at(-1).d)}): ${esc(S.concerns.at(-1).note||"no detail")}</p>`:""}
  <h3>AI coach</h3>
- <p class="small">${aiUrl()?"Connected to "+esc(aiUrl())+".":"Off. The app works without it, using built-in rules."} ${S.bonus.length} coach rounds written so far.</p>
- <label for="aiU" class="muted small">Worker address</label><input id="aiU" autocomplete="off" placeholder="https://harshi-coach.yourname.workers.dev" value="${esc(ls(AIK.url)||window.COACH_API||"")}">
- <label for="aiC" class="muted small" style="display:block;margin-top:8px">Access code (the ACCESS_CODE you set on the Worker)</label><input id="aiC" type="password" autocomplete="off" value="${esc(ls(AIK.code))}">
- <div id="aiMsg"></div><div class="row"><button class="btn alt" id="aiSave">Save and test</button></div>
+ <p class="small">${ls(AIK.key)?"On: OpenAI key saved on this device (ending "+esc(ls(AIK.key).slice(-4))+"), model "+esc(aiModel())+".":aiUrl()?"On, through the Worker at "+esc(aiUrl())+".":"Off. The app works without it, using built-in rules."} ${S.bonus.length} coach rounds written so far.</p>
+ <label for="aiK" class="muted small">OpenAI API key — saved only on this device, never in the save code or report</label><input id="aiK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ls(AIK.key)?"Leave blank to keep the saved key":"sk-…"}">
+ <label for="aiM" class="muted small" style="display:block;margin-top:8px">Model</label><input id="aiM" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(aiModel())}">
+ <details style="margin-top:10px"><summary class="small">Advanced: use a Cloudflare Worker instead</summary>
+ <label for="aiU" class="muted small">Worker address (used only when no key is saved here)</label><input id="aiU" autocomplete="off" placeholder="https://harshi-coach.yourname.workers.dev" value="${esc(ls(AIK.url)||window.COACH_API||"")}">
+ <label for="aiC" class="muted small" style="display:block;margin-top:8px">Worker access code</label><input id="aiC" type="password" autocomplete="off" value="${esc(ls(AIK.code))}"></details>
+ <div id="aiMsg"></div><div class="row"><button class="btn alt" id="aiSave">Save and test</button>${ls(AIK.key)?`<button class="btn ghost" id="aiDel">Remove key from this device</button>`:""}</div>
+ <p class="why">At most ${DAILY_CAP} AI calls a day from this device.</p>
  <div class="row"><button class="btn" id="dCopy">Copy full report</button><button class="btn alt" id="dAI">Copy as a prompt for Claude</button></div>
  <textarea id="dOut" rows="6" readonly hidden></textarea>
  <h3 style="margin-top:22px">Her answers</h3><dl class="kv">${qs.map(q=>`<dt>${esc(q.q)}</dt><dd>${esc(txt(q.id))}</dd>`).join("")||"<dd>No answers yet.</dd>"}</dl>
@@ -625,17 +629,80 @@ function dash(){
  $("dCopy").onclick=()=>copy(report(),$("dCopy"),$("dOut"));
  $("dAI").onclick=()=>copy("I’m the parent of Harshi, a Year 9 student (2027) at Citipointe Christian College in Brisbane, Queensland, interested in health and medicine and aiming for the highest ATAR she can get. Below is the data from her ATAR coach app. Please (1) summarise her strengths and biggest risks, (2) suggest 3 specific changes for the next month, and (3) give me 3 encouraging, non-pressuring ways to talk with her about it.\n\n"+report(),$("dAI"),$("dOut"));
  $("dPin").onclick=()=>{S.pin=null;save();parent()};
- $("aiSave").onclick=async()=>{ls(AIK.url,$("aiU").value.trim());ls(AIK.code,$("aiC").value.trim());$("aiMsg").innerHTML=`<p class="small">Testing…</p>`;
-  const j=await coach("ping",{});$("aiMsg").innerHTML=`<p class="${j&&j.ok?"small":"grill"}">${j&&j.ok?"Connected. The coach is live.":aiUrl()?"Couldn’t reach it. Check the address, the access code and that the Worker allows this site’s address.":"Saved as off."}</p>`};
+ $("aiSave").onclick=async()=>{
+  const k=$("aiK").value.replace(/\s+/g,"");if(k)ls(AIK.key,k);
+  ls(AIK.model,$("aiM").value.trim()||"gpt-5-mini");ls(AIK.url,$("aiU").value.trim());ls(AIK.code,$("aiC").value.trim());
+  $("aiK").value="";$("aiMsg").innerHTML=`<p class="small">Testing…</p>`;
+  const j=await coach("ping",{}),key=!!ls(AIK.key);
+  const bad=!j?"Couldn’t reach it. Check the Worker address, the access code and that it allows this site.":j.status===401?"OpenAI didn’t accept that key. Copy it again from platform.openai.com.":j.status===404||j.status===403?"Your key works, but can’t use the model “"+aiModel()+"”. Try another model name from your OpenAI dashboard.":"Couldn’t reach OpenAI"+(j.status?" (error "+j.status+")":"")+". Check your connection and try again.";
+  $("aiMsg").innerHTML=j&&j.ok?`<p class="small"><b>Connected. The coach is live.</b></p>`:!key&&!aiUrl()?`<p class="small">Saved as off.</p>`:`<p class="grill">${esc(bad)}</p>`};
+ const del=$("aiDel");if(del)del.onclick=()=>ask("Remove the OpenAI key from this device? The coach goes back to built-in rules.",()=>{ls(AIK.key,null);dash()});
  $("dReset").onclick=()=>ask("Delete all of Harshi’s progress on this device? Copy a save code first if you might want it back.",()=>{const p=S.pin;S=blank();S.pin=p;save();home()});
 }
 
 /* ---------- AI coach (via Dad's Cloudflare Worker) ---------- */
 const LABEL={phone:"phone distraction",sleep:"late sleep",bedscreen:"screens before bed",cram:"cramming",passive:"passive study methods",feedback:"skips feedback",quiet:"doesn’t ask questions",skip:"gives up on hard questions",mood:"mood-dependent maths/science",firststep:"stuck on first step",gaps:"earlier maths gaps",rush:"rushes",planner:"no planner habit",late:"late or rushed homework",math:"maths below A",sci:"science below A"};
-const AIK={url:"coachApi",code:"coachCode"};
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
+const AIK={url:"coachApi",code:"coachCode",key:"coachKey",model:"coachModel",use:"coachUse"};
+const DAILY_CAP=60;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return""}}
 function aiUrl(){return(ls(AIK.url)||window.COACH_API||"").trim().replace(/\/+$/,"")}
+function aiOn(){return!!ls(AIK.key)||/^https:\/\//.test(aiUrl())}
+const aiModel=()=>ls(AIK.model)||"gpt-5-mini";
+
+/* Prompts used when the OpenAI key is entered on this device (same as worker/src/index.js). */
+const SYSTEM=`You are an encouraging, honest study coach for a 13-year-old girl in Year 9 (2027) in Queensland, Australia.
+Her goal is the highest ATAR she can get, and she is interested in health and medicine (not necessarily as a doctor).
+She is strong in English and Humanities; her maths and science results depend on mood and habits.
+
+Style: Australian English. Warm, specific and short. Refer to what she actually wrote. Never shame or lecture.
+Match the tone you're given: "gentle" (soft and kind), "coach" (friendly but honest), "drill" (firm and punchy, never mean).
+Stay on school, study habits, motivation, subject choices and health careers. Don't give medical, diet, weight or exercise advice.
+Never ask for personal details (surname, address, school name, photos, social media).
+
+Facts you may use, and don't invent other numbers:
+- Queensland ATAR = best 5 General subjects, or 4 General + 1 Applied subject or a Certificate III or higher. Results come from Year 12 (Units 3 and 4).
+- She must pass an English subject with at least a C to get an ATAR.
+- General subjects: school assessments + one external exam in Term 4 of Year 12; the exam is 50% in Maths and Science subjects, 25% in most others.
+- UQ Doctor of Medicine, provisional entry for school leavers (2026 entry): minimum adjusted ATAR 95, plus UCAT and interview. UCAT is sat in Year 12, about July to early August.
+- Senior subjects that keep most health doors open: English, Mathematical Methods, Chemistry, Biology, plus one she loves.
+- Evidence-based study: retrieval practice, spacing, mixed practice, sleep of about 8 to 10 hours for teens.
+If you're unsure of a fact, say to check with her school or QTAC.
+
+Safety: if anything she writes suggests distress, self-harm, being hurt, bullying, or feeling unsafe, reply with kindness, encourage her to talk to Mum or Dad, a teacher or the school counsellor, and mention Kids Helpline on 1800 55 1800 (free, any time) or 000 in an emergency. Then set "concern": true and write a short, neutral "concern_note" for her parent. Otherwise "concern": false and "concern_note": "".
+
+Always answer with a single JSON object only.`;
+const TASKS={
+ reply:{max:1200,ask:`Task: she just answered the question in "question" with "answer". Write a reply to her of at most 60 words that reacts to exactly what she said and gives one concrete next step.
+Return JSON: {"reply": string, "concern": boolean, "concern_note": string}`},
+ followups:{max:2000,ask:`Task: she just finished the round in "round"; her answers are in "answers" and her overall picture is in "profile".
+Write exactly 3 follow-up questions that dig deeper into the most important thing she revealed (a habit to fix, a strength to use, or a medicine interest to explore). Make them personal and specific, not generic.
+Use at least 1 "mc" and at least 1 "free". Each question at most 160 characters.
+For "mc", give 3 or 4 options; each option has "text" (at most 80 characters) and "reply" (what the coach says if she picks it, at most 40 words, with one concrete tip).
+For "free", add a short "hint" (at most 80 characters).
+Return JSON: {"questions": [{"type": "mc"|"free", "q": string, "options"?: [{"text": string, "reply": string}], "hint"?: string}], "concern": boolean, "concern_note": string}`},
+ weekly:{max:2000,ask:`Task: she just did her weekly check-in. "profile.recent_checkins" holds her last few weeks, newest last.
+Write a coaching "note" to her of at most 80 words: name one thing that went well, the main thing to change, and why it matters for her ATAR.
+Give 3 "goals" for next week: concrete, small, measurable, at most 12 words each. If she missed her habits for two weeks, make the goals smaller.
+Then write 1 or 2 follow-up "questions" in the same format as before ("mc" with options {text, reply} or "free" with hint).
+Return JSON: {"note": string, "goals": [string], "questions": [...], "concern": boolean, "concern_note": string}`}};
+function clean(v,d=0){if(d>5)return null;if(typeof v==="string")return v.slice(0,600);if(Array.isArray(v))return v.slice(0,14).map(x=>clean(x,d+1));
+ if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).slice(0,30))o[k.slice(0,40)]=clean(v[k],d+1);return o}return typeof v==="number"||typeof v==="boolean"?v:null}
+function outText(r){if(typeof r.output_text==="string")return r.output_text;let t="";for(const it of r.output||[])if(it.type==="message")for(const c of it.content||[])if(c.type==="output_text")t+=c.text;return t}
+function underCap(){let u;try{u=JSON.parse(ls(AIK.use)||"{}")}catch(e){u={}}if(u.d!==today())u={d:today(),n:0};if(u.n>=DAILY_CAP)return false;u.n++;ls(AIK.use,JSON.stringify(u));return true}
+async function direct(task,data,signal){
+ const key=ls(AIK.key),model=aiModel(),auth={Authorization:"Bearer "+key};
+ if(task==="ping"){const r=await fetch("https://api.openai.com/v1/models/"+encodeURIComponent(model),{headers:auth,signal});return r.ok?{ok:true}:{ok:false,status:r.status}}
+ const spec=TASKS[task];if(!spec||!underCap())return null;
+ const payload={model,instructions:SYSTEM+"\n\n"+spec.ask,input:"Data as JSON:\n"+JSON.stringify(clean(data)),text:{format:{type:"json_object"}},max_output_tokens:spec.max,store:false};
+ if(/^(gpt-5|o\d)/.test(model))payload.reasoning={effort:"low"};
+ const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify(payload),signal});
+ if(!r.ok)return null;return JSON.parse(outText(await r.json()));
+}
 async function coach(task,data){
+ if(ls(AIK.key)){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+  try{const j=await direct(task,data,c.signal);
+   if(j&&j.concern===true){S.concerns.push({d:today(),note:String(j.concern_note||"").slice(0,300)});save()}
+   return j}catch(e){return task==="ping"?{ok:false,status:0}:null}finally{clearTimeout(t)}}
  const u=aiUrl();if(!/^https:\/\//.test(u))return null;
  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
  try{const r=await fetch(u+"/coach",{method:"POST",headers:{"content-type":"application/json","x-coach-code":ls(AIK.code)},body:JSON.stringify({task,data}),signal:c.signal});

@@ -15,7 +15,16 @@ https://kunjalstan-blip.github.io/HarshiAtar/
 
 (On a free GitHub plan, Pages only works if the repo is public. Her answers are never in the repo; they stay on her phone.)
 
-## 2. Deploy the Worker (one time, about 10 minutes)
+## 2. Switch on the AI coach from your phone (easiest)
+
+1. At platform.openai.com, create a project for the coach, set a monthly budget, and make an API key for that project (restricted to models and responses if your dashboard offers it).
+2. On Harshi's phone, open the app → **Parent view** → set your PIN → **AI coach**. Paste the key, check the model name, and tap **Save and test**.
+
+The key stays in that phone's browser only. It isn't in this repo, the save code or the parent report. The app calls OpenAI directly, at most 60 times a day. If the phone is lost or you're worried about the key, delete it in the OpenAI dashboard and make a new one.
+
+## Alternative: a Cloudflare Worker (key off the phone)
+
+Use this if you'd rather the key never sits on her phone.
 
 You need a free Cloudflare account and an OpenAI API key with a monthly spending limit set in the OpenAI dashboard.
 
@@ -31,7 +40,7 @@ npx wrangler deploy
 
 Check `OPENAI_MODEL` in `wrangler.toml` is a small model your OpenAI account can use, then deploy again if you change it.
 
-## 3. Connect the app
+### Connect the app to the Worker
 
 Either put the Worker address in `config.js` (`window.COACH_API = "https://…workers.dev";`) and push, or enter it on her phone in **Parent view → AI coach**. On her phone, also enter the access code there once and tap **Save and test**.
 
