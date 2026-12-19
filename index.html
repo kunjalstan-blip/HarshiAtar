@@ -90,7 +90,10 @@ main{padding:22px 0 40px}
 .sj.must{border-left-color:var(--coral)}.sj.must .tg{color:var(--coral)}.sj.rec{border-left-color:var(--brand)}.sj.rec .tg{color:var(--brand)}
 .sj.bonus{border-left-color:var(--sun)}.sj.pick{border-left-color:var(--ok)}.sj.pick .tg{color:var(--ok)}
 .crs{display:grid;gap:10px}.cr{border:2px solid var(--line);border-radius:16px;padding:14px}.cr b{display:block;font-size:17px}.cr p{margin:6px 0}.cr a{color:var(--brand);font-weight:700}
-.tl ul{margin:4px 0 0;padding-left:18px}.rcard{background:var(--brand);color:#fff}.rcard span{color:#fff;opacity:.9}
+.tl ul{margin:4px 0 0;padding-left:18px}
+.chat{display:grid;gap:10px;margin-top:12px}.me{justify-self:end;max-width:85%;background:var(--brand);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 14px}
+.ai{background:var(--soft);border-radius:18px 18px 18px 4px;padding:6px 16px}.ai h3,.deep h3{font-size:19px;margin:16px 0 6px}.ai ul,.deep ul{padding-left:20px}.ai a,.deep a{color:var(--brand)}
+.deep p,.deep li{line-height:1.6}.rcard{background:var(--brand);color:#fff}.rcard span{color:#fff;opacity:.9}
 .lesson{background:color-mix(in srgb,var(--sun) 22%,var(--card));border-radius:18px;padding:16px 18px;margin:0 0 16px;font-size:18px}
 .lesson b{font-family:Outfit,sans-serif;display:block;margin-bottom:4px}.lesson p{margin:0}
 .lesson+.opts{margin-top:0}
@@ -116,7 +119,7 @@ main{padding:22px 0 40px}
 .modal>div{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:480px;width:100%}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
 </style>
-<footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers go to an AI (OpenAI) so it can write feedback and new questions for you; your name and school aren’t sent.</p></footer>
+<footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers and questions go to an AI (OpenAI) so it can write feedback, answer you and build your plan; your name and school aren’t sent.</p></footer>
 
 <script src="config.js"></script>
 <script>
@@ -377,6 +380,9 @@ function roadmap(){
  <h3>Tests and interviews</h3><ul>${g.tests.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
  ${g.courses.length?`<h3>Where to land in Queensland</h3><div class="crs">${g.courses.map(c=>`<div class="cr"><b>${esc(c.n)}</b><span class="muted small">${esc(c.u)}</span>${c.d?`<p>${esc(c.d)}</p>`:""}<p class="small"><strong>Entry:</strong> ${esc(c.r)}</p><a href="${esc(c.l)}" target="_blank" rel="noopener">Official page</a></div>`).join("")}</div>`:""}
  <h3>Year by year</h3><div class="tl">${Y.map(y=>`<div><b>${y[0]}</b><span><strong>${esc(y[1])}.</strong><ul>${y[2].map(i=>`<li>${esc(i)}</li>`).join("")}</ul></span></div>`).join("")}</div>
+ ${g.id==="doctor"?`<h3>After uni: becoming a specialist</h3><div class="tl">${[["4–6 yrs","Medical school"],["1 yr","Internship — then full registration as a doctor"],["1+ yrs","Resident — try different areas"],["3–7 yrs","Specialist training with a college (for example, a cardiologist: 3 years basic physician training + 3 years advanced cardiology training with the Royal Australasian College of Physicians)"]].map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join("")}</div><p class="why">All up, becoming a specialist usually takes 10 to 20 years after school — about 12 to 15 for a cardiologist. Tap a specialty to ask your coach the full pathway:</p><div class="goals">${["Cardiologist","Surgeon","Paediatrician","GP","Psychiatrist","Emergency doctor","Anaesthetist","Obstetrician","Dermatologist","Radiologist"].map(x=>`<button class="op gl" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}
+ <h3>Dream job (optional)</h3><p class="why">Be as specific as you like — “paediatric cardiologist”, “sports physio for a footy team”. Your coach and detailed plan use it.</p>
+ <input id="dream" maxlength="80" placeholder="e.g. cardiologist" value="${esc(S.dream)}"><div class="row"><button class="btn" id="rDeep">My detailed plan</button><button class="btn alt" id="rAsk">Ask your coach</button></div>
  ${g.extra.length?`<h3>Good to know</h3><ul>${g.extra.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
  <h3>Change your goal</h3>${chips}
  <p class="why" style="margin-top:16px">Entry details were checked in December 2026 from QTAC and university pages, mostly for 2026–27 entry. Thresholds move every year and can change by 2030, so check the official pages again in Year 10 and Year 12.</p>
@@ -387,13 +393,17 @@ function bindRoad(){
  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.goal=b.dataset.g;save();roadmap()});
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.pick=S.pick===b.dataset.p?null:b.dataset.p;save();roadmap()});
  $("rHome").onclick=home;const h=$("rHabits");if(h)h.onclick=plan;
+ const dr=$("dream");if(dr)dr.onchange=()=>{S.dream=dr.value.trim().slice(0,80);save()};
+ const keepDream=()=>{if(dr){S.dream=dr.value.trim().slice(0,80);save()}};
+ const rd=$("rDeep");if(rd)rd.onclick=()=>{keepDream();deepView()};const ra=$("rAsk");if(ra)ra.onclick=()=>{keepDream();askView()};
+ document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{keepDream();askView("What’s the full pathway from Year 9 to becoming a "+b.dataset.ask.toLowerCase()+" in Queensland?",true)});
 }
 
 /* ---------- state ---------- */
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
@@ -464,6 +474,7 @@ function home(){
  </div></section>
  <section class="sec"><div class="tiles">
   <button class="tile" id="tPlan"><b>Study habits plan</b><span>${dn?"Built from your answers. Grows each round.":"Starts after Round 1"}</span></button>
+  <button class="tile" id="tAsk"><b>Ask your coach</b><span>Any question — subjects, the ATAR, the pathway to any career.</span></button>
   <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
   <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
   <button class="tile" id="tPar"><b>Parent view</b><span>For Dad. PIN locked.</span></button>
@@ -475,7 +486,7 @@ function home(){
   if(id==="wk"){if(dn>=3)startRound("wk");return}
   if(!unlocked(i))return;startRound(id)});
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
- $("tRoad").onclick=roadmap;$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+ $("tRoad").onclick=roadmap;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
 }
 
 function startRound(id){
@@ -731,6 +742,8 @@ function report(){
  lines.push("","FLAGS: "+(Object.keys(f).filter(k=>f[k]).join(", ")||"none yet"));
  lines.push("","ANSWERS:");qs.forEach(q=>{const t=txt(q.id);if(t!=="—")lines.push("- "+q.q+" → "+t)});
  if(S.week)lines.push("","LATEST COACH NOTE ("+S.week.d+"): "+S.week.note+" Goals: "+S.week.goals.join("; "));
+ const qs2=S.chat.filter(m=>m.r==="u").slice(-10);if(qs2.length)lines.push("","QUESTIONS SHE ASKED THE COACH: "+qs2.map(m=>m.d+" "+m.t).join(" | "));
+ if(S.dream)lines.push("","DREAM JOB: "+S.dream);
  if(S.concerns.length)lines.push("","AI COACH FLAGS: "+S.concerns.map(c=>c.d+" "+c.note).join(" | "));
  if(S.checkins.length){lines.push("","CHECK-INS:");S.checkins.slice(-8).forEach(c=>lines.push("- "+c.d+": week "+QM.w1.o[c.w1]+"; non-negotiables "+QM.w2.o[c.w2]+"; maths/sci "+QM.w3.o[c.w3]+(c.w4!==undefined?"; marks "+QM.w4.o[c.w4]:"")+(c.w4b?" ("+c.w4b+")":"")+"; rules "+QM.w5.o[c.w5]+"; win: "+(c.w6||"—")))}
  return lines.join("\n");
@@ -810,7 +823,7 @@ If you're unsure of a fact, say to check with her school or QTAC.
 
 Safety: if anything she writes suggests distress, self-harm, being hurt, bullying, or feeling unsafe, reply with kindness, encourage her to talk to Mum or Dad, a teacher or the school counsellor, and mention Kids Helpline on 1800 55 1800 (free, any time) or 000 in an emergency. Then set "concern": true and write a short, neutral "concern_note" for her parent. Otherwise "concern": false and "concern_note": "".
 
-Always answer with a single JSON object only.`;
+`;
 const TASKS={
  reply:{max:1200,ask:`Task: she just answered the question in "question" with "answer". Write a reply to her of at most 60 words that reacts to exactly what she said and gives one concrete next step.
 Return JSON: {"reply": string, "concern": boolean, "concern_note": string}`},
@@ -856,13 +869,113 @@ async function direct(task,data,signal){
  const key=ls(AIK.key),model=aiModel(),auth={Authorization:"Bearer "+key};
  if(task==="ping")return ping(auth,signal);
  const spec=TASKS[task];if(!spec||!underCap())return null;
- const payload={model,instructions:SYSTEM+"\n\n"+spec.ask,input:"Data as JSON:\n"+JSON.stringify(clean(data)),text:{format:{type:"json_object"}},max_output_tokens:spec.max,store:false};
+ const payload={model,instructions:SYSTEM+"\n\nAlways answer with a single JSON object only.\n\n"+spec.ask,input:"Data as JSON:\n"+JSON.stringify(clean(data)),text:{format:{type:"json_object"}},max_output_tokens:spec.max,store:false};
  if(/^(gpt-5|o\d)/.test(model))payload.reasoning={effort:"low"};
  const send=()=>fetch(OAI+"responses",{method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify(payload),signal});
  let r=await send();
  if(r.status===400&&payload.reasoning){delete payload.reasoning;r=await send()}
  if(!r.ok)return null;return JSON.parse(outText(await r.json()));
 }
+/* ---------- Ask the coach + detailed plan (plain-text answers, web search when available) ---------- */
+const ASK=`Task: she is chatting with you. Answer her latest message as her coach.
+- Usually at most about 250 words; go longer only when she asks for a full pathway or detail.
+- For a career pathway question (for example "how do I become a cardiologist?"), give the whole path from where she is now (Year 9, 2027) to the job: the Year 11–12 subjects, the ATAR to aim for, university options in Queensland (and elsewhere in Australia if useful), entry tests, years at university, then internship, residency, the specialist college and its training years, and roughly how many years it takes in total.
+- Use web search to check current entry requirements and training details. Prefer official sources: universities, QTAC, specialist medical colleges, Queensland Health. Say when a number is from a particular year and may change by 2030.
+- Format: short paragraphs, "- " bullets, "## " headings if it's long. No tables.
+- If she asks about something unrelated to school, study, careers or health careers, answer briefly and steer back. Don't give medical advice about her own health.
+- End with exactly two final lines:
+FOLLOWUPS: <3 short questions she might ask next, separated by " | ">
+CONCERN: no   (or "CONCERN: yes — <short neutral note for her parent>", following the safety rules)`;
+const DEEP=`Task: write her detailed personal plan for the highest ATAR she can get and landing in her goal (and her dream job, if given), using everything in the context.
+Use these "## " sections, with specific, practical "- " bullets:
+## The big picture — ATAR target and why, the full timeline from now to the job, total years.
+## Rest of Year 9 (2027) — term by term (Terms 1–4), concrete weekly actions.
+## Holidays — what to do in each school holiday this year.
+## Year 10 (2028) — senior subject choices and why, results to aim for, preparation.
+## Year 11 (2029)
+## Year 12 (2030) — month by month, including UCAT, QTAC applications and interviews if relevant.
+## Uni and beyond — degree options in Queensland with current entry requirements, then each training stage to the job (internship, residency, specialist college) with years.
+## Your strengths and how to use them
+## Your watch-outs and fixes — from her habit answers and check-ins.
+## Your weekly routine — a simple template for school weeks.
+## Plan B — other routes if a step doesn't go to plan.
+Use web search to check current entry requirements and training lengths, and say which year a number is from. About 900 to 1,400 words. Encouraging, honest, specific to her.
+End with exactly one final line: CONCERN: no   (or "CONCERN: yes — <short neutral note>")`;
+function aiContext(){const g=goal();return{profile:profile(),goal:g?{name:g.t,aim:g.aim,subjects:g.subj.map(s=>s[0]+" ("+TAG[s[1]]+")"),tests:g.tests,courses:g.courses.map(c=>c.n+" — "+c.u+": "+c.r)}:null,dream_job:S.dream||null,chosen_pick_subject:S.pick||null,tone:S.tone}}
+function textOut(r){let t="",src=[];for(const it of r.output||[])if(it.type==="message")for(const c of it.content||[])if(c.type==="output_text"){t+=c.text;for(const a of c.annotations||[])if(a.type==="url_citation"&&/^https:\/\//.test(a.url||"")&&!src.some(s=>s.url===a.url))src.push({url:a.url,title:String(a.title||a.url).slice(0,120)})}
+ if(!t&&typeof r.output_text==="string")t=r.output_text;return{text:t,src:src.slice(0,8)}}
+async function aiText(task,input,timeout){
+ const key=ls(AIK.key),url=aiUrl();
+ if(!key&&!/^https:\/\//.test(url))return{off:true};
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),timeout);
+ try{let out;
+  if(key){if(!underCap())return{err:"Today’s AI limit is used up. Try again tomorrow."};
+   const ask=task==="ask"?ASK:DEEP,model=aiModel();
+   const payload={model,instructions:SYSTEM+"\n\n"+ask+"\n\nContext JSON:\n"+JSON.stringify(clean(aiContext())),input,max_output_tokens:task==="ask"?4000:9000,store:false,tools:[{type:"web_search"}]};
+   if(/^(gpt-5|o\d)/.test(model))payload.reasoning={effort:"low"};
+   const send=()=>fetch(OAI+"responses",{method:"POST",headers:{Authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(payload),signal:c.signal});
+   let r=await send();
+   if(r.status===400&&payload.tools){delete payload.tools;r=await send()}
+   if(r.status===400&&payload.reasoning){delete payload.reasoning;r=await send()}
+   if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}return{err:"The coach couldn’t answer"+(m?": "+m:".")}}
+   out=textOut(await r.json());
+  }else{
+   const r=await fetch(url+"/coach",{method:"POST",headers:{"content-type":"application/json","x-coach-code":ls(AIK.code)},body:JSON.stringify({task,data:{context:aiContext(),input}}),signal:c.signal});
+   if(!r.ok)return{err:"The coach couldn’t answer right now."};const j=await r.json();out={text:String(j.text||""),src:(j.sources||[]).filter(s=>/^https:\/\//.test(s.url||"")).slice(0,8)};
+  }
+  let text=out.text.trim(),follow=[];
+  const fm=text.match(/\n?FOLLOWUPS:\s*(.+)\s*$/m);if(fm){follow=fm[1].split("|").map(x=>x.trim()).filter(Boolean).slice(0,3);text=text.replace(fm[0],"")}
+  const cm=text.match(/\n?CONCERN:\s*(.+)\s*$/m);if(cm){if(/^yes/i.test(cm[1])){S.concerns.push({d:today(),note:cm[1].replace(/^yes\s*[—–-]?\s*/i,"").slice(0,300)})}text=text.replace(cm[0],"")}
+  return{text:text.trim().slice(0,12000),src:out.src,follow};
+ }catch(e){return{err:e.name==="AbortError"?"That took too long. Try again.":"Couldn’t reach the coach. Check the internet connection."}}finally{clearTimeout(tm)}
+}
+function fmt(t){
+ const link=s=>s.replace(/\[([^\]]{1,120})\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]{1,200})\*\*/g,"<b>$1</b>");
+ let h="",ul=false;for(const raw of esc(t).split("\n")){const l=raw.trim();
+  if(/^[-•*]\s+/.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+link(l.replace(/^[-•*]\s+/,""))+"</li>";continue}
+  if(ul){h+="</ul>";ul=false}
+  if(/^#{1,4}\s+/.test(l))h+="<h3>"+link(l.replace(/^#+\s+/,""))+"</h3>";else if(l)h+="<p>"+link(l)+"</p>"}
+ return h+(ul?"</ul>":"");
+}
+const srcList=s=>s&&s.length?`<details class="small"><summary>Sources</summary><ul>${s.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join("")}</ul></details>`:"";
+const STARTERS=["What’s the full pathway to becoming a cardiologist?","Which subjects should I pick if I might want surgery?","How do I get ready for the UCAT?","What should I do these summer holidays?","How do I get A’s in maths when my mood is low?","What does a paediatrician actually do all day?"];
+function askView(prefill,go){
+ V="ask";hero();const on=!!ls(AIK.key)||/^https:\/\//.test(aiUrl());
+ const last=S.chat.filter(m=>m.r==="a").at(-1),sugg=last&&last.follow&&last.follow.length?last.follow:STARTERS;
+ $("app").innerHTML=`<section class="road"><h2>Ask your coach</h2>
+ ${on?`<p class="muted small">Ask anything about school, subjects, the ATAR or careers — like the pathway to any specialist. Your coach checks the web for current details.</p>`:`<p class="tell">The AI coach isn’t switched on yet. Ask Dad to turn it on in Parent view → AI coach.</p>`}
+ <div id="chat" class="chat">${S.chat.map(m=>m.r==="u"?`<div class="me">${esc(m.t)}</div>`:`<div class="ai">${fmt(m.t)}${srcList(m.src)}</div>`).join("")}</div>
+ <div class="goals" id="sugg" style="margin:12px 0">${sugg.map(q=>`<button class="op gl" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+ <label for="qIn" class="muted small">Your question</label><textarea id="qIn" rows="3" maxlength="600">${esc(prefill||"")}</textarea>
+ <div id="aMsg"></div><div class="row"><button class="btn" id="qSend"${on?"":" disabled"}>Ask</button>${S.chat.length?`<button class="btn ghost" id="qClear">Clear chat</button>`:""}<button class="btn ghost" id="qBack2">Back</button></div></section>`;
+ const send=async()=>{const q=$("qIn").value.trim();if(!q)return;if(!on)return;
+  S.chat.push({r:"u",t:q.slice(0,600),d:today()});S.chat=S.chat.slice(-30);save();
+  $("chat").insertAdjacentHTML("beforeend",`<div class="me">${esc(q)}</div><div class="ai" id="think"><p class="muted">Your coach is thinking and checking sources… this can take up to a minute.</p></div>`);
+  $("qIn").value="";$("qSend").disabled=true;$("think").scrollIntoView({behavior:"smooth",block:"center"});
+  const msgs=S.chat.slice(-12).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
+  const a=await aiText("ask",msgs,150000);
+  if(a.text){S.chat.push({r:"a",t:a.text,src:a.src,follow:a.follow,d:today()});S.chat=S.chat.slice(-30);S.xp+=5;S.last=today();save();if(V==="ask")askView()}
+  else{S.chat.pop();save();if(V==="ask"){askView(q);$("aMsg").innerHTML=`<p class="grill">${esc(a.err||"No answer came back. Try again.")}</p>`}}};
+ $("qSend").onclick=send;$("qBack2").onclick=roadmap;
+ const cl=$("qClear");if(cl)cl.onclick=()=>ask("Clear the whole chat?",()=>{S.chat=[];save();askView()});
+ document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("qIn").value=b.dataset.q;send()});
+ if(go&&on&&prefill)return send();
+ const ch=$("chat").lastElementChild;if(ch)ch.scrollIntoView({block:"start"});else window.scrollTo({top:$("app").offsetTop-10});
+}
+async function deepView(regen){
+ V="deep";hero();const g=goal(),on=!!ls(AIK.key)||/^https:\/\//.test(aiUrl());
+ const head=`<h2>Your detailed plan</h2><p class="muted small">Written for you from all your answers${g?", for "+esc(g.t):""}${S.dream?" → "+esc(S.dream):""}.</p>`;
+ const foot=`<div class="row"><button class="btn alt" id="dNew"${on?"":" disabled"}>Write a fresh version</button><button class="btn alt" id="dCp">Copy</button><button class="btn ghost" id="dBk">Back</button></div><textarea id="dTx" rows="5" readonly hidden></textarea>`;
+ const bind=()=>{$("dBk").onclick=roadmap;$("dNew").onclick=()=>deepView(true);$("dCp").onclick=()=>S.deep&&copy(S.deep.text,$("dCp"),$("dTx"))};
+ if(S.deep&&!regen){$("app").innerHTML=`<section class="road deep">${head}<p class="why">Written ${esc(S.deep.d)}${S.deep.goal&&g&&S.deep.goal!==g.t?" for "+esc(S.deep.goal)+" — your goal has changed since, so write a fresh version":""}.</p>${fmt(S.deep.text)}${srcList(S.deep.src)}${foot}</section>`;bind();window.scrollTo({top:$("app").offsetTop-10});return}
+ if(!on){$("app").innerHTML=`<section class="road">${head}<p class="tell">The AI coach isn’t switched on yet. Ask Dad to turn it on in Parent view → AI coach.</p>${foot}</section>`;bind();return}
+ $("app").innerHTML=`<section class="road">${head}<p class="tell">Your coach is writing your plan and checking the latest entry requirements. This can take a minute or two — keep this screen open.</p>${foot}</section>`;bind();
+ const a=await aiText("deep","Write my detailed plan.",240000);
+ if(a.text){S.deep={d:today(),goal:g?g.t:"",dream:S.dream||"",text:a.text,src:a.src};S.xp+=20;save()}
+ if(V!=="deep")return;
+ if(a.text)deepView();else{$("app").querySelector(".tell").textContent=a.err||"No plan came back. Try again.";}
+}
+
 async function coach(task,data){
  if(ls(AIK.key)){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
   try{const j=await direct(task,data,c.signal);

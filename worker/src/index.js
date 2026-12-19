@@ -22,7 +22,32 @@ If you're unsure of a fact, say to check with her school or QTAC.
 
 Safety: if anything she writes suggests distress, self-harm, being hurt, bullying, or feeling unsafe, reply with kindness, encourage her to talk to Mum or Dad, a teacher or the school counsellor, and mention Kids Helpline on 1800 55 1800 (free, any time) or 000 in an emergency. Then set "concern": true and write a short, neutral "concern_note" for her parent. Otherwise "concern": false and "concern_note": "".
 
-Always answer with a single JSON object only.`;
+`;
+
+const TEXT_TASKS = { ask: `Task: she is chatting with you. Answer her latest message as her coach.
+- Usually at most about 250 words; go longer only when she asks for a full pathway or detail.
+- For a career pathway question (for example "how do I become a cardiologist?"), give the whole path from where she is now (Year 9, 2027) to the job: the Year 11–12 subjects, the ATAR to aim for, university options in Queensland (and elsewhere in Australia if useful), entry tests, years at university, then internship, residency, the specialist college and its training years, and roughly how many years it takes in total.
+- Use web search to check current entry requirements and training details. Prefer official sources: universities, QTAC, specialist medical colleges, Queensland Health. Say when a number is from a particular year and may change by 2030.
+- Format: short paragraphs, "- " bullets, "## " headings if it's long. No tables.
+- If she asks about something unrelated to school, study, careers or health careers, answer briefly and steer back. Don't give medical advice about her own health.
+- End with exactly two final lines:
+FOLLOWUPS: <3 short questions she might ask next, separated by " | ">
+CONCERN: no   (or "CONCERN: yes — <short neutral note for her parent>", following the safety rules)`,
+  deep: `Task: write her detailed personal plan for the highest ATAR she can get and landing in her goal (and her dream job, if given), using everything in the context.
+Use these "## " sections, with specific, practical "- " bullets:
+## The big picture — ATAR target and why, the full timeline from now to the job, total years.
+## Rest of Year 9 (2027) — term by term (Terms 1–4), concrete weekly actions.
+## Holidays — what to do in each school holiday this year.
+## Year 10 (2028) — senior subject choices and why, results to aim for, preparation.
+## Year 11 (2029)
+## Year 12 (2030) — month by month, including UCAT, QTAC applications and interviews if relevant.
+## Uni and beyond — degree options in Queensland with current entry requirements, then each training stage to the job (internship, residency, specialist college) with years.
+## Your strengths and how to use them
+## Your watch-outs and fixes — from her habit answers and check-ins.
+## Your weekly routine — a simple template for school weeks.
+## Plan B — other routes if a step doesn't go to plan.
+Use web search to check current entry requirements and training lengths, and say which year a number is from. About 900 to 1,400 words. Encouraging, honest, specific to her.
+End with exactly one final line: CONCERN: no   (or "CONCERN: yes — <short neutral note>")` };
 
 const TASKS = {
   reply: {
@@ -104,6 +129,29 @@ export default {
     try { body = JSON.parse(raw); } catch { return json({ error: "bad json" }, 400, cors); }
 
     if (body.task === "ping") return json({ ok: true }, 200, cors);
+    if (TEXT_TASKS[body.task]) {
+      if (!(await underDailyLimit(env))) return json({ error: "daily limit" }, 429, cors);
+      const d = body.data || {};
+      let input = d.input;
+      if (Array.isArray(input)) input = input.slice(-12).filter((m) => m && (m.role === "user" || m.role === "assistant")).map((m) => ({ role: m.role, content: String(m.content || "").slice(0, 4000) }));
+      else input = String(input || "Write my detailed plan.").slice(0, 600);
+      const model = env.OPENAI_MODEL || "gpt-5-mini";
+      const payload = { model, instructions: SYSTEM + "\n\n" + TEXT_TASKS[body.task] + "\n\nContext JSON:\n" + JSON.stringify(clean(d.context || {})), input,
+        max_output_tokens: body.task === "ask" ? 4000 : 9000, store: false, tools: [{ type: "web_search" }] };
+      if (/^(gpt-5|o\d)/.test(model)) payload.reasoning = { effort: env.REASONING_EFFORT || "low" };
+      const send = () => fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify(payload) });
+      let r = await send();
+      if (r.status === 400 && payload.tools) { delete payload.tools; r = await send(); }
+      if (r.status === 400 && payload.reasoning) { delete payload.reasoning; r = await send(); }
+      if (!r.ok) return json({ error: "openai " + r.status }, 502, cors);
+      const out = await r.json();
+      let text = "", sources = [];
+      for (const it of out.output || []) if (it.type === "message") for (const c of it.content || []) if (c.type === "output_text") {
+        text += c.text;
+        for (const a of c.annotations || []) if (a.type === "url_citation" && /^https:\/\//.test(a.url || "") && !sources.some((x) => x.url === a.url)) sources.push({ url: a.url, title: String(a.title || a.url).slice(0, 120) });
+      }
+      return json({ text: text || out.output_text || "", sources: sources.slice(0, 8) }, 200, cors);
+    }
     const spec = TASKS[body.task];
     if (!spec) return json({ error: "unknown task" }, 400, cors);
     if (!(await underDailyLimit(env))) return json({ error: "daily limit" }, 429, cors);
@@ -111,7 +159,7 @@ export default {
     const model = env.OPENAI_MODEL || "gpt-5-mini";
     const payload = {
       model,
-      instructions: SYSTEM + "\n\n" + spec.ask,
+      instructions: SYSTEM + "\n\nAlways answer with a single JSON object only.\n\n" + spec.ask,
       input: "Data as JSON:\n" + JSON.stringify(clean(body.data || {})),
       text: { format: { type: "json_object" } },
       max_output_tokens: spec.max,
