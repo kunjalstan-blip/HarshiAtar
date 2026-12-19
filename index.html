@@ -634,8 +634,12 @@ function dash(){
   ls(AIK.model,$("aiM").value.trim()||"gpt-5-mini");ls(AIK.url,$("aiU").value.trim());ls(AIK.code,$("aiC").value.trim());
   $("aiK").value="";$("aiMsg").innerHTML=`<p class="small">Testing…</p>`;
   const j=await coach("ping",{}),key=!!ls(AIK.key);
-  const bad=!j?"Couldn’t reach it. Check the Worker address, the access code and that it allows this site.":j.status===401?"OpenAI didn’t accept that key. Copy it again from platform.openai.com.":j.status===404||j.status===403?"Your key works, but can’t use the model “"+aiModel()+"”. Try another model name from your OpenAI dashboard.":"Couldn’t reach OpenAI"+(j.status?" (error "+j.status+")":"")+". Check your connection and try again.";
-  $("aiMsg").innerHTML=j&&j.ok?`<p class="small"><b>Connected. The coach is live.</b></p>`:!key&&!aiUrl()?`<p class="small">Saved as off.</p>`:`<p class="grill">${esc(bad)}</p>`};
+  const bad=!j?"Couldn’t reach it. Check the Worker address, the access code and that it allows this site.":j.status===401?"OpenAI didn’t accept that key. Copy it again from platform.openai.com.":j.status===429?"OpenAI says this key has no credit or hit a limit. Add credit or raise the project budget, then test again.":j.status===0?"Couldn’t reach OpenAI. Check your connection and try again.":"Your key works, but it couldn’t use any model I tried. Check the project’s model permissions in the OpenAI dashboard.";
+  const detail=j&&j.msg?`<p class="why">OpenAI said: ${esc(j.msg)}</p>`:"";
+  const pickList=j&&j.models&&j.models.length?`<p class="small">Models your key can see — tap one to try it:</p><div class="row">${j.models.slice(0,8).map(m=>`<button class="btn alt" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>`:"";
+  $("aiMsg").innerHTML=j&&j.ok?`<p class="small"><b>Connected. The coach is live${j.switched?" using "+esc(j.switched)+" (your key can’t use "+esc(j.from)+")":""}.</b></p>`:!key&&!aiUrl()?`<p class="small">Saved as off.</p>`:`<p class="grill">${esc(bad)}</p>${detail}${pickList}`;
+  if(j&&j.switched)$("aiM").value=j.switched;
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{$("aiM").value=b.dataset.m;$("aiSave").click()})};
  const del=$("aiDel");if(del)del.onclick=()=>ask("Remove the OpenAI key from this device? The coach goes back to built-in rules.",()=>{ls(AIK.key,null);dash()});
  $("dReset").onclick=()=>ask("Delete all of Harshi’s progress on this device? Copy a save code first if you might want it back.",()=>{const p=S.pin;S=blank();S.pin=p;save();home()});
 }
@@ -689,13 +693,37 @@ function clean(v,d=0){if(d>5)return null;if(typeof v==="string")return v.slice(0
  if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).slice(0,30))o[k.slice(0,40)]=clean(v[k],d+1);return o}return typeof v==="number"||typeof v==="boolean"?v:null}
 function outText(r){if(typeof r.output_text==="string")return r.output_text;let t="";for(const it of r.output||[])if(it.type==="message")for(const c of it.content||[])if(c.type==="output_text")t+=c.text;return t}
 function underCap(){let u;try{u=JSON.parse(ls(AIK.use)||"{}")}catch(e){u={}}if(u.d!==today())u={d:today(),n:0};if(u.n>=DAILY_CAP)return false;u.n++;ls(AIK.use,JSON.stringify(u));return true}
+const OAI="https://api.openai.com/v1/";
+const FALLBACK_MODELS=["gpt-5.6-luna","gpt-5.5-mini","gpt-5-mini","gpt-5.6-terra","gpt-5.5","gpt-4.1-mini","gpt-4o-mini"];
+const SKIP=/audio|realtime|tts|transcri|image|search|embed|whisper|dall|moderation|codex|instruct|davinci|babbage|cyber|chat-latest|preview|research|computer|oss/i;
+async function tryModel(auth,model,signal){
+ const r=await fetch(OAI+"responses",{method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify({model,input:"Reply with the word OK.",max_output_tokens:32,store:false}),signal});
+ let msg="";if(!r.ok){try{msg=(await r.json()).error.message||""}catch(e){}}return{status:r.status,msg};
+}
+async function modelList(auth,signal){
+ try{const r=await fetch(OAI+"models",{headers:auth,signal});if(!r.ok)return null;const j=await r.json();
+  const ids=(j.data||[]).map(m=>m.id).filter(id=>/^(gpt-|o\d)/.test(id)&&!SKIP.test(id)&&!/\d{4}-\d{2}-\d{2}$/.test(id));
+  const ver=id=>parseFloat((id.match(/(\d+(\.\d+)?)/)||[0,0])[1]);
+  const pref=id=>/mini/.test(id)?0:/nano/.test(id)?2:1;
+  return ids.sort((a,b)=>pref(a)-pref(b)||ver(b)-ver(a))}catch(e){return null}
+}
+async function ping(auth,signal){
+ const want=aiModel(),first=await tryModel(auth,want,signal);
+ if(first.status===200)return{ok:true};
+ if(first.status===401)return{ok:false,status:401,msg:first.msg};
+ const listed=await modelList(auth,signal),order=[...new Set((listed&&listed.length?listed:FALLBACK_MODELS).filter(m=>m!==want))].slice(0,8);
+ for(const m of order){const t=await tryModel(auth,m,signal);if(t.status===200){ls(AIK.model,m);return{ok:true,switched:m,from:want}}if(t.status===401||t.status===429)return{ok:false,status:t.status,msg:t.msg}}
+ return{ok:false,status:first.status,msg:first.msg,models:listed};
+}
 async function direct(task,data,signal){
  const key=ls(AIK.key),model=aiModel(),auth={Authorization:"Bearer "+key};
- if(task==="ping"){const r=await fetch("https://api.openai.com/v1/models/"+encodeURIComponent(model),{headers:auth,signal});return r.ok?{ok:true}:{ok:false,status:r.status}}
+ if(task==="ping")return ping(auth,signal);
  const spec=TASKS[task];if(!spec||!underCap())return null;
  const payload={model,instructions:SYSTEM+"\n\n"+spec.ask,input:"Data as JSON:\n"+JSON.stringify(clean(data)),text:{format:{type:"json_object"}},max_output_tokens:spec.max,store:false};
  if(/^(gpt-5|o\d)/.test(model))payload.reasoning={effort:"low"};
- const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify(payload),signal});
+ const send=()=>fetch(OAI+"responses",{method:"POST",headers:{...auth,"content-type":"application/json"},body:JSON.stringify(payload),signal});
+ let r=await send();
+ if(r.status===400&&payload.reasoning){delete payload.reasoning;r=await send()}
  if(!r.ok)return null;return JSON.parse(outText(await r.json()));
 }
 async function coach(task,data){
