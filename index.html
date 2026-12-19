@@ -82,6 +82,9 @@ main{padding:22px 0 40px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .info{font-size:18px;background:var(--soft);padding:16px 18px;border-radius:18px}
 .grill{color:var(--coral);font-weight:700;margin-top:8px}
+.lesson{background:color-mix(in srgb,var(--sun) 22%,var(--card));border-radius:18px;padding:16px 18px;margin:0 0 16px;font-size:18px}
+.lesson b{font-family:Outfit,sans-serif;display:block;margin-bottom:4px}.lesson p{margin:0}
+.lesson+.opts{margin-top:0}
 </style>
 
 <style>
@@ -193,29 +196,31 @@ const ROUNDS=[
   {t:"Just the school app",r:"Fine, if you check it every afternoon."},
   {t:"No, I keep it in my head",r:"Your head is for thinking, not storing. Planner time."}]}
 ]},
-{id:"r4",t:"ATAR decoded",s:"How the game is actually scored in Queensland",m:5,qs:[
- {id:"a1",k:"quiz",q:"In Queensland, how many subject results make up your ATAR?",o:["All your subjects","Your best 5","Only English and Maths","Your best 3"],a:1,why:"Your ATAR comes from your best five General subjects (or four General plus one Applied subject or a Certificate III or higher). Five strong subjects is the game."},
- {id:"a2",k:"quiz",q:"Do you need English to get an ATAR?",o:["No","Yes, at least a C in an English subject","Only for medicine","Only Literature counts"],a:1,why:"You must pass an English subject with a C or better. It only goes into the calculation if it’s one of your best five — and since English is a strength, it probably will be."},
- {id:"a3",k:"quiz",q:"In Maths and Science subjects, the external exam at the end of Year 12 is worth…",o:["10%","25%","50%","100%"],a:2,why:"50% in Maths and Sciences like Methods, Chemistry and Biology. In most other subjects, like English, it’s 25%."},
- {id:"a4",k:"quiz",q:"So in English, what’s worth more overall?",o:["The final external exam","Your school assessments during Year 12"],a:1,why:"School assessments are 75% in most subjects. Every Year 12 assignment matters — there’s no ‘saving it for the exam’."},
- {id:"a5",k:"quiz",q:"Which results actually go into the ATAR?",o:["Years 9 and 10","Year 11 (Units 1 and 2)","Year 12 (Units 3 and 4)","All of high school"],a:2,why:"Units 3 and 4, in Year 12. Years 9 to 11 don’t go into the number, but they decide whether you’re ready for the subjects that do."},
- {id:"a6",k:"quiz",q:"If Year 9 doesn’t count, why does it matter?",o:["It doesn’t, really","It builds the maths, science and study habits Year 11–12 subjects need","Only for report cards"],a:1,why:"Mathematical Methods and Chemistry build on Year 9–10 maths. Gaps now become big problems in Year 11. Year 9 is where the ATAR is quietly built."},
- {id:"a7",k:"quiz",q:"What’s the UCAT?",o:["A Year 10 maths exam","An aptitude test many medicine and dentistry courses need, sat in Year 12","A university subject","A type of medical scan"],a:1,why:"UCAT ANZ can only be sat in your final school year, in a window around July to early August. Year-12 you will sit it between assessments, so strong habits early make that easier."},
- {id:"a8",k:"quiz",q:"UQ’s Doctor of Medicine, provisional entry for school leavers (2026 entry). Minimum adjusted ATAR?",o:["80","90","95","99.95"],a:2,why:"95 was the minimum — plus a UCAT score and an interview. It’s competitive, so aiming for 99+ gives you breathing room. Numbers can change before 2030."},
- {id:"a9",k:"quiz",q:"UQ’s Bachelor of Biomedical Science (a popular road to medicine) needs which Year 12 subjects?",o:["Biology only","English, Mathematical Methods, and one of Chemistry, Biology or Physics","Specialist Maths and Physics","None"],a:1,why:"That’s why keeping Methods and a science strong through Year 10 matters — it keeps lots of health doors open."},
- {id:"a10",k:"quiz",q:"What’s ‘scaling’?",o:["A bonus for picking hard subjects","Adjusting results so different subjects can be compared fairly","Rounding your ATAR up"],a:1,why:"Scaling makes subjects comparable. A subject that ‘scales well’ only helps if you do well in it. Pick subjects you can ace and that your course needs."},
- {id:"a11",k:"quiz",if:s=>quizScore(["a1","a2","a3","a4","a5","a6","a7","a8","a9","a10"])>=7,q:"Bonus round, you’ve earned it. Which Year 11 set keeps the most health doors open?",o:["English, General Maths, Drama, Business, Art","English, Mathematical Methods, Chemistry, Biology + one you love","Essential English, Essential Maths, Biology, Sport, Music"],a:1,why:"Exact needs vary by course, so check QTAC in Year 10 — but this set keeps nearly every door open, and the fifth subject is where your English and Humanities strength can shine."}
+{id:"r4",t:"How the ATAR works",s:"Short lessons, then an easy check. Nobody expects you to know this yet.",m:6,qs:[
+ {id:"a0",k:"info",q:"No test here",t:"Each card starts with a short lesson. Read it, then answer one easy question to lock it in. By the end you’ll know more about the ATAR than most Year 10s."},
+ {id:"a1",k:"quiz",learn:"Your ATAR is a number from 0 to 99.95 that shows how you rank against other Year 12 students. Unis use it to decide who gets in. In Queensland it’s worked out from your best 5 subjects.",q:"So how many subjects make up your ATAR?",o:["All of them","Your best 5","Only English and Maths","Your best 3"],a:1,why:"Your best five. That means five strong subjects is the game — you don’t have to be perfect at everything."},
+ {id:"a2",k:"quiz",learn:"One rule everyone must meet: pass an English subject with at least a C, or you don’t get an ATAR at all. English is one of your strengths, so this is a rule you’ll smash.",q:"What do you need in English to get an ATAR?",o:["At least a C","An A","Nothing, it’s optional","Just turn up"],a:0,why:"At least a C. And if English is one of your best five, it counts in the number too."},
+ {id:"a3",k:"quiz",learn:"Each Year 12 subject has two parts: assignments and tests your school sets during the year, and one big final exam at the end of Year 12 that every student in Queensland sits. In Maths and Science, that big exam is worth half your result. In most other subjects, like English, it’s a quarter.",q:"In Maths and Science, how much is the big final exam worth?",o:["10%","25%","50%","100%"],a:2,why:"Half. That’s why steady maths and science practice matters so much — it all shows up on one day."},
+ {id:"a4",k:"quiz",learn:"Quick maths: in English the final exam is 25%, so the other 75% comes from school assignments and tests during Year 12.",q:"In English, what’s worth more?",o:["The final exam","School assignments and tests during the year"],a:1,why:"School work during the year. Every Year 12 assignment matters — no ‘saving it for the exam’."},
+ {id:"a5",k:"quiz",learn:"Only Year 12 results go into your ATAR. Years 9, 10 and 11 don’t count in the number.",q:"Which year’s results go into your ATAR?",o:["Year 9","Year 10","Year 12","All of high school"],a:2,why:"Year 12. Which might sound like Year 9 doesn’t matter… next card."},
+ {id:"a6",k:"quiz",learn:"Here’s the catch: the Year 12 subjects health courses need, like Maths Methods and Chemistry, build on everything from Years 9 and 10. Gaps now turn into big problems later. Year 9 is where the ATAR is quietly built.",q:"So why does Year 9 matter?",o:["It doesn’t, really","It builds the skills and habits Year 12 subjects need","Only for report cards"],a:1,why:"Exactly. You’re building the engine now, so Year 12 is a drive, not a panic."},
+ {id:"a7",k:"quiz",learn:"Most medicine courses also need the UCAT: a computer test of thinking and problem-solving, not school content. You can only sit it in Year 12, around July.",q:"When can you sit the UCAT?",o:["Any time","In Year 10","Only in Year 12","At uni"],a:2,why:"Only in Year 12, in the middle of the year — right between assessments. Good habits early make that much easier."},
+ {id:"a8",k:"quiz",learn:"To get into medicine at UQ straight from school (2026 entry), students needed an ATAR of at least 95, plus a good UCAT score and an interview. That’s the minimum — many offers go higher. These numbers can change by 2030.",q:"What was the minimum ATAR for UQ medicine from school?",o:["80","90","95","99.95"],a:2,why:"95 — which is why we aim for 99+. It gives you breathing room."},
+ {id:"a9",k:"quiz",learn:"Lots of people get to medicine through Biomedical Science first. At UQ it needs Year 12 English, Mathematical Methods (the harder maths) and one of Chemistry, Biology or Physics.",q:"Which subjects does UQ Biomedical Science need?",o:["Biology only","English, Maths Methods, and Chemistry, Biology or Physics","Art and Music","None"],a:1,why:"That’s why keeping maths and science strong through Year 10 matters — it keeps lots of health doors open."},
+ {id:"a10",k:"quiz",learn:"You’ll hear older kids talk about ‘scaling’. It adjusts results so different subjects can be compared fairly. It doesn’t mean you should pick hard subjects you’d do badly in — doing well matters most.",q:"What’s the smart way to pick subjects?",o:["Whatever scales highest","Subjects you can do well in that your future course needs","Whatever your friends pick"],a:1,why:"Spot on. Do well + meet the prerequisites. That’s the whole strategy."},
+ {id:"a11",k:"quiz",if:s=>quizScore(["a1","a2","a3","a4","a5","a6","a7","a8","a9","a10"])>=7,learn:"Bonus round, you’ve earned it. Think back to the Biomedical Science card.",q:"Which Year 11 set keeps the most health doors open?",o:["English, General Maths, Drama, Business, Art","English, Maths Methods, Chemistry, Biology + one you love","Essential English, Essential Maths, Biology, Sport, Music"],a:1,why:"Exact needs vary by course, so check in Year 10 — but this set keeps nearly every door open, and the fifth subject is where your English and Humanities strength can shine."}
 ]},
-{id:"r5",t:"Study like a scientist",s:"What the research says actually works",m:6,qs:[
- {id:"s1",k:"quiz",q:"Which study method has the strongest evidence for long-term memory?",o:["Re-reading notes","Highlighting","Testing yourself (retrieval practice)","Listening to the lesson again"],a:2,why:"Pulling information out of your brain strengthens it. Re-reading feels productive but mostly builds familiarity, not memory."},
- {id:"s2",k:"quiz",q:"Same 3 hours. Which wins?",o:["3 hours the night before","1 hour on three different days"],a:1,why:"Spacing beats cramming. Forgetting a little, then remembering again, makes the memory stronger."},
- {id:"s3",k:"quiz",q:"Practising maths for a test: which is better?",o:["20 questions of the same type in a row","Mixing different types of questions together"],a:1,why:"Mixing (interleaving) trains you to recognise which method to use — exactly what a test asks you to do."},
- {id:"s4",k:"quiz",q:"Why does sleep matter before a test?",o:["It doesn’t much","Your brain locks in memories while you sleep","It only matters for sport"],a:1,why:"Sleep is when the brain consolidates learning. Teens need about 8–10 hours. An all-nighter trades memory for panic."},
- {id:"s5",k:"quiz",q:"The ‘blank page’ method means…",o:["Leaving answers blank","Writing everything you remember about a topic, then checking what you missed","Starting a new notebook"],a:1,why:"The gaps you find are your study list. Ten minutes, huge payoff."},
- {id:"s6",k:"quiz",q:"You got 62% on a maths test. Best next move?",o:["Put it away and move on","Re-read the chapter","Redo every wrong question without looking, then name the type of mistake","Feel bad about it"],a:2,why:"Mistakes are free lessons. Label each one: didn’t know it, misread, careless, ran out of time. Each needs a different fix."},
+{id:"r5",t:"Study myth-busters",s:"Guess which study tricks actually work. No wrong guesses.",m:6,qs:[
+ {id:"s0",k:"info",q:"Guess away",t:"Scientists have tested lots of study tricks. Some popular ones barely work, and some boring-sounding ones work brilliantly. Most adults guess wrong on a few — that’s the fun. You get the same XP either way."},
+ {id:"s1",k:"quiz",guess:1,q:"Which study trick do you think helps you remember the most?",o:["Re-reading notes","Highlighting","Testing yourself, like flashcards","Listening to the lesson again"],a:2,why:"Testing yourself wins. Pulling information out of your brain makes it stick. Re-reading feels productive but mostly makes things look familiar."},
+ {id:"s2",k:"quiz",guess:1,q:"Same 3 hours of study. Which do you think works better?",o:["All 3 hours the night before","1 hour on three different days"],a:1,why:"Spreading it out wins. Forgetting a little, then remembering again, makes the memory stronger."},
+ {id:"s3",k:"quiz",guess:1,q:"Practising maths for a test. Which do you think works better?",o:["20 questions of the same type in a row","Mixing different types of questions"],a:1,why:"Mixing wins. It trains you to spot which method to use — exactly what a test asks."},
+ {id:"s4",k:"quiz",guess:1,q:"Night before a test: stay up late studying, or sleep?",o:["Stay up — more study time","Sleep — your brain saves memories while you sleep"],a:1,why:"Sleep wins. Teens need about 8–10 hours, and the brain locks in learning overnight."},
+ {id:"s5",k:"quiz",guess:1,q:"The ‘blank page’ trick: what do you think it is?",o:["Leaving answers blank","Writing everything you remember about a topic, then checking what you missed","Starting a new notebook"],a:1,why:"That’s it. The gaps you find become your study list. Ten minutes, huge payoff."},
+ {id:"s6",k:"quiz",guess:1,q:"You got 62% on a maths test. What’s the best next move?",o:["Put it away and move on","Re-read the chapter","Redo the wrong questions without looking, and spot the type of mistake","Feel bad about it"],a:2,why:"Mistakes are free lessons. Was it ‘didn’t know it’, ‘misread’, ‘careless’ or ‘ran out of time’? Each needs a different fix."},
  {id:"s7",k:"free",min:80,q:"Teach-it test: pick one thing you learned this year and explain it to a Year 5 kid in 3–4 sentences.",hint:"If you can explain it simply, you really know it."},
- {id:"s8",k:"quiz",q:"Which is true about maths?",o:["Some people just aren’t maths people","Maths skills grow with the right kind of practice","Only fast people are good at maths"],a:1,why:"Maths skill is built — by working through hard questions and fixing mistakes. Mood-proofing your maths is a habit problem, not a talent problem."},
- {id:"s9",k:"multi",q:"Which will you try this week?",o:["Blank-page recall after one lesson a day","Flashcards for science words","Mixed practice for maths","Explaining a topic to Mum or Dad"],r:"Locked into your plan. Try it for one week, then tell me how it went at check-in."}
+ {id:"s8",k:"quiz",guess:1,q:"Which do you think is true about maths?",o:["Some people just aren’t maths people","Maths skills grow with the right kind of practice","Only fast people are good at maths"],a:1,why:"Maths skill is built by working through hard questions and fixing mistakes. Mood-proofing your maths is a habit thing, not a talent thing."},
+ {id:"s9",k:"multi",q:"Which will you try this week? Pick all you’ll do.",o:["Blank-page recall after one lesson a day","Flashcards for science words","Mixed practice for maths","Explaining a topic to Mum or Dad"],r:"Locked into your plan. Try it for one week, then tell me how it went at check-in."}
 ]},
 {id:"r6",t:"Your medicine map",s:"Careers to explore and how to test-drive them",m:5,qs:[
  {id:"m1",k:"multi",q:"Which of these could you see yourself doing one day?",o:["Doctor","Physiotherapist","Pharmacist","Biomedical scientist (lab and research)","Psychologist","Nurse or midwife","Radiographer (scans and imaging)","Biomedical engineer (medical tech)","Paramedic","Dentist","Occupational therapist","Vet","Not sure yet"],r:"You don’t have to choose now. A top ATAR keeps all of these open."},
@@ -350,7 +355,7 @@ function startRound(id){
  let list;
  if(id==="rv")list=S.review.slice(0,8);
  else{list=rnd(id).qs.map(q=>q.id);
-  if(id==="wk"){S.wk={};S.review.slice(0,2).forEach(q=>list.splice(list.length-1,0,q))}}
+  if(id==="wk"){S.wk={};const rec=S.review.length?S.review.slice(0,2):Object.keys(S.quiz).filter(k=>QM[k]&&QM[k].learn&&S.quiz[k].ok).sort(()=>Math.random()-.5).slice(0,1);rec.forEach(q=>list.splice(list.length-1,0,q))}}
  S.pos={r:id,list,i:0,fb:null};advance(true);
 }
 function advance(stay){
@@ -371,7 +376,8 @@ function qv(){
  if(!p.fb&&q.k==="multi")sel=Array.isArray(prev)?prev.filter(i=>i<q.o.length):[];
  const chosen=lock?(p.qa&&p.qa[q.id]!==undefined?p.qa[q.id]:S.ans[q.id]):undefined;
  let body="";
- if(q.k==="quiz")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op${lock&&i===q.a?" right":lock&&i===chosen?" wrong":""}" data-i="${i}"${lock?" disabled":""}>${esc(optT(o))}</button>`).join("")}</div>`;
+ const recall=p.r==="wk"||p.r==="rv";
+ if(q.k==="quiz")body=`${q.learn&&!recall?`<div class="lesson"><b>Quick lesson</b><p>${esc(q.learn)}</p></div><h2>${esc(q.q)}</h2>`:""}${recall&&!q.guess?`<p class="muted small">Remember this one?</p>`:""}${q.guess?`<p class="muted small">Have a guess — same XP either way.</p>`:""}<div class="opts">${q.o.map((o,i)=>`<button class="op${lock&&i===q.a?" right":lock&&i===chosen?" wrong":""}" data-i="${i}"${lock?" disabled":""}>${esc(optT(o))}</button>`).join("")}</div>`;
  else if(q.k==="mc")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${prev===i}">${esc(optT(o))}</button>`).join("")}</div>`;
  else if(q.k==="rate")body=`<div class="rate">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${prev===i}">${esc(o)}</button>`).join("")}</div>`;
  else if(q.k==="multi")body=`<div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(optT(o))}</button>`).join("")}</div><div class="row"><button class="btn" id="mDone">${sel.length&&!p.fb?"Save":"Done"}</button><span class="muted small" id="mNote">${q.max?"Pick up to "+q.max:"Pick all that fit"}</span></div>`;
@@ -379,7 +385,7 @@ function qv(){
  else if(q.k==="info")body=`<p class="info">${esc(q.t)}</p><div class="row"><button class="btn" id="iGo">Got it</button></div>`;
  const back=prevIdx()>=0;
  $("app").innerHTML=`<section id="qv"><div class="rt"><span>${esc(R.t)}</span><span>${p.i+1} of ${p.list.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
-  <h2>${esc(q.q)}</h2>${prev!==undefined&&!lock&&!p.fb&&q.k!=="info"?`<p class="muted small" id="prevNote" style="margin:-8px 0 12px">Your earlier answer is selected. Change it or keep it.</p>`:""}${body}<div id="fbx"></div>
+  ${q.k==="quiz"&&q.learn&&!(p.r==="wk"||p.r==="rv")?"":`<h2>${esc(q.q)}</h2>`}${prev!==undefined&&!lock&&!p.fb&&q.k!=="info"?`<p class="muted small" id="prevNote" style="margin:-8px 0 12px">Your earlier answer is selected. Change it or keep it.</p>`:""}${body}<div id="fbx"></div>
   <div class="row">${back?`<button class="btn alt" id="qBack">Back</button>`:""}<button class="btn ghost" id="qHome">Save and exit</button></div></section>`;
  window.scrollTo({top:$("app").offsetTop-10,behavior:"smooth"});
  $("qHome").onclick=home;if(back)$("qBack").onclick=goBack;
@@ -422,10 +428,10 @@ function answer(q,v,btn){
  if(q.k==="quiz"){
   p.qa=p.qa||{};p.qa[q.id]=v;
   const ok=v===q.a;S.quiz[q.id]={ok,n:((S.quiz[q.id]||{}).n||0)+1};
-  if(ok)S.review=S.review.filter(x=>x!==q.id);else if(!S.review.includes(q.id))S.review.push(q.id);
-  xp=ok?15:5;
+  if(ok||q.guess)S.review=S.review.filter(x=>x!==q.id);else if(!S.review.includes(q.id))S.review.push(q.id);
+  xp=q.guess?10:ok?15:5;
   document.querySelectorAll(".op").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("right");else if(i===v)b.classList.add("wrong")});
-  msg=`<b>${ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite — it’ll come back later."}</b> ${esc(q.why)}`;
+  msg=q.guess?`<b>${ok?pick(["Good guess!","You got it.","Nice instinct."]):"Surprise! Most people guess that."}</b> ${esc(q.why)}`:`<b>${ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite — it’ll come back later."}</b> ${esc(q.why)}${!ok&&q.learn&&(p.r==="wk"||p.r==="rv")?" "+esc(q.learn):""}`;
   if(p.r!=="rv"&&store[q.id]===undefined)store[q.id]=v;
  } else {
   store[q.id]=v;
@@ -440,7 +446,7 @@ function answer(q,v,btn){
   document.querySelectorAll(".op").forEach(b=>b.disabled=true);
  }
  if(!first)xp=0;
- if(wasRev&&q.k==="quiz")xp=S.quiz[q.id].ok?10:0;
+ if(q.k==="quiz"&&(p.r==="wk"||p.r==="rv"))xp=S.quiz[q.id].ok?10:0;
  S.xp+=xp;S.last=today();
  p.fb={msg,xp};save();hero();
  if(q.k==="info")return advance();
