@@ -61,8 +61,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 </style>
 <main class="wrap">
  <section class="s" id="load">
+  <p id="live" class="small"></p>
   <h2 id="loadH">Open Harshi’s progress</h2>
-  <p class="small">On her phone: Harshi’s app → <b>Send progress to Dad</b>. Open the file she sends below, or paste the code (it starts with HGD).</p>
+  <p class="small"><b>Live:</b> open the dashboard link from her app (Parent view → Live sync → Copy dashboard link) and this page updates by itself. <b>Or by hand:</b> Harshi’s app → <b>Send progress to Dad</b>. Open the file she sends below, or paste the code (it starts with HGD).</p>
   <label for="code" class="muted small">Progress code</label><textarea id="code" rows="3" placeholder="HGD2.…" autocomplete="off"></textarea>
   <div class="row"><button class="btn" id="go">Show dashboard</button><label class="alt" style="border-radius:14px;padding:10px 18px;font-weight:700;cursor:pointer" for="file">Open file</label><input id="file" type="file" accept=".txt,text/plain" hidden></div>
   <p id="msg" class="small" role="status"></p>
@@ -105,7 +106,7 @@ function render(d){
  const tq=sk.reduce((a,s)=>a+s.n,0),tc=sk.reduce((a,s)=>a+s.c,0),qs=d.chat.filter(c=>c.r==="u"),off=d.ms.filter(m=>m.s==="off");
  $("hl").textContent=Object.keys(log).length?(active7?`Active ${active7} of the last 7 days`:"No activity in the last 7 days"):since===0?"Active today":since!=null?`Last active ${since} day${since===1?"":"s"} ago`:"Harshi’s progress";
  $("sub").textContent=[d.now?"Now working on: "+d.now+".":"",d.maths.placed?"Maths up next: "+d.maths.upNext+".":"Maths placement test not done yet.",`Progress sent ${d.made}.`].filter(Boolean).join(" ");
- $("kpis").innerHTML=[[d.xp,"XP · "+d.rank],[d.rounds.filter(r=>r.done).length+"/"+d.rounds.length,"coach rounds done"],[prof+"/10","maths skills proficient or better"],[tq?Math.round(tc/tq*100)+"%":"—","maths accuracy ("+tq+" questions)"],[qs.length,"questions asked to the coach"],[d.checkins.length,"weekly check-ins"]]
+ $("kpis").innerHTML=[...(d.streak!=null?[[d.streak,"day streak"]]:[]),[d.xp,"XP · "+d.rank],[d.rounds.filter(r=>r.done).length+"/"+d.rounds.length,"coach rounds done"],[prof+"/10","maths skills proficient or better"],[tq?Math.round(tc/tq*100)+"%":"—","maths accuracy ("+tq+" questions)"],[qs.length,"questions asked to the coach"],[d.checkins.length,"weekly check-ins"],...(d.badges?[[d.badges.length+"/"+d.badgeN,"trophies"]]:[])]
   .map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  // activity chart, last 28 days
  const D=Array.from({length:28},(_,i)=>{const x=new Date();x.setDate(x.getDate()-27+i);const k=dayStr(x),e=log[k]||{q:0,m:0,c:0};return{k,x,e,tot:(e.q||0)+(e.m||0)+(e.c||0)}}),mx=Math.max(1,...D.map(x=>x.tot));
@@ -122,6 +123,7 @@ function render(d){
  const byRound={};d.answers.forEach(a=>(byRound[a.r]=byRound[a.r]||[]).push(a));
  $("dash").innerHTML=`
  ${alerts?`<section class="s"><h2>Needs your attention</h2>${alerts}</section>`:""}
+ ${d.quests?`<section class="s"><h2>Today’s quests${d.pet?" · "+esc(d.pet.name)+" the companion":""}</h2>${d.quests.map(q=>`<span class="chip${q.done?" sun":""}">${q.done?"✓ ":""}${esc(q.t)} · ${q.have}/${q.n}</span>`).join("")}<p class="small muted">These are her quests for the day the progress was sent.</p>${d.badges&&d.badges.length?`<p><b>Trophies:</b> ${d.badges.map(b=>`<span class="chip">${esc(b.t)}</span>`).join("")}</p>`:""}</section>`:""}
  <section class="s"><h2>Activity</h2>${act}<p class="small muted">First used ${esc(d.first?nice(d.first):"—")} · last active ${esc(d.last?nice(d.last):"—")}.</p></section>
  <div class="grid2">
  <section class="s"><h2>Road map${g?": "+esc(g.t):""}</h2>${g?`<p><b>Aim: ATAR ${esc(g.aim)}.</b> ${esc(g.need)}${d.dream?`<br>Dream job: <b>${esc(d.dream)}</b>`:""}</p>
@@ -151,7 +153,20 @@ function summary(d){const L=[`My daughter's ATAR coach progress (Year 9 in 2027,
  "Questions to coach: "+d.chat.filter(c=>c.r==="u").map(c=>c.t).join(" | "),
  "Check-ins: "+d.checkins.map(c=>`${c.d}: ${c.week}, habits ${c.habits} days, maths ${c.maths}${c.win?", win: "+c.win:""}`).join(" | ")];
  return L.filter(Boolean).join("\n")}
-try{const c=localStorage.getItem("harshiDash");if(c)open(c,true)}catch(e){}
+const sbHead=k=>/^sb_/.test(k)?{apikey:k,"content-type":"application/json"}:{apikey:k,Authorization:"Bearer "+k,"content-type":"application/json"};
+let LIVE=null,lastAt=null,pollT=null;
+function agoTxt(iso){if(!iso)return"";const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"}
+async function pull(){if(!LIVE)return;try{const r=await fetch(LIVE.u+"/rest/v1/rpc/get_progress",{method:"POST",headers:sbHead(LIVE.k),body:JSON.stringify({p_code:LIVE.c})});
+  if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();const row=j&&j[0];
+  if(!row){$("live").innerHTML="<b>Live sync connected</b> — nothing from her phone yet. It appears after she next uses the app.";return}
+  lastAt=row.updated_at;render(row.data.packet);$("loadH").textContent="Load a code by hand";$("dash").after($("load"));
+  $("live").innerHTML=`<b>Live</b> · synced from her phone ${esc(agoTxt(lastAt))} · <button class="alt" id="rf" style="min-height:36px;padding:4px 12px">Refresh</button> <button class="alt" id="dc" style="min-height:36px;padding:4px 12px">Disconnect</button>`;
+  $("rf").onclick=pull;$("dc").onclick=()=>{try{localStorage.removeItem("harshiLive")}catch(e){}LIVE=null;clearInterval(pollT);$("live").textContent="Disconnected from live sync."}}
+ catch(e){$("live").innerHTML=`<b>Couldn’t reach live sync.</b> ${location.hostname.endsWith("github.io")?"Check your internet connection.":"Live updates work from the dashboard link on her GitHub site; here you can still open a code by hand."}`}}
+try{const h=location.hash.match(/^#c=(.+)$/);if(h){const cfg=JSON.parse(atob(decodeURIComponent(h[1])));if(cfg.u&&cfg.k&&cfg.c){localStorage.setItem("harshiLive",JSON.stringify(cfg))}history.replaceState(null,"",location.pathname)}}catch(e){}
+try{LIVE=JSON.parse(localStorage.getItem("harshiLive")||"null")}catch(e){}
+if(LIVE){pull();pollT=setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()})}
+else{try{const c=localStorage.getItem("harshiDash");if(c)open(c,true)}catch(e){}}
 }
 </script>
 </body>

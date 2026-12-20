@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2337ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATAR Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Harshi's ATAR coach</title>
 <meta name="claude:search" content="An adaptive, game-like study coach for a Year 9 Queensland student aiming for a top ATAR with an interest in health and medicine careers. She answers multiple-choice and written questions in short rounds, earns XP and ranks, and gets a personal game plan and weekly check-ins. Progress saves in her browser with a backup code, and a PIN-locked parent view summarises her answers. Like a quiz app crossed with a school careers planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +44,7 @@ textarea,input{font:inherit;font-size:16px;width:100%;border:2px solid var(--lin
 </style>
 <header id="hero">
  <div class="wrap">
-  <div class="top"><h1 id="hi">Hi Harshi</h1><span class="rank" id="rank">Med student</span></div>
+  <div class="top"><div><h1 id="hi">Hi Harshi</h1><span class="rank" id="rank">Med student</span></div><button id="petBtn" class="petbtn" aria-label="Your companion"></button></div><div id="bubble" class="bubble" hidden></div>
   <svg id="ecg" viewBox="0 0 300 60" aria-label="Your progress line"><path id="ecgBase" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linejoin="round"/><clipPath id="ecgClip"><rect id="ecgRect" x="0" y="0" width="0" height="60"/></clipPath><path id="ecgLive" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linejoin="round" clip-path="url(#ecgClip)"/></svg>
   <div class="meta"><span id="xp">0 XP</span><span id="next">150 XP to Intern</span></div>
   <p id="nudge">Your coach for the highest ATAR you can get. Short rounds, honest questions, a plan that changes as you do.</p>
@@ -91,6 +97,18 @@ main{padding:22px 0 40px}
 .sj.bonus{border-left-color:var(--sun)}.sj.pick{border-left-color:var(--ok)}.sj.pick .tg{color:var(--ok)}
 .crs{display:grid;gap:10px}.cr{border:2px solid var(--line);border-radius:16px;padding:14px}.cr b{display:block;font-size:17px}.cr p{margin:6px 0}.cr a{color:var(--brand);font-weight:700}
 .tl ul{margin:4px 0 0;padding-left:18px}
+#hero .top{align-items:flex-start}.petbtn{background:none;padding:0;width:96px;height:96px;flex:none;border-radius:50%}.pet{width:100%;height:100%;display:block}
+.petbtn.hop{animation:hop .6s}@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.bubble{background:#fff;color:#14173a;border-radius:16px;padding:10px 14px;margin:8px 0 0 auto;max-width:330px;font-weight:700;position:relative}
+.quests{background:var(--soft);border-radius:20px;padding:16px}.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.quests h2{margin:0!important}
+.flame{background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:4px 12px}.flame.off{background:var(--line);color:var(--mut)}
+.qlist{display:grid;gap:8px;margin:12px 0 6px}.q{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+.q .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}.q.done .tick{background:var(--ok);border-color:var(--ok)}.q.done span:nth-child(2){text-decoration:line-through;opacity:.7}
+.petbig{width:180px;height:180px;margin:6px auto}.center{text-align:center}
+.sw i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}.bd{background:var(--soft);border-radius:14px;padding:10px 12px;opacity:.55}.bd.got{opacity:1;border:2px solid var(--sun)}.bd b{display:block}.bd span{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);background:#14173a;color:#fff;border-radius:16px;padding:12px 18px;z-index:20;transition:transform .35s;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.in{transform:translate(-50%,0)}.toast b{display:block;color:#ffd23f}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:19}
 .mbar{display:flex;gap:3px}.mbar i{width:8px;height:22px;border-radius:3px;background:var(--line)}.mbar i.on{background:var(--ok)}
 .rd .n:has(.mbar){background:none;width:44px}.tile.hot{background:var(--sun);color:#14173a}.tile.hot span{color:#14173a}
 .mdots{display:flex;gap:6px;margin:8px 0 16px}.mdots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.mdots i.cur{background:var(--brand)}.mdots i.ok{background:var(--ok)}.mdots i.no{background:var(--coral)}
@@ -456,7 +474,7 @@ function msView(g){
 }
 function bindMs(g){
  const M=milestones(g);
- document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{S.ms=S.ms||{};const id=b.dataset.ms,v=b.dataset.v;S.ms[id]=S.ms[id]===v?undefined:v;if(!S.ms[id])delete S.ms[id];if(v==="ok"&&S.ms[id]&&!(S.msx||{})[id]){S.msx=S.msx||{};S.msx[id]=1;S.xp+=10}save();redrawMs(g)});
+ document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{S.ms=S.ms||{};const id=b.dataset.ms,v=b.dataset.v;S.ms[id]=S.ms[id]===v?undefined:v;if(!S.ms[id])delete S.ms[id];if(S.ms[id])tick("t");if(v==="ok"&&S.ms[id]&&!(S.msx||{})[id]){S.msx=S.msx||{};S.msx[id]=1;S.xp+=10}save();redrawMs(g)});
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const el=b.closest(".ms");el.classList.add("now-open");const m=M.find(x=>x.id===b.dataset.open);b.parentElement.outerHTML=`<ul>${m.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small"><strong>Checkpoint:</strong> ${esc(m.chk)}</p>`});
  document.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const m=M.find(x=>x.id===b.dataset.help);askView("My milestone “"+m.t+"” ("+m.when+") isn’t on track. The checkpoint was: "+m.chk+". What should I do now, and does it change my pathway to "+(S.dream||g.t)+"?",true)});
 }
@@ -542,7 +560,7 @@ function setView(){
  $("mExit").onclick=labHome;
  const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
  if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
- const go=v=>{if(m.res[m.i])return;tick("m");const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}S.last=today();save();hero();setView()};
+ const go=v=>{if(m.res[m.i])return;tick("m");const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}chime(ok?1:0);S.last=today();save();hero();setView()};
  if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
  else{const inp=$("mIn");if(!r){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==="Enter")$("mChk").click()};
   $("mChk").onclick=()=>{if(!inp.value.trim()){$("mHint").innerHTML=`<p class="grill">Type an answer first — a guess is fine.</p>`;return}go(inp.value)}}}
@@ -561,7 +579,7 @@ function setView(){
 function finishSet(){
  const m=S.mset,ok=m.res.filter(x=>x.ok).length,n=m.qs.length,msgs=[];S.math=S.math||{sk:{},placed:false,tests:[]};
  if(m.kind==="practice"){const st=msk(m.sk),s=SK.find(x=>x.id===m.sk),old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);
-  if(ok>=4){const L=st.l;st.m=Math.max(st.m,Math.min(4,L+1));if(L<3)st.l=L+1;if(st.m>old){S.xp+=20;msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’ve mastered the top level. It’ll come back in daily mixes to keep it fresh.")}
+  if(ok>=4){const L=st.l;st.m=Math.max(st.m,Math.min(4,L+1));if(L<3)st.l=L+1;if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’ve mastered the top level. It’ll come back in daily mixes to keep it fresh.")}
   else if(ok<=2&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
   else msgs.push("Get 4 of 5 to level up. Try the set again — new numbers every time.")}
  else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.t++;if(r&&r.ok)st.c++;
@@ -580,7 +598,7 @@ function finishSet(){
 }
 
 /* ---------- activity log + "Send progress to Dad" packet ---------- */
-function tick(k){try{S.log=S.log||{};const d=today();const e=S.log[d]=S.log[d]||{q:0,m:0,c:0};e[k]=(e[k]||0)+1;const ks=Object.keys(S.log).sort();while(ks.length>180)delete S.log[ks.shift()]}catch(e){}}
+function tick(k){try{S.log=S.log||{};const d=today();const e=S.log[d]=S.log[d]||{q:0,m:0,c:0,t:0,w:0};e[k]=(e[k]||0)+1;const ks=Object.keys(S.log).sort();while(ks.length>180)delete S.log[ks.shift()]}catch(e){}}
 function dadPacket(){
  const g=goal(),f=flags(),M=S.math||{sk:{},tests:[]};
  const ans=[];ROUNDS.forEach(r=>r.qs.forEach(q=>{if(q.k==="info")return;if(q.k==="quiz"){if(S.quiz[q.id])ans.push({r:r.t,q:q.q,a:S.quiz[q.id].ok?"Correct":"Not yet"});return}const t=txt(q.id);if(t!=="—")ans.push({r:r.t,q:q.q,a:t})}));
@@ -594,7 +612,7 @@ function dadPacket(){
   week:S.week,chat:S.chat.slice(-40).map(m=>({r:m.r,t:m.t,d:m.d})),deep:S.deep?{d:S.deep.d,goal:S.deep.goal,text:S.deep.text}:null,
   maths:{placed:!!M.placed,skills:SK.map(s=>{const st=M.sk[s.id]||{m:0,l:1,c:0,t:0};return{t:s.t,m:st.m,mn:MNAME[st.m],l:st.l,c:st.c,n:st.t,key:keys().includes(s.id)}}),tests:M.tests||[],upNext:upNext().t},
   quiz:{atar:quizScore(ROUNDS[3].qs.filter(q=>q.k==="quiz").map(q=>q.id)),atarN:ROUNDS[3].qs.filter(q=>q.k==="quiz").length},
-  log:S.log||{},answers:ans,coachRounds:S.bonus.filter(b=>b.done).length};
+  log:S.log||{},answers:ans,streak:streak(),quests:quests().map(q=>({t:q.t,done:q.done,have:q.have,n:q.n})),badges:BADGES.filter(b=>(S.badges||{})[b[0]]).map(b=>({t:b[1],d:S.badges[b[0]]})),badgeN:BADGES.length,pet:{name:petName(),stage:petStage()},coachRounds:S.bonus.filter(b=>b.done).length};
 }
 async function dadCode(){
  const raw=JSON.stringify(dadPacket()),b64=u=>{let s="";const B=0x8000;for(let i=0;i<u.length;i+=B)s+=String.fromCharCode.apply(null,u.subarray(i,i+B));return btoa(s)};
@@ -606,6 +624,130 @@ async function sendDad(btn,ta){
  try{const file=new File([code],name,{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Harshi’s progress"});btn.textContent="Sent!";return}}catch(e){if(e&&e.name==="AbortError")return}
  try{if(navigator.share){await navigator.share({title:"Harshi’s progress",text:code});btn.textContent="Sent!";return}}catch(e){if(e&&e.name==="AbortError")return}
  copy(code,btn,ta);
+}
+
+/* ---------- fun layer: pet, streak, quests, trophies, confetti, sounds ---------- */
+const PETC=[["Bubblegum","#ff8fab",0],["Sky","#7bdff2",0],["Sunny","#ffd23f",400],["Lilac","#c3a6ff",800],["Mint","#8ce99a",1400],["Coral","#ff8a65",2200]];
+function petStage(){const x=S.xp;return x>=2200?5:x>=1400?4:x>=800?3:x>=400?2:x>=150?1:0}
+function activeOn(d){const e=(S.log||{})[d];return!!e&&(e.q||0)+(e.m||0)+(e.c||0)+(e.t||0)+(e.w||0)>0}
+function streak(){let n=0;const d=new Date();if(!activeOn(today()))d.setDate(d.getDate()-1);for(let i=0;i<400;i++){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(activeOn(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function petSVG(st,col,happy){
+ const eyes=happy?`<circle cx="44" cy="52" r="5" fill="#14173a"/><circle cx="68" cy="52" r="5" fill="#14173a"/><circle cx="46" cy="50" r="1.6" fill="#fff"/><circle cx="70" cy="50" r="1.6" fill="#fff"/>`:`<path d="M39 53q5 4 10 0M63 53q5 4 10 0" stroke="#14173a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="84" y="30" font-size="14" font-weight="800" fill="#fff">z</text>`;
+ const mouth=happy?`<path d="M48 64q8 8 16 0" stroke="#14173a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="62" r="5" fill="#ff5d8f" opacity=".45"/><circle cx="76" cy="62" r="5" fill="#ff5d8f" opacity=".45"/>`:`<path d="M51 66h10" stroke="#14173a" stroke-width="3" stroke-linecap="round"/>`;
+ if(st===0)return`<svg viewBox="0 0 112 112" class="pet"><ellipse cx="56" cy="100" rx="26" ry="6" fill="rgba(0,0,0,.18)"/><ellipse cx="56" cy="60" rx="30" ry="38" fill="#fff8e7"/><ellipse cx="46" cy="44" rx="6" ry="4" fill="${col}"/><ellipse cx="68" cy="66" rx="8" ry="5" fill="${col}"/><ellipse cx="50" cy="80" rx="5" ry="3" fill="${col}"/><path d="M40 34l6 6 6-7 6 6" stroke="#d9c9a3" stroke-width="2.5" fill="none"/></svg>`;
+ const steth=st>=2?`<path d="M38 74q-4 18 18 20q22-2 18-20" stroke="#14173a" stroke-width="3.5" fill="none"/><circle cx="56" cy="94" r="6" fill="#c0c6d8" stroke="#14173a" stroke-width="2.5"/>`:"";
+ const cap=st>=3?`<path d="M28 34q28-22 56 0v6H28z" fill="#3fb6a8"/><rect x="28" y="38" width="56" height="6" rx="3" fill="#2f9c90"/>`:"";
+ const specs=st>=4?`<circle cx="44" cy="52" r="10" fill="none" stroke="#14173a" stroke-width="2.5"/><circle cx="68" cy="52" r="10" fill="none" stroke="#14173a" stroke-width="2.5"/><path d="M54 52h4" stroke="#14173a" stroke-width="2.5"/>`:"";
+ const crown=st>=5?`<path d="M38 22l8 10 10-14 10 14 8-10v14H38z" fill="#ffd23f" stroke="#c99a00" stroke-width="2"/>`:"";
+ const size=st===1?0.86:1;
+ return`<svg viewBox="0 0 112 112" class="pet"><ellipse cx="56" cy="104" rx="30" ry="6" fill="rgba(0,0,0,.18)"/><g transform="translate(56 64) scale(${size}) translate(-56 -64)"><path d="M56 22c26 0 40 20 40 44s-16 36-40 36-40-12-40-36 14-44 40-44z" fill="${col}"/><path d="M30 46q6-18 26-20" stroke="rgba(255,255,255,.6)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="88" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/>${cap}${eyes}${specs}${mouth}${steth}${crown}</g></svg>`;
+}
+const QUESTS=[{id:"m5",t:"Answer 5 maths questions",k:"m",n:5},{id:"m10",t:"Answer 10 maths questions",k:"m",n:10},{id:"c1",t:"Ask your coach a question",k:"c",n:1},{id:"q3",t:"Answer 3 coach questions",k:"q",n:3},{id:"t1",t:"Tick a milestone on your road map",k:"t",n:1}];
+function quests(){const d=today(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),e=(S.log||{})[d]||{};
+ const pool=QUESTS.filter(q=>q.id!=="m5"&&q.id!=="m10"),a=pool[seed%pool.length],b=pool[(seed>>3)%pool.length===seed%pool.length?(seed%pool.length+1)%pool.length:(seed>>3)%pool.length];
+ const list=[seed%2?QUESTS[0]:QUESTS[1],a,b];
+ if(new Date().getDay()===0&&Object.keys(S.done).length>=3)list[2]={id:"w1",t:"Do your weekly check-in",k:"w",n:1};
+ return list.map(q=>({...q,have:Math.min(q.n,e[q.k]||0),done:(e[q.k]||0)>=q.n}))}
+const BADGES=[["first","First heartbeat","Earned your first XP",s=>s.xp>0],["goal","Road mapper","Picked a goal",s=>!!s.goal],["streak3","On fire","3-day streak",()=>streak()>=3],["streak7","Week warrior","7-day streak",()=>streak()>=7],["streak30","Unstoppable","30-day streak",()=>streak()>=30],
+ ["placed","Placed","Finished the maths placement test",s=>!!(s.math&&s.math.placed)],["master1","First mastery","Mastered a maths skill",s=>Object.values((s.math||{}).sk||{}).some(x=>x.m===4)],["prof5","Halfway hero","5 maths skills Proficient or better",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m>=3).length>=5],["allmaster","Maths master","Mastered all 10 maths skills",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m===4).length>=10],
+ ["test8","Test ace","8+ on a weekly maths test",s=>((s.math||{}).tests||[]).some(t=>t.s>=8)],["coach5","Curious mind","Asked the coach 5 questions",s=>(s.chat||[]).filter(m=>m.r==="u").length>=5],["plan","Big planner","Got your detailed plan",s=>!!s.deep],
+ ["ms3","On track","Ticked 3 milestones on track",s=>Object.values(s.ms||{}).filter(v=>v==="ok").length>=3],["rounds","Grill survivor","Finished all 7 coach rounds",s=>Object.keys(s.done).length>=7],["checkin4","Check-in champ","4 weekly check-ins",s=>s.checkins.length>=4],
+ ["quest7","Quest crusher","Finished all daily quests on 7 days",s=>Object.keys(s.qdone||{}).length>=7],["xp1000","Four figures","1,000 XP",s=>s.xp>=1000]];
+let badgeT=null;
+function checkFun(){clearTimeout(badgeT);badgeT=setTimeout(()=>{S.badges=S.badges||{};S.qdone=S.qdone||{};let fresh=[];
+ const qs=quests();if(qs.every(q=>q.done)&&!S.qdone[today()]){S.qdone[today()]=1;S.xp+=30;fresh.push(["quests","Daily quests done!","+30 XP — "+petName()+" is so proud"])}
+ for(const[id,n,d,f]of BADGES)if(!S.badges[id]){let ok=false;try{ok=f(S)}catch(e){}if(ok){S.badges[id]=today();fresh.push([id,n,d])}}
+ if(fresh.length){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}scheduleSync();if(fresh.length>2)toast("🏆","You unlocked "+fresh.length+" trophies!","Tap "+petName()+" and trophies to see them");else fresh.forEach((b,i)=>setTimeout(()=>toast("🏆",b[1],b[2]),i*1800));confetti();chime(3);if(V==="home")home();else hero()}},250)}
+const petName=()=>(S.pet&&S.pet.name)||"Pip";
+function toast(icon,a,b){const t=document.createElement("div");t.className="toast";t.innerHTML=`<b>${esc(a)}</b><span>${esc(b||"")}</span>`;document.body.append(t);setTimeout(()=>t.classList.add("in"),20);setTimeout(()=>{t.classList.remove("in");setTimeout(()=>t.remove(),400)},3200)}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="confetti";document.body.append(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext("2d");
+ const cols=["#ffd23f","#ff5a4e","#2337ff","#7bdff2","#ff8fab","#8ce99a"],P=Array.from({length:120},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,s:Math.random()*7+4,r:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+ let f=0;(function step(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<110)requestAnimationFrame(step);else c.remove()})()}
+let AC=null;function chime(n){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=n===3?[523,659,784,1047]:n===2?[440,660]:[660];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.25);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.3)})}catch(e){}}
+const PETLINES=["You’ve got this, ","Small steps every day, ","My heart rate goes up when you do maths, ","Future doctor energy, ","One quest at a time, "];
+function questCard(){const qs=quests(),st=streak(),all=qs.every(q=>q.done);
+ return`<section class="sec quests"><div class="qhead"><h2>Today’s quests</h2><span class="flame${st?"":" off"}" title="Day streak">🔥 ${st} day${st===1?"":"s"}</span></div>
+ <div class="qlist">${qs.map(q=>`<div class="q${q.done?" done":""}"><span class="tick">${q.done?"✓":""}</span><span>${esc(q.t)}</span><span class="muted small">${q.have}/${q.n}</span></div>`).join("")}</div>
+ <p class="small muted">${all?"All done today — +30 XP bonus earned!":"Finish all three for a +30 XP bonus."}</p></section>`}
+function trophies(){V="trophy";hero();S.badges=S.badges||{};const st=petStage(),pc=(S.pet&&S.pet.c)||0;
+ $("app").innerHTML=`<section class="road"><h2>${esc(petName())} and your trophies</h2>
+ <div class="petbig">${petSVG(st,PETC[pc][1],activeOn(today()))}</div>
+ <p class="center muted">${["An egg! Earn 150 XP to hatch it.","Hatched! Earn 400 XP for a stethoscope.","Stethoscope unlocked! 800 XP for scrubs.","Scrubs on! 1,400 XP for glasses.","Looking smart! 2,200 XP for the crown.","Professor "+petName()+" — top rank!"][st]}</p>
+ <label for="pn" class="muted small">Name your companion</label><input id="pn" maxlength="20" value="${esc(petName())}">
+ <p class="muted small" style="margin-top:12px">Colour (more unlock as you earn XP)</p><div class="goals">${PETC.map((c,i)=>`<button class="op gl sw" data-c="${i}" aria-pressed="${pc===i}" ${S.xp<c[2]?"disabled":""}><i style="background:${c[1]}"></i>${esc(c[0])}${S.xp<c[2]?" · "+c[2]+" XP":""}</button>`).join("")}</div>
+ <h3>Trophies · ${Object.keys(S.badges).length}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>{const got=S.badges[b[0]];return`<div class="bd${got?" got":""}"><b>${got?"🏆":"🔒"} ${esc(b[1])}</b><span>${esc(b[2])}${got?" · "+esc(got):""}</span></div>`}).join("")}</div>
+ <div class="row"><button class="op gl" id="snd" aria-pressed="${!!S.sound}">Sounds: ${S.sound?"on":"off"}</button><button class="btn ghost" id="tBack">Back</button></div></section>`;
+ $("pn").onchange=()=>{S.pet=S.pet||{};S.pet.name=$("pn").value.trim().slice(0,20)||"Pip";save();hero()};
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.pet=S.pet||{};S.pet.c=+b.dataset.c;save();trophies()});
+ $("snd").onclick=()=>{S.sound=!S.sound;save();chime(2);trophies()};$("tBack").onclick=home;
+}
+
+/* ---------- live sync to Dad's dashboard (Supabase) ---------- */
+const SYNC={url:"syncUrl",key:"syncKey",code:"syncCode"};
+const syncCfg=()=>({url:(ls(SYNC.url)||(window.SYNC_CFG||{}).url||"").trim().replace(/\/+$/,""),key:(ls(SYNC.key)||(window.SYNC_CFG||{}).key||"").trim(),code:ls(SYNC.code)});
+function famCode(){let c=ls(SYNC.code);if(!c){const a=new Uint8Array(18);crypto.getRandomValues(a);c=Array.from(a,b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");ls(SYNC.code,c)}return c}
+const sbHead=k=>/^sb_/.test(k)?{apikey:k,"content-type":"application/json"}:{apikey:k,Authorization:"Bearer "+k,"content-type":"application/json"};
+let syncT=null,syncing=false;
+function scheduleSync(){if(!syncCfg().url)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),4000)}
+async function syncNow(keep){const c=syncCfg();if(!/^https:\/\//.test(c.url)||!c.key)return{ok:false,msg:"Not set up"};if(syncing&&!keep)return{ok:false,msg:"busy"};syncing=true;
+ try{const code=famCode(),body=JSON.stringify({p_code:code,p_data:{v:1,packet:dadPacket(),state:{...S,pos:null}}});
+  const r=await fetch(c.url+"/rest/v1/rpc/save_progress",{method:"POST",headers:sbHead(c.key),body,keepalive:keep&&body.length<60000});
+  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}S.syncErr=m||("error "+r.status);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return{ok:false,msg:S.syncErr}}
+  S.syncAt=new Date().toISOString();S.syncErr="";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return{ok:true}}
+ catch(e){S.syncErr="offline";return{ok:false,msg:"Couldn’t reach the cloud (offline?)"}}finally{syncing=false}}
+async function pullCloud(){const c=syncCfg();const r=await fetch(c.url+"/rest/v1/rpc/get_progress",{method:"POST",headers:sbHead(c.key),body:JSON.stringify({p_code:famCode()})});if(!r.ok)throw new Error("error "+r.status);const j=await r.json();return j&&j[0]?j[0]:null}
+function dadLink(){const c=syncCfg(),p=btoa(JSON.stringify({u:c.url,k:c.key,c:famCode()}));return location.href.replace(/[^/]*([?#].*)?$/,"")+"dashboard.html#c="+encodeURIComponent(p)}
+const ago=iso=>{if(!iso)return"never";const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"};
+const SETUP_SQL=`create table if not exists public.coach_progress (
+  code text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.coach_progress enable row level security;
+revoke all on public.coach_progress from anon, authenticated;
+
+create or replace function public.save_progress(p_code text, p_data jsonb)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare t timestamptz := now();
+begin
+  if length(p_code) < 16 or length(p_code) > 64 then raise exception 'bad code'; end if;
+  if pg_column_size(p_data) > 2000000 then raise exception 'too big'; end if;
+  if not exists (select 1 from coach_progress where code = p_code)
+     and (select count(*) from coach_progress) >= 5 then raise exception 'full'; end if;
+  insert into coach_progress (code, data, updated_at) values (p_code, p_data, t)
+  on conflict (code) do update set data = excluded.data, updated_at = t;
+  return t;
+end $$;
+
+create or replace function public.get_progress(p_code text)
+returns table (data jsonb, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select data, updated_at from coach_progress where code = p_code;
+$$;
+
+revoke all on function public.save_progress(text, jsonb) from public;
+revoke all on function public.get_progress(text) from public;
+grant execute on function public.save_progress(text, jsonb) to anon;
+grant execute on function public.get_progress(text) to anon;`;
+function syncPanel(){const c=syncCfg(),on=!!(c.url&&c.key);
+ return`<h3>Live sync to your dashboard</h3>
+ <p class="small">${on?(S.syncErr?`<span class="grill" style="display:inline">Last sync failed: ${esc(S.syncErr)}</span>`:`On · last synced ${esc(ago(S.syncAt))}.`):"Off. Set it up once and her progress saves to your dashboard automatically after every change."}</p>
+ <details${on?"":" open"}><summary class="small">Setup (about 5 minutes, all in your phone’s browser)</summary><ol class="small">
+  <li>Create a free account and a new project at supabase.com.</li><li>In the project: SQL Editor → New query → paste the setup script (button below) → Run.</li>
+  <li>Project Settings → API keys: copy the Project URL and the publishable key into the boxes below.</li><li>Tap Save and test, then Copy dashboard link and open it on your phone.</li></ol>
+  <div class="row"><button class="btn alt" id="sqlCp">Copy setup script</button></div></details>
+ <label for="sbU" class="muted small" style="display:block;margin-top:8px">Project URL</label><input id="sbU" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://xxxx.supabase.co" value="${esc(c.url)}">
+ <label for="sbK" class="muted small" style="display:block;margin-top:8px">Publishable key</label><input id="sbK" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_…" value="${esc(c.key)}">
+ <div id="sbMsg"></div><div class="row"><button class="btn alt" id="sbSave">Save and test</button>${on?`<button class="btn alt" id="sbLink">Copy dashboard link</button><button class="btn ghost" id="sbPull">Restore from cloud</button>`:""}</div>
+ <textarea id="sbOut" rows="3" readonly hidden></textarea>
+ <p class="why">The dashboard link contains your private family code. Keep it to yourself.</p>`}
+function bindSync(){
+ $("sqlCp").onclick=()=>copy(SETUP_SQL,$("sqlCp"),$("sbOut"));
+ $("sbSave").onclick=async()=>{ls(SYNC.url,$("sbU").value.trim());ls(SYNC.key,$("sbK").value.trim());famCode();$("sbMsg").innerHTML=`<p class="small">Testing…</p>`;const r=await syncNow();
+  $("sbMsg").innerHTML=r.ok?`<p class="small"><b>Synced.</b> Now tap Copy dashboard link.</p>`:`<p class="grill">${esc(/function|schema cache|not find/i.test(r.msg)?"The setup script hasn’t run yet (or didn’t finish). Run it in the SQL Editor, then try again.":/Invalid API key|apikey|JWT/i.test(r.msg)?"That key wasn’t accepted. Copy the publishable key again.":r.msg)}</p>`;if(r.ok){dash();$("sbMsg").innerHTML=`<p class="small"><b>Synced.</b> Now tap Copy dashboard link and open it on your phone.</p>`}};
+ const l=$("sbLink");if(l)l.onclick=()=>copy(dadLink(),l,$("sbOut"));
+ const p=$("sbPull");if(p)p.onclick=async()=>{try{const row=await pullCloud();if(!row||!row.data||!row.data.state){$("sbMsg").innerHTML=`<p class="grill">Nothing saved in the cloud yet.</p>`;return}
+  ask("Replace this device’s progress with the cloud copy from "+ago(row.updated_at)+"?",()=>{const pin=S.pin;S={...blank(),...row.data.state};S.pin=S.pin||pin;migrate();S.bonus.forEach(regBonus);save();home()})}catch(e){$("sbMsg").innerHTML=`<p class="grill">Couldn’t reach the cloud.</p>`}};
 }
 
 function roadmap(){
@@ -650,11 +792,11 @@ function bindRoad(){
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},badges:{},qdone:{},pet:{name:"Pip",c:0},sound:false,math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}scheduleSync();checkFun()}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.v===1)return{...blank(),...x}}catch(e){}return null}
 function A(id){return(S.pos&&S.pos.r==="wk"&&id[0]==="w"?S.wk:S.ans)[id]}
 function has(id,i){const a=S.ans[id];return Array.isArray(a)&&a.includes(i)}
@@ -686,6 +828,7 @@ const ECG="M0,30 "+[0,50,100,150,200,250].map(beat).join(" ");
 
 /* ---------- views ---------- */
 function hero(){
+ {const pb=$("petBtn");if(pb){pb.innerHTML=petSVG(petStage(),PETC[(S.pet&&S.pet.c)||0][1],activeOn(today()));pb.onclick=()=>{pb.classList.remove("hop");void pb.offsetWidth;pb.classList.add("hop");chime(2);const b=$("bubble");b.hidden=false;const q=quests().find(x=>!x.done);b.textContent=activeOn(today())?pick(PETLINES)+"Harshi!"+(q?" Next quest: "+q.t+".":" All quests done today!"):"I missed you! Do one quest to wake me up.";clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,4500)};pb.ondblclick=trophies}}
  const {r,n}=rankOf(S.xp);
  $("rank").textContent=r[1];$("xp").textContent=S.xp+" XP";
  $("next").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached";
@@ -713,6 +856,7 @@ function home(){
  const lastC=S.checkins.at(-1),pend=S.bonus.filter(b=>!b.done);
  $("app").innerHTML=`
  ${pend.length?`<section class="sec"><h2>New from your coach</h2><div class="rounds">${pend.map(b=>`<button class="rd now" data-b="${esc(b.id)}"><span class="n">★</span><span><b>${esc(b.t)}</b><span>${b.qs.length} question${b.qs.length>1?"s":""} written from your answers · 2 min</span></span></button>`).join("")}</div></section>`:""}
+ ${questCard()}
  ${roadCard()}
  <section class="sec"><h2>Coach rounds</h2><p class="muted small" style="margin-top:-4px">Optional. They tune your study habits plan.</p><div class="rounds">${ROUNDS.map((r,i)=>{
   const st=S.done[r.id]?"done":r===nx?"now":unlocked(i)?"":"lock";
@@ -724,6 +868,7 @@ function home(){
   <button class="tile hot" id="tLab"><b>Maths lab</b><span>${S.math&&S.math.placed?"Up next: "+esc(upNext().t):"Start with a 10-question placement test."}</span></button>
   <button class="tile" id="tAsk"><b>Ask your coach</b><span>Any question — subjects, the ATAR, the pathway to any career.</span></button>
   <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
+  <button class="tile" id="tTro"><b>${esc(petName())} and trophies</b><span>${Object.keys(S.badges||{}).length}/${BADGES.length} trophies · name and dress up your companion</span></button>
   <button class="tile" id="tDad"><b>Send progress to Dad</b><span>Share your progress so Dad can see it on his dashboard.</span></button>
   <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
   <button class="tile" id="tPar"><b>Parent view</b><span>For Dad. PIN locked.</span></button>
@@ -735,7 +880,7 @@ function home(){
   if(id==="wk"){if(dn>=3)startRound("wk");return}
   if(!unlocked(i))return;startRound(id)});
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
- $("tRoad").onclick=roadmap;$("tDad").onclick=()=>{V="send";$("app").innerHTML=`<section class="road"><h2>Send progress to Dad</h2><p>This makes a progress file for Dad’s dashboard. Pick Messages or WhatsApp and send it to him.</p><div class="row"><button class="btn" id="sdGo">Send to Dad</button><button class="btn ghost" id="sdBack">Back</button></div><textarea id="sdTa" rows="4" readonly hidden></textarea><p class="why">If sharing doesn’t open, the code is copied instead — paste it into a message to Dad.</p></section>`;$("sdGo").onclick=()=>sendDad($("sdGo"),$("sdTa"));$("sdBack").onclick=home};$("tLab").onclick=labHome;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+ $("tRoad").onclick=roadmap;$("tTro").onclick=trophies;$("tDad").onclick=()=>{V="send";$("app").innerHTML=`<section class="road"><h2>Send progress to Dad</h2><p>This makes a progress file for Dad’s dashboard. Pick Messages or WhatsApp and send it to him.</p><div class="row"><button class="btn" id="sdGo">Send to Dad</button><button class="btn ghost" id="sdBack">Back</button></div><textarea id="sdTa" rows="4" readonly hidden></textarea><p class="why">If sharing doesn’t open, the code is copied instead — paste it into a message to Dad.</p></section>`;$("sdGo").onclick=()=>sendDad($("sdGo"),$("sdTa"));$("sdBack").onclick=home};$("tLab").onclick=labHome;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
 }
 
 function startRound(id){
@@ -860,7 +1005,7 @@ function showFb(fb){
 }
 function finish(){
  const id=S.pos.r;let bonus=0,title,line;
- if(id==="wk"){const last=S.checkins.at(-1);bonus=!last||days(last.d,today())>=5?60:15;S.checkins.push({d:today(),...S.wk});S.wk={};title="Check-in done";line="Your plan just updated. See you next Sunday."}
+ if(id==="wk"){tick("w");const last=S.checkins.at(-1);bonus=!last||days(last.d,today())>=5?60:15;S.checkins.push({d:today(),...S.wk});S.wk={};title="Check-in done";line="Your plan just updated. See you next Sunday."}
  else if(id==="rv"){title="Retry round done";line=S.review.length?S.review.length+" still to master. They’ll come back.":"All missed questions cleared!";bonus=10}
  else if(id[0]==="b"){const b=rnd(id);if(!b.done){b.done=today();bonus=30}title="Coach follow-up done";line="Your coach will use these answers next time."}
  else{if(!S.done[id]){bonus=50;S.done[id]=today()}title=rnd(id).t+" complete";line=nextRound()?"Next up: "+nextRound().t+".":"Every round done. Your full Game Plan is ready."}
@@ -1010,6 +1155,7 @@ function dash(){
  ${stress?`<p class="tell">She mentioned stress, worry or feeling overwhelmed in a written answer. Worth a gentle, no-pressure chat.</p>`:""}
  <h3>What the coach spotted</h3><p>${fk.length?esc(fk.map(k=>LABEL[k]).join(" · ")):"Nothing yet."}</p>
  ${S.concerns.length?`<p class="tell">The AI coach flagged ${S.concerns.length} moment${S.concerns.length>1?"s":""} worth a gentle check-in. Latest (${esc(S.concerns.at(-1).d)}): ${esc(S.concerns.at(-1).note||"no detail")}</p>`:""}
+ ${syncPanel()}
  <h3>AI coach</h3>
  <p class="small">${ls(AIK.key)?"On: OpenAI key saved on this device (ending "+esc(ls(AIK.key).slice(-4))+"), model "+esc(aiModel())+".":aiUrl()?"On, through the Worker at "+esc(aiUrl())+".":"Off. The app works without it, using built-in rules."} ${S.bonus.length} coach rounds written so far.</p>
  <label for="aiK" class="muted small">OpenAI API key — saved only on this device, never in the save code or report</label><input id="aiK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ls(AIK.key)?"Leave blank to keep the saved key":"sk-…"}">
@@ -1027,7 +1173,7 @@ function dash(){
  $("dBack").onclick=home;
  $("dCopy").onclick=()=>copy(report(),$("dCopy"),$("dOut"));$("dDash").onclick=()=>sendDad($("dDash"),$("dOut"));
  $("dAI").onclick=()=>copy("I’m the parent of Harshi, a Year 9 student (2027) at Citipointe Christian College in Brisbane, Queensland, interested in health and medicine and aiming for the highest ATAR she can get. Below is the data from her ATAR coach app. Please (1) summarise her strengths and biggest risks, (2) suggest 3 specific changes for the next month, and (3) give me 3 encouraging, non-pressuring ways to talk with her about it.\n\n"+report(),$("dAI"),$("dOut"));
- $("dPin").onclick=()=>{S.pin=null;save();parent()};
+ $("dPin").onclick=()=>{S.pin=null;save();parent()};bindSync();
  $("aiSave").onclick=async()=>{
   const k=$("aiK").value.replace(/\s+/g,"");if(k)ls(AIK.key,k);
   ls(AIK.model,$("aiM").value.trim()||"gpt-5-mini");ls(AIK.url,$("aiU").value.trim());ls(AIK.code,$("aiC").value.trim());
@@ -1272,6 +1418,8 @@ function addBonus(j,title){
 }
 
 /* ---------- boot ---------- */
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&syncCfg().url){clearTimeout(syncT);syncNow(true)}});
 const H=window.claude?.hot;
 $("go").onclick=()=>{return roadmap();if(S.pos)return startRound(S.pos.r);const pb=S.bonus.find(b=>!b.done);if(pb)return startRound(pb.id);const nx=nextRound();if(nx)return startRound(nx.id);startRound("wk")};
 function start(d){

@@ -57,3 +57,16 @@ Either put the Worker address in `config.js` (`window.COACH_API = "https://…wo
 - `index.html` — the app
 - `config.js` — public setting: the Worker address
 - `worker/` — Cloudflare Worker (`src/index.js`, `wrangler.toml`)
+
+## Live sync to Dad's dashboard (free Supabase project, set up from a phone)
+
+1. Create a free account and a new project at supabase.com.
+2. In Harshi's app: Parent view → Live sync → **Copy setup script**. In Supabase: SQL Editor → New query → paste → Run.
+3. Supabase → Project Settings → API keys: copy the **Project URL** and **publishable key** into Parent view → Live sync, then tap **Save and test**.
+4. Tap **Copy dashboard link** and open it on your phone (add it to your Home Screen). It refreshes every minute.
+
+Her phone syncs a few seconds after every change and when the app is closed. The database table is closed to the public; only two locked-down functions can save or read a row, and only with the private family code in your dashboard link. At most 5 rows can ever be created. Free projects pause after a week with no activity; her daily use keeps it awake, and a paused project can be resumed from the Supabase dashboard.
+
+## Install it like an app
+
+Open https://kunjalstan-blip.github.io/HarshiAtar/ in Safari → Share → **Add to Home Screen**. It opens full-screen and works offline (AI and sync need internet).
