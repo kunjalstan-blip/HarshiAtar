@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harshi's progress dashboard</title>
+<meta name="claude:search" content="A parent dashboard for a student's ATAR coach app. The parent pastes or opens a progress code the student sends, and sees activity by day, milestones, maths mastery by skill, questions asked to the AI coach, weekly check-ins, alerts and all answers. Like a school progress report crossed with a fitness-tracker summary.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f2e);--ink:light-dark(#14173a,#eef0ff);--mut:light-dark(#545a82,#aab0dc);--brand:light-dark(#2337ff,#3346ff);--sun:#ffd23f;--coral:light-dark(#e8392d,#ff6a5e);--soft:light-dark(#f4f5ff,#1a1f52);--line:light-dark(#dde0f6,#2c3270);--ok:light-dark(#0b7a55,#5fd9a8);--card:light-dark(#fff,#151a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:700}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--coral);color:#fff}.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+textarea{font:inherit;font-size:16px;width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
+.muted{color:var(--mut)}.small{font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+#top{background:var(--brand);color:#fff;padding:26px 0 30px}
+#top h1{font-size:clamp(30px,6vw,48px);font-weight:800}
+#top .sub{font-size:18px;opacity:.95;margin:10px 0 0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:20px}
+.kpi{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px}.kpi b{display:block;font-family:Outfit,sans-serif;font-size:30px;color:var(--sun)}.kpi span{font-size:14px}
+</style>
+<header id="top"><div class="wrap"><h1 id="hl">Harshi’s progress</h1><p class="sub" id="sub">Open the progress file Harshi sends from her app to see what she’s been up to.</p><div class="kpis" id="kpis"></div></div></header>
+
+<style>
+main{padding:24px 0 40px}
+section.s{margin:0 0 30px}section.s h2{font-size:26px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.alert{border-left:6px solid var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--card));border-radius:0 14px 14px 0;padding:12px 16px;margin:8px 0}
+.chip{display:inline-block;border-radius:999px;padding:4px 12px;margin:3px 4px 3px 0;font-size:14px;font-weight:700;background:var(--soft)}
+.chip.must{background:var(--coral);color:#fff}.chip.sun{background:var(--sun);color:#14173a}
+.act{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:2px solid var(--line);padding-top:8px}
+.act .d{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.act .d i{display:block;width:100%;border-radius:3px 3px 0 0}.act .q{background:var(--brand)}.act .m{background:var(--sun)}.act .c{background:var(--coral)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:14px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ms{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.ms .dt{width:14px;height:14px;border-radius:50%;margin-top:5px;border:3px solid var(--brand)}
+.ms.ok .dt{background:var(--ok);border-color:var(--ok)}.ms.off .dt{background:var(--coral);border-color:var(--coral)}.ms.now .dt{background:var(--sun);border-color:var(--sun)}
+.ms b{display:block}.st{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.st.ok{background:var(--ok);color:#fff}.st.off{background:var(--coral);color:#fff}.st.now{background:var(--sun);color:#14173a}.st.none{background:var(--soft);color:var(--mut)}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 92px 62px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar4{display:flex;gap:3px}.bar4 i{flex:1;height:14px;border-radius:3px;background:var(--line)}.bar4 i.on{background:var(--ok)}
+.pct{font-family:Outfit,sans-serif;font-size:18px;text-align:right}
+.tests{display:flex;gap:6px;align-items:flex-end;height:80px;margin-top:8px}.tests div{flex:1;background:var(--brand);border-radius:4px 4px 0 0;position:relative;max-width:40px}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+.ans h3{font-size:18px;margin:14px 0 6px}.ans p,.ans li{margin:4px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}
+.qa dt{font-weight:700;margin-top:10px}.qa dd{margin:2px 0 0}
+#load{background:var(--soft);border-radius:20px;padding:18px}
+</style>
+<main class="wrap">
+ <section class="s" id="load">
+  <h2 id="loadH">Open Harshi’s progress</h2>
+  <p class="small">On her phone: Harshi’s app → <b>Send progress to Dad</b>. Open the file she sends below, or paste the code (it starts with HGD).</p>
+  <label for="code" class="muted small">Progress code</label><textarea id="code" rows="3" placeholder="HGD2.…" autocomplete="off"></textarea>
+  <div class="row"><button class="btn" id="go">Show dashboard</button><label class="alt" style="border-radius:14px;padding:10px 18px;font-weight:700;cursor:pointer" for="file">Open file</label><input id="file" type="file" accept=".txt,text/plain" hidden></div>
+  <p id="msg" class="small" role="status"></p>
+  <p class="muted small">The code is opened in this browser only. Nothing is uploaded anywhere.</p>
+ </section>
+ <div id="dash"></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const nice=d=>{try{return new Date(d+"T12:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"})}catch(e){return d}};
+function fmt(t){const link=s=>s.replace(/\[([^\]]{1,120})\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]{1,200})\*\*/g,"<b>$1</b>");
+ let h="",ul=false;for(const raw of esc(t).split("\n")){const l=raw.trim();if(/^[-•*]\s+/.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+link(l.replace(/^[-•*]\s+/,""))+"</li>";continue}if(ul){h+="</ul>";ul=false}
+  if(/^#{1,4}\s+/.test(l))h+="<h3>"+link(l.replace(/^#+\s+/,""))+"</h3>";else if(l)h+="<p>"+link(l)+"</p>"}return h+(ul?"</ul>":"")}
+
+async function decode(code){
+ const m=String(code).replace(/\s+/g,"").match(/HGD([12])\.([A-Za-z0-9+/=]+)/);
+ if(!m)throw new Error("That doesn’t look like a progress code. It should start with HGD — use “Send progress to Dad” in her app.");
+ const bin=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));let txt;
+ if(m[1]==="2"){if(!window.DecompressionStream)throw new Error("This browser can’t open compressed codes. Try Safari or Chrome.");txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}
+ else txt=new TextDecoder().decode(bin);
+ const d=JSON.parse(txt);if(d.v!==1)throw new Error("Unknown code version.");return d;
+}
+async function open(code,quiet){
+ try{const d=await decode(code);try{localStorage.setItem("harshiDash",code)}catch(e){}render(d);$("loadH").textContent="Load a newer code";$("dash").after($("load"));$("code").value="";$("msg").textContent=""}
+ catch(e){if(!quiet)$("msg").textContent=e.message||"Couldn’t open that code."}
+}
+$("go").onclick=()=>open($("code").value);
+$("file").onchange=async e=>{const f=e.target.files[0];if(f)open(await f.text())};
+
+function render(d){
+ const t=today(),log=d.log||{},last7=Array.from({length:7},(_,i)=>{const x=new Date();x.setDate(x.getDate()-i);return dayStr(x)});
+ const active7=last7.filter(k=>log[k]&&(log[k].q+log[k].m+log[k].c)>0).length,since=d.last?days(d.last,t):null;
+ const sk=d.maths.skills,mast=sk.filter(s=>s.m===4).length,prof=sk.filter(s=>s.m>=3).length;
+ const tq=sk.reduce((a,s)=>a+s.n,0),tc=sk.reduce((a,s)=>a+s.c,0),qs=d.chat.filter(c=>c.r==="u"),off=d.ms.filter(m=>m.s==="off");
+ $("hl").textContent=Object.keys(log).length?(active7?`Active ${active7} of the last 7 days`:"No activity in the last 7 days"):since===0?"Active today":since!=null?`Last active ${since} day${since===1?"":"s"} ago`:"Harshi’s progress";
+ $("sub").textContent=[d.now?"Now working on: "+d.now+".":"",d.maths.placed?"Maths up next: "+d.maths.upNext+".":"Maths placement test not done yet.",`Progress sent ${d.made}.`].filter(Boolean).join(" ");
+ $("kpis").innerHTML=[[d.xp,"XP · "+d.rank],[d.rounds.filter(r=>r.done).length+"/"+d.rounds.length,"coach rounds done"],[prof+"/10","maths skills proficient or better"],[tq?Math.round(tc/tq*100)+"%":"—","maths accuracy ("+tq+" questions)"],[qs.length,"questions asked to the coach"],[d.checkins.length,"weekly check-ins"]]
+  .map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+ // activity chart, last 28 days
+ const D=Array.from({length:28},(_,i)=>{const x=new Date();x.setDate(x.getDate()-27+i);const k=dayStr(x),e=log[k]||{q:0,m:0,c:0};return{k,x,e,tot:(e.q||0)+(e.m||0)+(e.c||0)}}),mx=Math.max(1,...D.map(x=>x.tot));
+ const act=Object.keys(log).length?`<div class="act" role="img" aria-label="Activity over the last 28 days">${D.map(x=>`<div class="d" title="${esc(nice(x.k))}: ${x.e.q||0} coach answers, ${x.e.m||0} maths, ${x.e.c||0} coach questions">${["q","m","c"].map(c=>x.e[c]?`<i class="${c}" style="height:${(x.e[c]/mx*100).toFixed(1)}%"></i>`:"").join("")}</div>`).join("")}</div><div class="axis"><span>${esc(nice(D[0].k))}</span><span>${esc(nice(D[14].k))}</span><span>Today</span></div>
+  <p class="legend"><span><i style="background:var(--brand)"></i>Coach round answers</span><span><i style="background:var(--sun)"></i>Maths questions</span><span><i style="background:var(--coral)"></i>Questions to coach</span></p>`
+  :`<p class="muted">Daily activity tracking started with this version of her app, so the chart fills in from her next session.</p>`;
+ const alerts=[...d.concerns.map(c=>`<div class="alert"><b>The AI coach flagged something on ${esc(nice(c.d))}.</b> ${esc((c.note||"No detail given.").replace(/\.?$/,"."))} Worth a gentle, no-pressure chat.</div>`),
+  ...off.map(m=>`<div class="alert"><b>Milestone not on track: ${esc(m.t)}</b> (${esc(m.when)}). Checkpoint: ${esc(m.chk)}.<br>Plan B: ${esc(m.off.join(" "))}</div>`)].join("");
+ const g=d.goal;
+ const msHtml=d.ms.map(m=>{const now=!m.s&&m.t===d.now,cls=m.s||(now?"now":"");return`<div class="ms ${cls}"><span class="dt"></span><div><b>${esc(m.t)}</b><span class="muted small">${esc(m.when)}${m.chk?" · "+esc(m.chk):""}</span></div><span class="st ${m.s||(now?"now":"none")}">${m.s==="ok"?"On track":m.s==="off"?"Not on track":now?"Now":"Ahead"}</span></div>`}).join("");
+ const skHtml=sk.map(s=>`<div class="sk"><div><b>${esc(s.t)}</b><span class="muted small"> ${esc(s.mn)}${s.m<4&&s.m?" · level "+s.l:""}${s.key?" · key for her goal":""}</span></div><div class="bar4">${[1,2,3,4].map(i=>`<i class="${i<=s.m?"on":""}"></i>`).join("")}</div><div class="pct">${s.n?Math.round(s.c/s.n*100)+"%":"—"}</div></div>`).join("");
+ const tests=d.maths.tests||[];
+ const pairs=[];d.chat.forEach((m,i)=>{if(m.r==="u")pairs.push({q:m,a:d.chat[i+1]&&d.chat[i+1].r==="a"?d.chat[i+1]:null})});
+ const byRound={};d.answers.forEach(a=>(byRound[a.r]=byRound[a.r]||[]).push(a));
+ $("dash").innerHTML=`
+ ${alerts?`<section class="s"><h2>Needs your attention</h2>${alerts}</section>`:""}
+ <section class="s"><h2>Activity</h2>${act}<p class="small muted">First used ${esc(d.first?nice(d.first):"—")} · last active ${esc(d.last?nice(d.last):"—")}.</p></section>
+ <div class="grid2">
+ <section class="s"><h2>Road map${g?": "+esc(g.t):""}</h2>${g?`<p><b>Aim: ATAR ${esc(g.aim)}.</b> ${esc(g.need)}${d.dream?`<br>Dream job: <b>${esc(d.dream)}</b>`:""}</p>
+  <p>${g.subj.map(s=>`<span class="chip ${s.tag==="Must"?"must":s.tag==="Bonus points"?"sun":""}">${esc(s.t)}</span>`).join("")}</p>${msHtml}`:`<p class="muted">She hasn’t picked a goal yet.</p>`}</section>
+ <section class="s"><h2>Maths lab</h2>${d.maths.placed?"":`<p class="muted">Placement test not done yet.</p>`}${skHtml}
+  ${tests.length?`<h3 style="margin-top:16px;font-size:18px">Weekly tests</h3><div class="tests">${tests.map(x=>`<div style="height:${Math.max(6,x.s/x.n*100)}%" title="${esc(nice(x.d))}: ${x.s}/${x.n}"></div>`).join("")}</div><p class="small muted">Latest: ${tests.at(-1).s}/${tests.at(-1).n} on ${esc(nice(tests.at(-1).d))}</p>`:""}
+  <p class="small muted">Up next for her: ${esc(d.maths.upNext)}. ATAR lessons check: ${d.quiz.atar}/${d.quiz.atarN} correct.</p></section>
+ </div>
+ <section class="s"><h2>Questions she asked the coach</h2>${pairs.length?pairs.slice().reverse().map(p=>`<details><summary>${esc(p.q.t)} <span class="muted small">· ${esc(nice(p.q.d))}</span></summary><div class="ans">${p.a?fmt(p.a.t):"<p class='muted'>No answer saved.</p>"}</div></details>`).join(""):`<p class="muted">None yet.</p>`}</section>
+ <section class="s"><h2>Weekly check-ins</h2>${d.checkins.length?`<table class="stack"><thead><tr><th>Date</th><th>Week</th><th>Habit days</th><th>Maths/science</th><th>Marks</th><th>Sleep & phone</th><th>Win</th></tr></thead><tbody>${d.checkins.slice().reverse().map(c=>`<tr><td>${esc(nice(c.d))}</td><td>${esc(c.week)}</td><td>${esc(c.habits)}</td><td>${esc(c.maths)}</td><td>${esc(c.marks||"")}${c.note?" — "+esc(c.note):""}</td><td>${esc(c.rules||"")}</td><td>${esc(c.win)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No check-ins yet.</p>`}
+  ${d.week?`<p><b>Latest coach note (${esc(nice(d.week.d))}):</b> ${esc(d.week.note)}</p>${d.week.goals&&d.week.goals.length?`<p>${d.week.goals.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</p>`:""}`:""}</section>
+ <section class="s"><h2>Habits the coach spotted</h2>${d.flags.length?d.flags.map(f=>`<span class="chip">${esc(f)}</span>`).join(""):`<p class="muted">Nothing flagged.</p>`}<p class="small muted">Nudge style she chose: ${esc(d.tone)}.</p></section>
+ ${d.deep?`<section class="s"><h2>Her detailed plan</h2><details><summary>Written ${esc(nice(d.deep.d))}${d.deep.goal?" for "+esc(d.deep.goal):""}</summary><div class="ans">${fmt(d.deep.text)}</div></details></section>`:""}
+ <section class="s"><h2>All her answers</h2>${Object.keys(byRound).map(r=>`<details><summary>${esc(r)} <span class="muted small">· ${byRound[r].length}</span></summary><dl class="qa">${byRound[r].map(a=>`<dt>${esc(a.q)}</dt><dd>${esc(a.a)}</dd>`).join("")}</dl></details>`).join("")||`<p class="muted">No answers yet.</p>`}</section>
+ <section class="s"><div class="row"><button class="btn alt" id="cp">Copy a summary to discuss with Claude</button></div><textarea id="cpOut" rows="5" readonly hidden></textarea></section>`;
+ $("cp").onclick=async()=>{const s=summary(d);try{await navigator.clipboard.writeText(s);$("cp").textContent="Copied"}catch(e){$("cpOut").hidden=false;$("cpOut").value=s;$("cpOut").select()}};
+ $("dash").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function summary(d){const L=[`My daughter's ATAR coach progress (Year 9 in 2027, Queensland). Sent ${d.made}. Please summarise how she's going, what to praise, and 3 things I should do this month.`,"",
+ `XP ${d.xp} (${d.rank}); rounds done ${d.rounds.filter(r=>r.done).length}/${d.rounds.length}; last active ${d.last}.`,
+ d.goal?`Goal: ${d.goal.t} (aim ATAR ${d.goal.aim})${d.dream?"; dream job "+d.dream:""}. Now: ${d.now||"—"}.`:"No goal yet.",
+ "Milestones: "+d.ms.map(m=>m.t+" — "+(m.s==="ok"?"on track":m.s==="off"?"NOT on track":"ahead")).join("; "),
+ "Maths: "+d.maths.skills.map(s=>`${s.t} ${s.mn}${s.n?" ("+s.c+"/"+s.n+")":""}`).join("; "),
+ (d.maths.tests||[]).length?"Weekly tests: "+d.maths.tests.map(t=>t.d+" "+t.s+"/"+t.n).join(", "):"",
+ "Habits flagged: "+(d.flags.join(", ")||"none"),
+ d.concerns.length?"AI coach flags: "+d.concerns.map(c=>c.d+" "+c.note).join(" | "):"",
+ "Questions to coach: "+d.chat.filter(c=>c.r==="u").map(c=>c.t).join(" | "),
+ "Check-ins: "+d.checkins.map(c=>`${c.d}: ${c.week}, habits ${c.habits} days, maths ${c.maths}${c.win?", win: "+c.win:""}`).join(" | ")];
+ return L.filter(Boolean).join("\n")}
+try{const c=localStorage.getItem("harshiDash");if(c)open(c,true)}catch(e){}
+}
+</script>
+</body>
+</html>

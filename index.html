@@ -542,7 +542,7 @@ function setView(){
  $("mExit").onclick=labHome;
  const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
  if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
- const go=v=>{if(m.res[m.i])return;const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}S.last=today();save();hero();setView()};
+ const go=v=>{if(m.res[m.i])return;tick("m");const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}S.last=today();save();hero();setView()};
  if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
  else{const inp=$("mIn");if(!r){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==="Enter")$("mChk").click()};
   $("mChk").onclick=()=>{if(!inp.value.trim()){$("mHint").innerHTML=`<p class="grill">Type an answer first — a guess is fine.</p>`;return}go(inp.value)}}}
@@ -577,6 +577,35 @@ function finishSet(){
  <div class="row">${m.kind==="practice"?`<button class="btn" id="fAgain">Practise again</button>`:""}<button class="btn alt" id="fLab">Back to Maths lab</button></div></section>`;
  $("fLab").onclick=labHome;const a=$("fAgain");if(a)a.onclick=()=>startSet("practice",m.sk);
  document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
+}
+
+/* ---------- activity log + "Send progress to Dad" packet ---------- */
+function tick(k){try{S.log=S.log||{};const d=today();const e=S.log[d]=S.log[d]||{q:0,m:0,c:0};e[k]=(e[k]||0)+1;const ks=Object.keys(S.log).sort();while(ks.length>180)delete S.log[ks.shift()]}catch(e){}}
+function dadPacket(){
+ const g=goal(),f=flags(),M=S.math||{sk:{},tests:[]};
+ const ans=[];ROUNDS.forEach(r=>r.qs.forEach(q=>{if(q.k==="info")return;if(q.k==="quiz"){if(S.quiz[q.id])ans.push({r:r.t,q:q.q,a:S.quiz[q.id].ok?"Correct":"Not yet"});return}const t=txt(q.id);if(t!=="—")ans.push({r:r.t,q:q.q,a:t})}));
+ S.bonus.forEach(b=>b.qs.forEach(q=>{const t=txt(q.id);if(t!=="—")ans.push({r:b.t,q:q.q,a:t})}));
+ return{v:1,made:new Date().toString().slice(0,21),first:S.first,last:S.last,xp:S.xp,rank:rankOf(S.xp).r[1],tone:S.tone,
+  rounds:ROUNDS.map(r=>({t:r.t,done:S.done[r.id]||null})),
+  goal:g?{t:g.t,aim:g.aim,need:g.need,subj:g.subj.map(x=>({t:x[0]==="One you love"&&S.pick?S.pick:x[0],tag:TAG[x[1]]})),tests:g.tests}:null,dream:S.dream||"",
+  ms:g?milestones(g).map(m=>({id:m.id,when:m.when,t:m.t,chk:m.chk,s:(S.ms||{})[m.id]||null,off:m.off})):[],now:(nowMs()||{}).t||null,
+  flags:Object.keys(f).filter(k=>f[k]).map(k=>LABEL[k]),concerns:S.concerns.slice(-10),
+  checkins:S.checkins.slice(-20).map(c=>({d:c.d,week:QM.w1.o[c.w1],habits:QM.w2.o[c.w2],maths:QM.w3.o[c.w3],marks:c.w4!==undefined?QM.w4.o[c.w4]:null,note:c.w4b||"",rules:c.w5!==undefined?QM.w5.o[c.w5]:null,win:c.w6||"",focus:c.w7!==undefined?QM.w7.o[c.w7]:null})),
+  week:S.week,chat:S.chat.slice(-40).map(m=>({r:m.r,t:m.t,d:m.d})),deep:S.deep?{d:S.deep.d,goal:S.deep.goal,text:S.deep.text}:null,
+  maths:{placed:!!M.placed,skills:SK.map(s=>{const st=M.sk[s.id]||{m:0,l:1,c:0,t:0};return{t:s.t,m:st.m,mn:MNAME[st.m],l:st.l,c:st.c,n:st.t,key:keys().includes(s.id)}}),tests:M.tests||[],upNext:upNext().t},
+  quiz:{atar:quizScore(ROUNDS[3].qs.filter(q=>q.k==="quiz").map(q=>q.id)),atarN:ROUNDS[3].qs.filter(q=>q.k==="quiz").length},
+  log:S.log||{},answers:ans,coachRounds:S.bonus.filter(b=>b.done).length};
+}
+async function dadCode(){
+ const raw=JSON.stringify(dadPacket()),b64=u=>{let s="";const B=0x8000;for(let i=0;i<u.length;i+=B)s+=String.fromCharCode.apply(null,u.subarray(i,i+B));return btoa(s)};
+ try{if(window.CompressionStream){const st=new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));return"HGD2."+b64(new Uint8Array(await new Response(st).arrayBuffer()))}}catch(e){}
+ return"HGD1."+b64(new TextEncoder().encode(raw));
+}
+async function sendDad(btn,ta){
+ const code=await dadCode(),name="harshi-progress-"+today()+".txt";
+ try{const file=new File([code],name,{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Harshi’s progress"});btn.textContent="Sent!";return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({title:"Harshi’s progress",text:code});btn.textContent="Sent!";return}}catch(e){if(e&&e.name==="AbortError")return}
+ copy(code,btn,ta);
 }
 
 function roadmap(){
@@ -621,7 +650,7 @@ function bindRoad(){
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
@@ -695,6 +724,7 @@ function home(){
   <button class="tile hot" id="tLab"><b>Maths lab</b><span>${S.math&&S.math.placed?"Up next: "+esc(upNext().t):"Start with a 10-question placement test."}</span></button>
   <button class="tile" id="tAsk"><b>Ask your coach</b><span>Any question — subjects, the ATAR, the pathway to any career.</span></button>
   <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
+  <button class="tile" id="tDad"><b>Send progress to Dad</b><span>Share your progress so Dad can see it on his dashboard.</span></button>
   <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
   <button class="tile" id="tPar"><b>Parent view</b><span>For Dad. PIN locked.</span></button>
  </div></section>
@@ -705,7 +735,7 @@ function home(){
   if(id==="wk"){if(dn>=3)startRound("wk");return}
   if(!unlocked(i))return;startRound(id)});
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
- $("tRoad").onclick=roadmap;$("tLab").onclick=labHome;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+ $("tRoad").onclick=roadmap;$("tDad").onclick=()=>{V="send";$("app").innerHTML=`<section class="road"><h2>Send progress to Dad</h2><p>This makes a progress file for Dad’s dashboard. Pick Messages or WhatsApp and send it to him.</p><div class="row"><button class="btn" id="sdGo">Send to Dad</button><button class="btn ghost" id="sdBack">Back</button></div><textarea id="sdTa" rows="4" readonly hidden></textarea><p class="why">If sharing doesn’t open, the code is copied instead — paste it into a message to Dad.</p></section>`;$("sdGo").onclick=()=>sendDad($("sdGo"),$("sdTa"));$("sdBack").onclick=home};$("tLab").onclick=labHome;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
 }
 
 function startRound(id){
@@ -805,7 +835,7 @@ function answer(q,v,btn){
  }
  if(!first)xp=0;
  if(q.k==="quiz"&&(p.r==="wk"||p.r==="rv"))xp=S.quiz[q.id].ok?10:0;
- S.xp+=xp;S.last=today();
+ S.xp+=xp;S.last=today();tick("q");
  p.fb={msg,xp};save();hero();
  if(q.k==="info")return advance();
  showFb(p.fb);
@@ -989,13 +1019,13 @@ function dash(){
  <label for="aiC" class="muted small" style="display:block;margin-top:8px">Worker access code</label><input id="aiC" type="password" autocomplete="off" value="${esc(ls(AIK.code))}"></details>
  <div id="aiMsg"></div><div class="row"><button class="btn alt" id="aiSave">Save and test</button>${ls(AIK.key)?`<button class="btn ghost" id="aiDel">Remove key from this device</button>`:""}</div>
  <p class="why">At most ${DAILY_CAP} AI calls a day from this device.</p>
- <div class="row"><button class="btn" id="dCopy">Copy full report</button><button class="btn alt" id="dAI">Copy as a prompt for Claude</button></div>
+ <div class="row"><button class="btn" id="dDash">Send to my dashboard</button><button class="btn alt" id="dCopy">Copy full report</button><button class="btn alt" id="dAI">Copy as a prompt for Claude</button></div>
  <textarea id="dOut" rows="6" readonly hidden></textarea>
  <h3 style="margin-top:22px">Her answers</h3><dl class="kv">${qs.map(q=>`<dt>${esc(q.q)}</dt><dd>${esc(txt(q.id))}</dd>`).join("")||"<dd>No answers yet.</dd>"}</dl>
  ${S.checkins.length?`<h3 style="margin-top:22px">Check-ins</h3><dl class="kv">${S.checkins.slice(-10).reverse().map(c=>`<dt>${esc(c.d)}</dt><dd>${esc(QM.w1.o[c.w1]+" week · habits "+QM.w2.o[c.w2]+" days · maths/sci "+QM.w3.o[c.w3]+" · win: "+(c.w6||"—"))}</dd>`).join("")}</dl>`:""}
  <div class="row" style="margin-top:24px"><button class="btn alt" id="dPin">Change PIN</button><button class="btn alt" id="dReset">Reset everything</button><button class="btn ghost" id="dBack">Back</button></div></section>`;
  $("dBack").onclick=home;
- $("dCopy").onclick=()=>copy(report(),$("dCopy"),$("dOut"));
+ $("dCopy").onclick=()=>copy(report(),$("dCopy"),$("dOut"));$("dDash").onclick=()=>sendDad($("dDash"),$("dOut"));
  $("dAI").onclick=()=>copy("I’m the parent of Harshi, a Year 9 student (2027) at Citipointe Christian College in Brisbane, Queensland, interested in health and medicine and aiming for the highest ATAR she can get. Below is the data from her ATAR coach app. Please (1) summarise her strengths and biggest risks, (2) suggest 3 specific changes for the next month, and (3) give me 3 encouraging, non-pressuring ways to talk with her about it.\n\n"+report(),$("dAI"),$("dOut"));
  $("dPin").onclick=()=>{S.pin=null;save();parent()};
  $("aiSave").onclick=async()=>{
@@ -1169,7 +1199,7 @@ function askView(prefill,go){
  <label for="qIn" class="muted small">Your question</label><textarea id="qIn" rows="3" maxlength="600">${esc(prefill||"")}</textarea>
  <div id="aMsg"></div><div class="row"><button class="btn" id="qSend"${on?"":" disabled"}>Ask</button>${S.chat.length?`<button class="btn ghost" id="qClear">Clear chat</button>`:""}<button class="btn ghost" id="qBack2">Back</button></div></section>`;
  const send=async()=>{const q=$("qIn").value.trim();if(!q)return;if(!on)return;
-  S.chat.push({r:"u",t:q.slice(0,600),d:today()});S.chat=S.chat.slice(-30);save();
+  S.chat.push({r:"u",t:q.slice(0,600),d:today()});tick("c");S.chat=S.chat.slice(-30);save();
   $("chat").insertAdjacentHTML("beforeend",`<div class="me">${esc(q)}</div><div class="ai" id="think"><p class="muted">Your coach is thinking and checking sources… this can take up to a minute.</p></div>`);
   $("qIn").value="";$("qSend").disabled=true;$("think").scrollIntoView({behavior:"smooth",block:"center"});
   const msgs=S.chat.slice(-12).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
