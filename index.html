@@ -91,6 +91,11 @@ main{padding:22px 0 40px}
 .sj.bonus{border-left-color:var(--sun)}.sj.pick{border-left-color:var(--ok)}.sj.pick .tg{color:var(--ok)}
 .crs{display:grid;gap:10px}.cr{border:2px solid var(--line);border-radius:16px;padding:14px}.cr b{display:block;font-size:17px}.cr p{margin:6px 0}.cr a{color:var(--brand);font-weight:700}
 .tl ul{margin:4px 0 0;padding-left:18px}
+.mbar{display:flex;gap:3px}.mbar i{width:8px;height:22px;border-radius:3px;background:var(--line)}.mbar i.on{background:var(--ok)}
+.rd .n:has(.mbar){background:none;width:44px}.tile.hot{background:var(--sun);color:#14173a}.tile.hot span{color:#14173a}
+.mdots{display:flex;gap:6px;margin:8px 0 16px}.mdots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.mdots i.cur{background:var(--brand)}.mdots i.ok{background:var(--ok)}.mdots i.no{background:var(--coral)}
+.mq{font-size:clamp(21px,4.5vw,28px)!important;line-height:1.3!important}.numrow{display:flex;gap:10px;align-items:center}.numrow input{max-width:240px;font-size:20px}
+.ex{background:var(--soft);border-radius:16px;padding:12px 16px}.ex ol,.fb ol{padding-left:20px;margin:6px 0}.lab details{margin-top:8px}
 .mss{position:relative}.ms{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:14px}
 .ms::before{content:"";position:absolute;left:13px;top:26px;bottom:-4px;width:3px;background:var(--brand);opacity:.35}.ms:last-child::before{display:none}
 .ms .dot{width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--brand);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;z-index:1}
@@ -132,6 +137,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color
 </style>
 <footer class="wrap"><p>Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are from UQ for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view so he can help you. When the AI coach is switched on, your answers and questions go to an AI (OpenAI) so it can write feedback, answer you and build your plan; your name and school aren’t sent.</p></footer>
 
+<script src="mathgen.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -392,7 +398,7 @@ function milestones(g){
  const meth=g.subj.some(s=>/Methods/.test(s[0])&&s[1]==="must"),phys=g.subj.some(s=>s[0]==="Physics"&&s[1]==="must");
  const M=[
   {id:"m0",at:"2027-01-27",when:"Now · summer holidays",t:"Set up your engine",
-   do:["Set up a planner and a weekly routine using your daily non-negotiables.","Make a list of maths topics from Year 8 that felt shaky, and do two 30-minute catch-up sessions a week.","Read one book about the body or your dream job."],
+   do:["Set up a planner and a weekly routine using your daily non-negotiables.","Do the Maths lab placement test, then a daily mix (5 minutes) on school days.","Read one book about the body or your dream job."],
    chk:"Routine and maths gap list ready before Term 1 starts",
    off:["Start smaller: 10 minutes of maths a day in Week 1 of term, then add more.","Ask Dad to help set up the planner on a Sunday."]},
   {id:"m1",at:"2027-04-02",when:"End of Term 1, 2027",t:"First results of Year 9",
@@ -457,6 +463,122 @@ function bindMs(g){
 function redrawMs(g){const box=$("msBox");if(!box)return;box.innerHTML=msView(g);bindMs(g);hero()}
 function nowMs(){const g=goal();if(!g)return null;const M=milestones(g),st=S.ms||{},t=today();let i=M.findIndex(m=>!st[m.id]&&m.at>=t);return i<0?null:M[i]}
 
+/* ---------- Maths Lab (Khan-style: lesson → practice → mastery) ---------- */
+const MG=window.MathGen;
+const SK=[
+ {id:"pct",t:"Percentages, doses and changes",why:"Health jobs use percentages for concentrations, dose changes and how much a patient has improved.",
+  L:["Per cent means “out of 100”. To find p% of an amount, turn the percentage into a decimal (divide by 100) and multiply.","Percentage change = change ÷ starting value × 100.","Working backwards after an increase? Divide by the multiplier (for +20%, divide by 1.2). Don’t take 20% off the new number — the 20% was of the original."]},
+ {id:"rate",t:"Rates and dosage",why:"Dose calculations are a core skill in every health job, and health degrees test them.",
+  L:["A rate compares two different units, like beats per minute or mg per kg.","To find a rate per minute from a shorter count, scale up: beats in 15 seconds × 4.","Dose by weight = mg per kg × weight in kg. Flow rate = volume ÷ time. Tablets = order ÷ strength of one tablet."]},
+ {id:"index",t:"Index laws and scientific notation",why:"Cells are millionths of a metre wide and bacteria come in millions — Biology and Chemistry use this constantly.",
+  L:["Same base: multiply → add the powers (a³ × a⁴ = a⁷); divide → subtract; power of a power → multiply ((a²)³ = a⁶).","Scientific notation writes a number as (a number from 1 to 10) × 10 to a power. Big numbers have positive powers; tiny numbers have negative ones."]},
+ {id:"alg",t:"Expanding and factorising",why:"Maths Methods is built on fast, accurate algebra.",
+  L:["Expanding: multiply the outside term by everything inside. For two brackets, multiply every term by every term: (x + 2)(x + 3) = x² + 5x + 6.","Factorising x² + bx + c: find two numbers that multiply to c and add to b. Those go in the brackets."]},
+ {id:"eq",t:"Solving equations and formulas",why:"Rearranging a formula is how you use any science or dosage formula.",
+  L:["Whatever you do to one side, do to the other. Undo + and − first, then × and ÷.","With x on both sides, move the x terms to one side and the numbers to the other.","For a formula, put in the numbers you know, then solve for the one you don’t."]},
+ {id:"grad",t:"Gradient and straight-line graphs",why:"A drip running out or a heart rate trending up is a rate you can see on a graph.",
+  L:["Gradient = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). Positive slopes up, negative slopes down.","In y = mx + c, m is the gradient (the rate of change) and c is where the line starts on the y-axis."]},
+ {id:"trig",t:"Pythagoras and trigonometry",why:"Used in physics, imaging angles, joint angles in physio, and accessible design.",
+  L:["Pythagoras, for right-angled triangles: c² = a² + b², where c is the longest side (the hypotenuse).","Trigonometry: SOH CAH TOA. sin θ = opposite ÷ hypotenuse, cos θ = adjacent ÷ hypotenuse, tan θ = opposite ÷ adjacent. Keep your calculator in degrees."]},
+ {id:"quad",t:"Quadratics (Year 10 preview)",why:"A big part of Year 10 and Maths Methods.",
+  L:["x² = k has solutions x = ±√k.","To solve x² + bx + c = 0, factorise, then set each bracket to zero.","In turning-point form y = (x − h)² + k, the turning point is (h, k)."]},
+ {id:"exp",t:"Exponential growth and decay (Methods preview)",why:"How bacteria spread and how medicines leave the body — this is real pharmacology.",
+  L:["Exponential change multiplies by the same factor each step: amount = start × factor^steps.","Doubling: factor 2. Half-life: factor ½ for each half-life. Falling by 20% per hour: factor 0.8."]},
+ {id:"stats",t:"Statistics and probability",why:"Every new treatment is tested with statistics in clinical trials.",
+  L:["Mean = total ÷ how many. Median = middle value once sorted. Range = highest − lowest.","Probability = favourable outcomes ÷ total. For independent events, multiply the probabilities."]}];
+const MNAME=["Not started","Attempted","Familiar","Proficient","Mastered"];
+const MKEY={doctor:["rate","exp","stats","alg"],nurse:["pct","rate","eq"],pharmacy:["pct","rate","exp"],paramedic:["rate","pct","eq"],vet:["rate","exp","stats"],physio:["trig","rate","stats"],imaging:["trig","index","exp"],bioeng:["alg","quad","grad","trig"],biomed:["index","exp","stats"],psych:["stats","pct"],dentist:["rate","alg","stats"],ot:["trig","stats","pct"],unsure:["alg","eq","exp"]};
+const msk=id=>{S.math=S.math||{sk:{},placed:false,tests:[]};return S.math.sk[id]=S.math.sk[id]||{m:0,l:1,c:0,t:0}};
+const keys=()=>MKEY[(goal()||{}).id||"unsure"]||[];
+function upNext(){const k=keys();return SK.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m||(k.includes(b.id)-k.includes(a.id))||SK.indexOf(a)-SK.indexOf(b))[0]}
+const mctx=()=>MG.ctx((goal()||{}).id);
+const bar=m=>`<span class="mbar">${[1,2,3,4].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span>`;
+function labHome(){
+ V="lab";hero();const g=goal(),nx=upNext(),M=S.math||{tests:[]},lt=(M.tests||[]).at(-1);
+ $("app").innerHTML=`<section class="road lab"><h2>Maths lab</h2>
+ <p>${g?`Built for <b>${esc(g.t)}</b>. `:""}${g&&g.subj.some(s=>/Methods/.test(s[0])&&s[1]==="must")?"Your goal needs Maths Methods in Year 11–12, so these skills are your foundation.":"Strong maths keeps every health door open."}</p>
+ ${S.mset?`<div class="row"><button class="btn" id="lCont">Continue: ${esc({practice:"practice",placement:"placement test",daily:"daily mix",test:"weekly test"}[S.mset.kind])} (${S.mset.i+1} of ${S.mset.qs.length})</button></div>`:""}
+ <div class="tiles" style="margin:14px 0">
+  ${M.placed?"":`<button class="tile hot" id="lPlace"><b>Start here: placement test</b><span>10 questions, one per skill, to find your starting point.</span></button>`}
+  <button class="tile" id="lDaily"><b>Daily mix</b><span>5 questions picked for you, with review. About 5 minutes.</span></button>
+  <button class="tile" id="lTest"><b>Weekly test</b><span>${lt?`Last: ${lt.s}/${lt.n} on ${esc(lt.d)}`:"10 questions across every skill."}</span></button>
+ </div>
+ <h3>Skills</h3><div class="rounds">${SK.map(s=>{const st=msk(s.id);return`<button class="rd${s===nx?" now":""}" data-sk="${s.id}"><span class="n">${bar(st.m)}</span><span><b>${esc(s.t)}</b><span>${MNAME[st.m]}${st.m<4?" · level "+st.l:""}${keys().includes(s.id)?" · key for your goal":""}${s===nx?" · up next":""}</span></span></button>`}).join("")}</div>
+ <p class="why" style="margin-top:12px">Mastery goes Attempted → Familiar → Proficient → Mastered. Get 4 of 5 right in a practice set to level up. Mastered skills come back in daily mixes and tests so they stick.</p>
+ <div class="row"><button class="btn ghost" id="lBack">Back</button></div></section>`;
+ $("lBack").onclick=home;$("lDaily").onclick=()=>startSet("daily");$("lTest").onclick=()=>startSet("test");
+ const p=$("lPlace");if(p)p.onclick=()=>startSet("placement");const c=$("lCont");if(c)c.onclick=setView;
+ document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
+}
+function skillView(id){
+ V="skill";const s=SK.find(x=>x.id===id),st=msk(id),ex=MG.G[id](st.l,mctx());
+ $("app").innerHTML=`<section class="road lab"><h2>${esc(s.t)}</h2><p class="muted small">${bar(st.m)} ${MNAME[st.m]} · practising at level ${st.l} of 3</p>
+ <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+ <p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
+ <h3>Worked example</h3><div class="ex"><p>${ex.q}</p>${ex.type==="mc"?`<p><b>Answer:</b> ${ex.opts[ex.a]}</p>`:""}<ol>${ex.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+ <div class="row"><button class="btn" id="sGo">Practise · level ${st.l} (5 questions)</button><button class="btn ghost" id="sBack">Back</button></div></section>`;
+ $("sGo").onclick=()=>startSet("practice",id);$("sBack").onclick=labHome;window.scrollTo({top:$("app").offsetTop-10});
+}
+function startSet(kind,id){
+ const c=mctx(),mk=(sk,l)=>({sk,l,q:MG.G[sk](l,c)});let qs=[];
+ if(kind==="practice"){const l=msk(id).l;qs=Array.from({length:5},()=>mk(id,l))}
+ else if(kind==="placement")qs=SK.map(s=>mk(s.id,2));
+ else if(kind==="test")qs=SK.map(s=>{const st=msk(s.id);return mk(s.id,st.m?st.l:1)});
+ else{const started=SK.filter(s=>msk(s.id).m>0),pool=started.length?started:SK.slice(0,3);
+  const weak=pool.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m),mast=pool.filter(s=>msk(s.id).m===4);
+  const pick=[weak[0],weak[0],weak[1]||weak[0],weak[2]||weak[0],mast.length?mast[Math.floor(Math.random()*mast.length)]:weak[1]||weak[0]];
+  qs=pick.map(s=>mk(s.id,msk(s.id).l))}
+ S.mset={kind,sk:id||null,qs,i:0,res:[],d:today()};save();setView();
+}
+function setView(){
+ V="set";const m=S.mset,it=m.qs[m.i],q=it.q,r=m.res[m.i],s=SK.find(x=>x.id===it.sk);
+ const dots=m.qs.map((_,i)=>`<i class="${m.res[i]?(m.res[i].ok?"ok":"no"):i===m.i?"cur":""}"></i>`).join("");
+ $("app").innerHTML=`<section id="qv" class="lab"><div class="rt"><span>${esc({practice:s.t,placement:"Placement test",daily:"Daily mix",test:"Weekly test"}[m.kind])}</span><span>${m.i+1} of ${m.qs.length}</span></div><div class="mdots">${dots}</div>
+ ${m.kind!=="practice"?`<p class="muted small">${esc(s.t)} · level ${it.l}</p>`:""}
+ <h2 class="mq">${q.q}</h2>
+ ${q.type==="mc"?`<div class="opts">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
+ <div id="mHint"></div><div id="mFb"></div>
+ <div class="row" id="mBtns">${r?"":`${q.type==="num"?`<button class="btn" id="mChk">Check</button>`:""}<button class="btn alt" id="mHintB">Hint</button>`}<button class="btn ghost" id="mExit">Save and exit</button></div></section>`;
+ $("mExit").onclick=labHome;
+ const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
+ if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
+ const go=v=>{if(m.res[m.i])return;const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}S.last=today();save();hero();setView()};
+ if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ else{const inp=$("mIn");if(!r){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==="Enter")$("mChk").click()};
+  $("mChk").onclick=()=>{if(!inp.value.trim()){$("mHint").innerHTML=`<p class="grill">Type an answer first — a guess is fine.</p>`;return}go(inp.value)}}}
+ if(r){
+  if(q.type==="mc")document.querySelectorAll(".op").forEach((b,i)=>{if(i===q.a)b.classList.add("right");else if(i===r.ans)b.classList.add("wrong")});
+  const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
+  $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}
+   <details${r.ok?"":" open"}><summary>Show the working</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+   <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
+  $("mNext").onclick=()=>{m.i++;m.hint=null;save();if(m.i>=m.qs.length)finishSet();else setView()};$("mNext").focus({preventScroll:true});
+  const ex=$("mExp");if(ex)ex.onclick=async()=>{ex.disabled=true;$("mAi").innerHTML=`<p class="muted small">Your coach is writing an explanation…</p>`;
+   const plain=x=>String(x).replace(/<sup>([^<]*)<\/sup>/g,"^$1").replace(/<[^>]+>/g,"");
+   const a=await aiText("ask",[{role:"user",content:`I’m practising maths (${s.t}). Question: ${plain(q.q)} The correct answer is ${plain(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plain(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
+   if($("mAi"))$("mAi").innerHTML=a.text?`<div class="ai">${fmt(a.text)}</div>`:`<p class="grill">${esc(a.err||"No explanation came back.")}</p>`}}
+}
+function finishSet(){
+ const m=S.mset,ok=m.res.filter(x=>x.ok).length,n=m.qs.length,msgs=[];S.math=S.math||{sk:{},placed:false,tests:[]};
+ if(m.kind==="practice"){const st=msk(m.sk),s=SK.find(x=>x.id===m.sk),old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);
+  if(ok>=4){const L=st.l;st.m=Math.max(st.m,Math.min(4,L+1));if(L<3)st.l=L+1;if(st.m>old){S.xp+=20;msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’ve mastered the top level. It’ll come back in daily mixes to keep it fresh.")}
+  else if(ok<=2&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
+  else msgs.push("Get 4 of 5 to level up. Try the set again — new numbers every time.")}
+ else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.t++;if(r&&r.ok)st.c++;
+  if(m.kind==="placement"){if(r&&r.ok){st.m=Math.max(st.m,2);st.l=Math.max(st.l,2)}else{st.m=Math.max(st.m,1)}}
+  else{st.m=Math.max(st.m,1);if(r&&r.ok&&it.l===3)st.m=4;if(r&&r.ok&&m.kind==="test"&&st.m<4){st.m=Math.max(st.m,Math.min(4,it.l+1));st.l=Math.min(3,Math.max(st.l,it.l+1))}if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SK.find(x=>x.id===it.sk).t+" slipped to Proficient — a quick practice set will win it back.")}}});
+  if(m.kind==="placement"){S.math.placed=true;msgs.push("Your starting levels are set. Start with the skill marked “up next”.")}
+  if(m.kind==="test"){S.math.tests=(S.math.tests||[]).concat({d:today(),s:ok,n}).slice(-20)}}
+ S.mset=null;save();hero();V="mdone";
+ const wrong=m.qs.map((it,i)=>[it,m.res[i]]).filter(x=>x[1]&&!x[1].ok);
+ $("app").innerHTML=`<section class="road lab"><h2>${ok}/${n}</h2><p style="font-size:19px">${ok===n?"Perfect set!":ok>=n*0.8?"Great work.":ok>=n*0.5?"Good effort — the misses are where the learning is.":"Tough set. That’s how you find what to practise."}</p>
+ ${msgs.map(x=>`<p class="tell">${esc(x)}</p>`).join("")}
+ ${wrong.length?`<h3>To look at again</h3><ul>${[...new Set(wrong.map(x=>x[0].sk))].map(id=>`<li><button class="btn ghost" data-sk="${id}">${esc(SK.find(s=>s.id===id).t)}</button></li>`).join("")}</ul>`:""}
+ <div class="row">${m.kind==="practice"?`<button class="btn" id="fAgain">Practise again</button>`:""}<button class="btn alt" id="fLab">Back to Maths lab</button></div></section>`;
+ $("fLab").onclick=labHome;const a=$("fAgain");if(a)a.onclick=()=>startSet("practice",m.sk);
+ document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
+}
+
 function roadmap(){
  V="road";hero();const g=goal();
  const chips=`<div class="goals">${GOALS.map(x=>`<button class="op gl" data-g="${x.id}" aria-pressed="${S.goal===x.id}">${esc(x.t)}</button>`).join("")}</div>`;
@@ -477,7 +599,7 @@ function roadmap(){
  ${g.courses.length?`<h3>Where to land in Queensland</h3><div class="crs">${g.courses.map(c=>`<div class="cr"><b>${esc(c.n)}</b><span class="muted small">${esc(c.u)}</span>${c.d?`<p>${esc(c.d)}</p>`:""}<p class="small"><strong>Entry:</strong> ${esc(c.r)}</p><a href="${esc(c.l)}" target="_blank" rel="noopener">Official page</a></div>`).join("")}</div>`:""}
  ${g.id==="doctor"?`<h3>After uni: becoming a specialist</h3><div class="tl">${[["4–6 yrs","Medical school"],["1 yr","Internship — then full registration as a doctor"],["1+ yrs","Resident — try different areas"],["3–7 yrs","Specialist training with a college (for example, a cardiologist: 3 years basic physician training + 3 years advanced cardiology training with the Royal Australasian College of Physicians)"]].map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join("")}</div><p class="why">All up, becoming a specialist usually takes 10 to 20 years after school — about 12 to 15 for a cardiologist. Tap a specialty to ask your coach the full pathway:</p><div class="goals">${["Cardiologist","Surgeon","Paediatrician","GP","Psychiatrist","Emergency doctor","Anaesthetist","Obstetrician","Dermatologist","Radiologist"].map(x=>`<button class="op gl" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}
  <h3>Dream job (optional)</h3><p class="why">Be as specific as you like — “paediatric cardiologist”, “sports physio for a footy team”. Your coach and detailed plan use it.</p>
- <input id="dream" maxlength="80" placeholder="e.g. cardiologist" value="${esc(S.dream)}"><div class="row"><button class="btn" id="rDeep">My detailed plan</button><button class="btn alt" id="rAsk">Ask your coach</button></div>
+ <input id="dream" maxlength="80" placeholder="e.g. cardiologist" value="${esc(S.dream)}"><div class="row"><button class="btn" id="rDeep">My detailed plan</button><button class="btn alt" id="rLab">Maths lab</button><button class="btn alt" id="rAsk">Ask your coach</button></div>
  ${g.extra.length?`<h3>Good to know</h3><ul>${g.extra.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
  <h3>Change your goal</h3>${chips}
  <p class="why" style="margin-top:16px">Entry details were checked in December 2026 from QTAC and university pages, mostly for 2026–27 entry. Thresholds move every year and can change by 2030, so check the official pages again in Year 10 and Year 12.</p>
@@ -490,6 +612,7 @@ function bindRoad(){
  $("rHome").onclick=home;const h=$("rHabits");if(h)h.onclick=plan;
  const dr=$("dream");if(dr)dr.onchange=()=>{S.dream=dr.value.trim().slice(0,80);save()};
  const keepDream=()=>{if(dr){S.dream=dr.value.trim().slice(0,80);save()}};
+ const rl=$("rLab");if(rl)rl.onclick=labHome;
  const rd=$("rDeep");if(rd)rd.onclick=()=>{keepDream();deepView()};const ra=$("rAsk");if(ra)ra.onclick=()=>{keepDream();askView()};
  document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{keepDream();askView("What’s the full pathway from Year 9 to becoming a "+b.dataset.ask.toLowerCase()+" in Queensland?",true)});
 }
@@ -498,7 +621,7 @@ function bindRoad(){
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
@@ -519,7 +642,7 @@ const TONE={gentle:["You’re doing really well. One small step today is enough.
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function nudge(){
  const t=TONE[S.tone]||TONE.coach,dn=Object.keys(S.done).length,lastC=S.checkins.at(-1);
- if(!dn)return"I’m your coach for the highest ATAR you can get. Seven short rounds, honest questions, then a plan that changes as you do. Round 1 takes about 5 minutes.";
+ if(!dn)return"I’m your coach for the highest ATAR you can get. Start with your road map, then build your maths in the Maths lab.";
  if(S.last&&days(S.last,today())>=8)return(S.tone==="drill"?"You vanished for "+days(S.last,today())+" days. ":"Welcome back! ")+"Let’s do a quick check-in and get you back on track.";
  if(dn>=7&&(!lastC||days(lastC.d,today())>=6))return"Check-in time. Three minutes and your plan updates.";
  const low=S.checkins.slice(-2);
@@ -569,6 +692,7 @@ function home(){
  </div></section>
  <section class="sec"><div class="tiles">
   <button class="tile" id="tPlan"><b>Study habits plan</b><span>${dn?"Built from your answers. Grows each round.":"Starts after Round 1"}</span></button>
+  <button class="tile hot" id="tLab"><b>Maths lab</b><span>${S.math&&S.math.placed?"Up next: "+esc(upNext().t):"Start with a 10-question placement test."}</span></button>
   <button class="tile" id="tAsk"><b>Ask your coach</b><span>Any question — subjects, the ATAR, the pathway to any career.</span></button>
   <button class="tile" id="tRev"><b>Missed questions</b><span>${S.review.length?S.review.length+" to retry. They come back until you nail them.":"None right now. Nice."}</span></button>
   <button class="tile" id="tBak"><b>Save code</b><span>Copy a backup so you never lose progress.</span></button>
@@ -581,7 +705,7 @@ function home(){
   if(id==="wk"){if(dn>=3)startRound("wk");return}
   if(!unlocked(i))return;startRound(id)});
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>startRound(b.dataset.b));
- $("tRoad").onclick=roadmap;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
+ $("tRoad").onclick=roadmap;$("tLab").onclick=labHome;$("tAsk").onclick=()=>askView();$("tPlan").onclick=plan;$("tRev").onclick=()=>S.review.length&&startRound("rv");$("tBak").onclick=backup;$("tPar").onclick=parent;
 }
 
 function startRound(id){
@@ -839,6 +963,7 @@ function report(){
  if(S.week)lines.push("","LATEST COACH NOTE ("+S.week.d+"): "+S.week.note+" Goals: "+S.week.goals.join("; "));
  const qs2=S.chat.filter(m=>m.r==="u").slice(-10);if(qs2.length)lines.push("","QUESTIONS SHE ASKED THE COACH: "+qs2.map(m=>m.d+" "+m.t).join(" | "));
  if(S.dream)lines.push("","DREAM JOB: "+S.dream);
+ if(S.math&&Object.keys(S.math.sk).length){lines.push("","MATHS LAB: "+SK.map(x=>{const st=S.math.sk[x.id];return x.t+" — "+MNAME[st?st.m:0]+(st&&st.t?" ("+st.c+"/"+st.t+" correct)":"")}).join("; "));if((S.math.tests||[]).length)lines.push("Weekly tests: "+S.math.tests.map(t=>t.d+" "+t.s+"/"+t.n).join(", "))}
  if(S.concerns.length)lines.push("","AI COACH FLAGS: "+S.concerns.map(c=>c.d+" "+c.note).join(" | "));
  if(S.checkins.length){lines.push("","CHECK-INS:");S.checkins.slice(-8).forEach(c=>lines.push("- "+c.d+": week "+QM.w1.o[c.w1]+"; non-negotiables "+QM.w2.o[c.w2]+"; maths/sci "+QM.w3.o[c.w3]+(c.w4!==undefined?"; marks "+QM.w4.o[c.w4]:"")+(c.w4b?" ("+c.w4b+")":"")+"; rules "+QM.w5.o[c.w5]+"; win: "+(c.w6||"—")))}
  return lines.join("\n");
@@ -1092,7 +1217,8 @@ function profile(){
   watch_outs:Object.keys(f).filter(k=>f[k]).map(k=>LABEL[k]),
   written_answers:Object.values(QM).filter(q=>q.k==="free"&&typeof S.ans[q.id]==="string").slice(-8).map(q=>({q:q.q,a:S.ans[q.id].slice(0,400)})),
   recent_checkins:S.checkins.slice(-3).map(c=>({date:c.d,week:QM.w1.o[c.w1],habit_days:QM.w2.o[c.w2],maths_science:QM.w3.o[c.w3],marks:c.w4!==undefined?QM.w4.o[c.w4]:null,rules:c.w5!==undefined?QM.w5.o[c.w5]:null,win:c.w6||null,next_focus:c.w7!==undefined?QM.w7.o[c.w7]:null})),
-  coach_rounds_done:S.bonus.filter(b=>b.done).length};
+  coach_rounds_done:S.bonus.filter(b=>b.done).length,
+  maths_lab:S.math?{skills:Object.fromEntries(SK.map(x=>[x.t,MNAME[(S.math.sk[x.id]||{m:0}).m]])),tests:(S.math.tests||[]).slice(-3)}:null};
 }
 function migrate(){
  const wrap=(o,k)=>{if(o&&typeof o[k]==="number")o[k]=[o[k]]};
