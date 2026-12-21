@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harshi’s progress · Dad’s dashboard</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14173a;--mut:#5b6189;--line:#e6e8f3;--soft:#f5f6fb;--acc:#2337ff;--acc2:#e9ecff;--warn:#d9480f;--warnbg:#fff1ea;--ok:#0b7a55;
+ --m0:#eef0fa;--m1:#d5dbff;--m2:#a3afff;--m3:#5b6cff;--m4:#2337ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:"Nunito Sans",system-ui,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:Outfit,sans-serif;line-height:1.15;margin:0}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px;border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+a{color:var(--acc)}
+.muted{color:var(--mut)}.small{font-size:14px}
+.btn{background:var(--acc);color:#fff;font-weight:800;padding:0 18px;min-height:44px}.btn:hover{background:#1a2bd6}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* layout */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}.brand img{width:34px;height:34px;border-radius:9px}.brand b{font-family:Outfit,sans-serif;font-size:17px;line-height:1.1}.brand span{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
+.nav button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:0 12px;font-weight:700;color:var(--mut)}
+.nav button svg{width:20px;height:20px;flex:none}.nav .sh{display:none}
+.nav button[aria-current=page]{background:var(--acc2);color:var(--acc)}
+.nav button:hover:not([aria-current=page]){background:var(--soft);color:var(--ink)}
+.side .foot{margin-top:auto;font-size:13px;color:var(--mut);padding:0 8px}
+main{padding:28px clamp(16px,4vw,44px) 60px;max-width:1180px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.top p{margin:4px 0 0}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--mut)}.live i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.live.off i{background:#a5aac8}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:5;flex-direction:row;padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:#fff;overflow-x:auto}
+ .brand,.side .foot{display:none}.nav{display:flex;gap:2px}.nav button{flex-direction:column;gap:2px;min-width:64px;padding:6px 4px;font-size:11px;justify-content:center;text-align:center}main{padding-bottom:110px}.nav{width:100%;justify-content:space-between}.nav button{min-width:0;flex:1}.nav .lg{display:none}.nav .sh{display:block}.top .btn{min-height:40px;padding:0 12px;font-size:14px}}
+/* blocks */
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.panel>h2,.panel>h3{margin-bottom:12px}
+.kpi b{display:block;font-family:Outfit,sans-serif;font-size:34px;line-height:1.1}.kpi span{font-size:14px;color:var(--mut);font-weight:700}.kpi .d{font-size:13px;font-weight:800;color:var(--ok)}.kpi .d.neg{color:var(--warn)}
+section{margin-bottom:26px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.alert{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}.alert:first-of-type{border-top:0}
+.alert i{width:10px;height:10px;border-radius:50%;background:var(--warn);margin-top:7px}.alert.info i{background:var(--acc)}.alert.good i{background:var(--ok)}
+.alert b{display:block}
+.talk li{margin:0 0 10px}.talk{padding-left:20px;margin:0}
+.bar{height:10px;background:var(--m0);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.seg{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--m0)}.seg i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);font-weight:700}.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:12px;height:12px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:800}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.chip.m4{background:var(--m4);color:#fff}.chip.m3{background:var(--m3);color:#fff}.chip.m2{background:var(--m2);color:var(--ink)}.chip.m1{background:var(--m1)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.ok{background:#e2f6ee;color:var(--ok)}
+.course{display:grid;gap:10px}.course+.course{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.les{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}.les i{width:14px;height:14px;border-radius:4px;margin-top:3px}.les b{display:block;font-size:14.5px;line-height:1.3}.les span{color:var(--mut);font-size:13px}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sk{border-radius:12px;padding:12px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;font-weight:700}.sk span{font-size:12.5px;font-weight:700;opacity:.85}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.filters button{border:1.5px solid var(--line);padding:0 12px;font-weight:700;font-size:14px;min-height:36px}.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);grid-auto-columns:14px;justify-content:start;gap:3px;overflow-x:auto;padding-bottom:4px}.heat i{width:14px;height:14px;border-radius:3px;background:var(--m0)}
+.heat i.h1{background:var(--m1)}.heat i.h2{background:var(--m2)}.heat i.h3{background:var(--m3)}.heat i.h4{background:var(--m4)}.heat i.fut{background:transparent}
+.sess{border:1px solid var(--line);border-radius:12px}.sess+.sess{margin-top:8px}.sess summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}.sess summary::-webkit-details-marker{display:none}
+.sess summary b{display:block}.sess summary .chip{align-self:start}.sess .body{padding:0 14px 12px}
+.ev{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.ev .ok{color:var(--ok);font-weight:800}.ev .no{color:var(--warn);font-weight:800}
+.msg{max-width:72ch;padding:10px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;font-size:15px}.msg.user{background:var(--acc2);margin-left:auto}.msg.assistant{background:var(--soft)}
+.day{font-size:13px;font-weight:800;color:var(--mut);margin:18px 0 4px}
+.ms{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}.ms:first-child{border-top:0}
+.spark{width:100%;height:60px}
+.login{max-width:440px;margin:8vh auto;padding:0 20px}.login .panel{padding:24px}
+.fl{display:grid;gap:6px;font-weight:800;font-size:14px;margin:12px 0}.fl input,.fl select{font-weight:600;font-size:17px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.msgline{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14.5px}.msgline.err{background:var(--warnbg);color:var(--warn)}
+.code{font-family:Outfit,sans-serif;font-size:30px;letter-spacing:.12em;font-weight:800}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:16px}
+@media print{.side,.noprint{display:none!important}.shell{display:block}main{padding:0}.panel{break-inside:avoid}}
+@media(prefers-reduced-motion:no-preference){.bar i,.seg i{transition:width .5s}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="games.js"></script>
+<script src="content.js"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cloud.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CT=window.Content,GM=window.Games,MN=["Not started","Attempted","Familiar","Proficient","Mastered"];
+const MATHS={pct:"Percentages, doses and changes",rate:"Rates and dosage",index:"Index laws and scientific notation",alg:"Expanding and factorising",eq:"Solving equations and formulas",grad:"Gradient and straight-line graphs",trig:"Pythagoras and trigonometry",quad:"Quadratics (Year 10 preview)",exp:"Exponential growth and decay",stats:"Statistics and probability"};
+const SCIT=Object.fromEntries(GM.SCI.map(s=>[s.id,s.t]));
+const skT=id=>MATHS[id]||SCIT[id]||(CT.SKILLS[id]||{}).t||(GM.LIST.find(g=>g.id===id)||{}).t||id;
+const ICON={over:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',courses:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',ready:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',skills:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',act:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',road:'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const NAV=[["over","Overview","Home"],["courses","Courses","Courses"],["ready","Exam readiness","Ready"],["skills","Skills","Skills"],["act","Activity","Activity"],["chat","Coach chats","Chats"],["road","Road map","Road"],["set","Settings","Settings"]];
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const todayK=()=>dayKey(new Date());
+const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const fmtD=d=>new Date(d).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+const fmtT=d=>new Date(d).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"});
+const mins=ms=>{const m=Math.round(ms/60000);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60?m%60+" min":"")};
+const ago=iso=>{if(!iso)return"never";const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"};
+let tab=(location.hash.match(/^#(\w+)$/)||[])[1]||"over",D=null,kids=[],kid=null,unsub=null,loadedAt=null,poll=null,skFilter="all";
+if(!NAV.some(n=>n[0]===tab))tab="over";
+
+/* ---------- derived numbers ---------- */
+function effM(row){if(!row)return 0;const m=row.mastery;if(m<3||!row.last_practised)return m;const d=daysBetween(row.last_practised,todayK());if(d>=42)return 2;if(d>=21&&m===4)return 3;return m}
+function derive(){
+ const ev=(D.events||[]).slice().sort((a,b)=>a.at<b.at?-1:1),S=(D.state&&D.state.state)||{},mast=Object.fromEntries((D.mastery||[]).map(r=>[r.skill,r]));
+ const answers=ev.filter(e=>e.kind==="answer"),sess={};
+ ev.filter(e=>e.kind!=="day_summary").forEach(e=>{const s=sess[e.session_id||e.id]=sess[e.session_id||e.id]||{id:e.session_id,ev:[]};s.ev.push(e)});
+ const sessions=Object.values(sess).map(s=>{const a=new Date(s.ev[0].at),b=new Date(s.ev.at(-1).at),ans=s.ev.filter(e=>e.kind==="answer");return{...s,start:s.ev[0].at,dur:Math.min(3*3600e3,(b-a)+(s.ev.at(-1).ms||45000)),ans:ans.length,ok:ans.filter(e=>e.correct).length,courses:[...new Set(s.ev.map(e=>e.course).filter(Boolean))]}}).sort((a,b)=>a.start<b.start?1:-1);
+ const now=Date.now(),wk=x=>now-new Date(x)<7*864e5,pwk=x=>{const d=now-new Date(x);return d>=7*864e5&&d<14*864e5};
+ const active=new Set([...ev.map(e=>dayKey(e.at)),...Object.keys(S.log||{}).filter(k=>Object.values(S.log[k]).some(v=>v>0))]);
+ let streak=0,d=new Date();if(!active.has(dayKey(d)))d.setDate(d.getDate()-1);while(active.has(dayKey(d))){streak++;d.setDate(d.getDate()-1)}
+ const weeks=[5,4,3,2,1,0].map(w=>{const a=answers.filter(e=>{const age=(now-new Date(e.at))/864e5;return age>=w*7&&age<(w+1)*7&&e.correct!=null});return{n:a.length,acc:a.length?Math.round(a.filter(e=>e.correct).length/a.length*100):null}});
+ const lessonsWeek=ev.filter(e=>e.kind==="set_done"&&wk(e.at)).length,timeWeek=sessions.filter(s=>wk(s.start)).reduce((a,s)=>a+s.dur,0),timePrev=sessions.filter(s=>pwk(s.start)).reduce((a,s)=>a+s.dur,0);
+ const lastAt=ev.length?ev.at(-1).at:(D.state&&D.state.updated_at);
+ return{ev,S,mast,answers,sessions,streak,weeks,lessonsWeek,timeWeek,timePrev,lastAt,active};
+}
+function readiness(tags,mast){const tl=tags.split(","),sks=Object.keys(CT.SKILL_TAGS).filter(id=>CT.SKILL_TAGS[id].some(t=>tl.includes(t))&&CT.COURSES.some(c=>!c.kind&&c.units.some(u=>u.l.includes(id))));return{pct:sks.length?Math.round(sks.reduce((a,id)=>a+effM(mast[id]),0)/(sks.length*4)*100):0,sks}}
+function alerts(X){
+ const out=[],S=X.S;
+ if(X.lastAt){const d=daysBetween(dayKey(X.lastAt),todayK());if(d>=3)out.push(["warn","No activity for "+d+" days","Last seen "+ago(X.lastAt)+". A short daily habit matters more than long sessions."])}
+ const slip=Object.values(X.mast).filter(r=>r.mastery>=3&&effM(r)<r.mastery);
+ if(slip.length)out.push(["warn",slip.length+" skill"+(slip.length>1?"s are":" is")+" slipping",slip.slice(0,4).map(r=>skT(r.skill)).join(", ")+" — not practised for 3+ weeks."]);
+ const wkA={};X.answers.filter(e=>Date.now()-new Date(e.at)<7*864e5&&e.correct!=null).forEach(e=>{const s=wkA[e.skill]=wkA[e.skill]||{n:0,ok:0};s.n++;if(e.correct)s.ok++});
+ Object.entries(wkA).filter(([,s])=>s.n>=5&&s.ok/s.n<0.5).forEach(([k,s])=>out.push(["warn","Finding "+skT(k)+" hard",s.ok+" of "+s.n+" right this week."]));
+ (D.milestones||[]).filter(m=>m.status==="off").forEach(m=>out.push(["warn","Off track: "+m.title,"She marked this milestone as not going to plan."]));
+ (S.concerns||[]).slice(-2).forEach(c=>out.push(["info","Coach noticed",typeof c==="string"?c:c.t||JSON.stringify(c)]));
+ (D.courses||[]).filter(c=>c.certified_on&&Date.now()-new Date(c.certified_on)<7*864e5).forEach(c=>out.push(["good","Certificate earned: "+(CT.COURSES.find(x=>x.id===c.course)||{t:c.course}).t,"Worth celebrating."]));
+ return out;
+}
+function talkAbout(X){
+ const t=[],wins=X.ev.filter(e=>Date.now()-new Date(e.at)<7*864e5&&(e.kind==="certificate"||(e.kind==="set_done"&&e.correct)));
+ if(wins.length){const w=wins.at(-1);t.push(w.kind==="certificate"?`Her new certificate in ${(CT.COURSES.find(c=>c.id===w.course)||{}).t} — ask what was hardest.`:`Her ${w.detail&&w.detail.score}/${w.detail&&w.detail.n} in ${w.skill?skT(w.skill):((w.detail&&w.detail.set)==="unit"?"a unit test in ":"the course challenge in ")+(CT.COURSES.find(c=>c.id===w.course)||{t:""}).t} — ask her to teach you one question from it.`)}
+ const weak=Object.values(X.mast).filter(r=>r.total>=5).sort((a,b)=>a.correct/a.total-b.correct/b.total)[0];
+ if(weak&&weak.correct/weak.total<0.7)t.push(`${skT(weak.skill)}: ${Math.round(weak.correct/weak.total*100)}% right so far. Ask what part trips her up, and offer to sit with her for one practice set.`);
+ const nap=new Date("2027-03-10");if(Date.now()<nap&&nap-Date.now()<120*864e5)t.push("NAPLAN Year 9 is in March 2027. The Maths and English & Reasoning courses both count towards it — ask which one she wants to focus on.");
+ const next=(D.milestones||[]).filter(m=>m.status==="open"&&m.due&&new Date(m.due)>new Date()).sort((a,b)=>a.due<b.due?-1:1)[0];
+ if(next)t.push(`Next road-map milestone: “${next.title}” by ${new Date(next.due).toLocaleDateString("en-AU",{month:"long",year:"numeric"})}. Ask what her first step is.`);
+ const lastQ=(D.chat||[]).find(m=>m.role==="user");if(lastQ&&t.length<3)t.push(`She recently asked her coach: “${lastQ.content.slice(0,90)}${lastQ.content.length>90?"…":""}”`);
+ if(!t.length)t.push("Ask her to show you the Train tab and play one brain game together.");
+ return t.slice(0,3);
+}
+
+/* ---------- views ---------- */
+function kpi(v,l,delta){return`<div class="panel kpi"><b>${v}</b><span>${l}</span>${delta?`<div class="d${/^−|^-/.test(delta)?" neg":""}">${esc(delta)}</div>`:""}</div>`}
+function spark(weeks){const pts=weeks.map((w,i)=>[i*60+10,w.acc==null?null:60-w.acc*0.5]).filter(p=>p[1]!=null);if(pts.length<2)return`<p class="muted small">Accuracy trend appears after two weeks of practice.</p>`;
+ return`<svg class="spark" viewBox="0 0 320 64" role="img" aria-label="Accuracy over the last six weeks"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--acc)"/>`).join("")}</svg><p class="muted small">Weekly accuracy, last 6 weeks: ${weeks.map(w=>w.acc==null?"—":w.acc+"%").join(" · ")}</p>`}
+function overview(X){
+ const tot=(D.courses||[]).reduce((a,c)=>a+c.lessons_done,0),acc=X.weeks.at(-1).acc,accP=X.weeks.at(-2).acc,dT=X.timeWeek-X.timePrev;
+ const al=alerts(X);
+ return`<div class="grid g4">${kpi(mins(X.timeWeek),"Time learning this week",X.timePrev||X.timeWeek?(dT>=0?"+":"−")+mins(Math.abs(dT))+" vs last week":"")}${kpi(X.streak+" day"+(X.streak===1?"":"s"),"Current streak")}${kpi(tot,"Lessons at Proficient or better",X.lessonsWeek?X.lessonsWeek+" practice sets this week":"")}${kpi(acc==null?"—":acc+"%","Accuracy this week",acc!=null&&accP!=null?(acc-accP>=0?"+":"−")+Math.abs(acc-accP)+" points vs last week":"")}</div>
+ <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Needs attention</h2>${al.length?al.map(a=>`<div class="alert ${a[0]}"><i></i><div><b>${esc(a[1])}</b><span class="muted small">${esc(a[2])}</span></div></div>`).join(""):`<p class="muted">Nothing needs attention right now.</p>`}</div>
+ <div class="panel"><h2>Talk to Harshi about…</h2><ul class="talk">${talkAbout(X).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Accuracy trend</h2>${spark(X.weeks)}</div>
+ <div class="panel"><h2>Courses</h2>${CT.COURSES.map(c=>{const r=(D.courses||[]).find(x=>x.course===c.id)||{pct:0,lessons_done:0,lessons_total:0};return`<div style="margin:10px 0"><div class="chead"><b>${esc(c.t)}</b><span class="muted small">${r.pct}%${r.certified_on?" · certificate":""}</span></div><div class="bar"><i style="width:${r.pct}%"></i></div></div>`}).join("")}</div></div>`;
+}
+function coursesV(X){
+ return`<div class="panel">${CT.COURSES.map(c=>{const r=(D.courses||[]).find(x=>x.course===c.id)||{pct:0,lessons_done:0,lessons_total:0};const ls=c.units.flatMap(u=>u.l);
+  const levels=c.kind?null:[0,1,2,3,4].map(m=>ls.filter(l=>effM(X.mast[l])===m).length);
+  return`<div class="course"><div class="chead"><h3>${esc(c.t)}</h3><span class="muted small"><b>${r.pct}% complete</b> · ${r.lessons_done} of ${r.lessons_total||ls.length} lessons${r.certified_on?" · certificate "+new Date(r.certified_on).toLocaleDateString("en-AU"):""}</span></div>
+  ${levels?`<div class="seg" title="Mastery breakdown">${[4,3,2,1,0].map(m=>levels[m]?`<i style="width:${levels[m]/ls.length*100}%;background:var(--m${m})"></i>`:"").join("")}</div>`:`<div class="bar"><i style="width:${r.pct}%"></i></div>`}
+  <div class="lessons">${ls.map(l=>{if(c.kind==="games"){const g=(D.games||[]).find(x=>x.game===l)||{};return`<div class="les"><i style="background:var(--m${g.plays?Math.min(4,1+g.level):0})"></i><div><b>${esc(skT(l))}</b><span>${g.plays?`Level ${g.level} · best ${g.best} · ${g.plays} plays`:"Not played yet"}</span></div></div>`}
+   if(c.kind==="rounds"){const done=X.S.done&&X.S.done[l];return`<div class="les"><i style="background:var(--m${done?4:0})"></i><div><b>${l==="r4"?"How the ATAR works":"Study myth-busters"}</b><span>${done?"Done "+done:"Not started"}</span></div></div>`}
+   const m=X.mast[l],em=effM(m);return`<div class="les"><i style="background:var(--m${em})"></i><div><b>${esc(skT(l))}</b><span>${MN[em]}${m&&m.total?` · ${m.correct}/${m.total} right`:""}${m&&em<m.mastery?" · slipping":""}</span></div></div>`}).join("")}</div></div>`}).join("")}
+  <div class="legend" style="margin-top:18px">${[4,3,2,1,0].map(m=>`<span><i style="background:var(--m${m})"></i>${MN[m]}</span>`).join("")}</div></div>`;
+}
+function readyV(X){
+ return`<p class="muted" style="margin-top:-8px">How much of the practice for each exam she has mastered. This is practice readiness, not a predicted score.</p>${CT.TARGETS.map(T=>`<div class="panel" style="margin-bottom:16px"><h2>${esc(T.t)}</h2><table><thead><tr><th>Section</th><th style="width:40%">Readiness</th><th class="num">%</th><th>Skills that feed it</th></tr></thead><tbody>${T.parts.map(([tags,label])=>{const r=readiness(tags,X.mast);return`<tr><td><b>${esc(label)}</b></td><td><div class="bar"><i style="width:${r.pct}%"></i></div></td><td class="num">${r.pct}%</td><td class="small muted">${r.sks.map(skT).map(esc).join(", ")}</td></tr>`}).join("")}</tbody></table></div>`).join("")}`;
+}
+function skillsV(X){
+ const all=Object.keys(CT.SKILL_TAGS).filter(id=>CT.COURSES.some(c=>!c.kind&&c.units.some(u=>u.l.includes(id))));
+ const groups=[["all","All skills"],["ucat_vr","UCAT VR"],["ucat_dm","UCAT DM"],["ucat_qr","UCAT QR"],["ucat_sjt","UCAT SJT"],["mm1,mm2,mm3,pre_meth","Maths Methods"],["chem1,chem2,chem3,pre_chem","Chemistry"],["bio1,bio2,bio4","Biology"],["eng","English"],["nap_num,nap_read","NAPLAN"]];
+ const show=skFilter==="all"?all:all.filter(id=>CT.SKILL_TAGS[id].some(t=>skFilter.split(",").includes(t)));
+ return`<div class="filters" role="group" aria-label="Show skills that feed">${groups.map(g=>`<button data-f="${g[0]}" aria-pressed="${skFilter===g[0]}">${esc(g[1])}</button>`).join("")}</div>
+ <div class="skgrid">${show.map(id=>{const m=X.mast[id],em=effM(m);return`<div class="sk" style="background:var(--m${em});color:${em>=3?"#fff":"var(--ink)"}" title="${esc(MN[em])}">${esc(skT(id))}<span>${MN[em]}${m&&m.total?` · ${Math.round(m.correct/m.total*100)}%`:""}${m&&em<m.mastery?" · slipping":""}</span></div>`}).join("")}</div>
+ <div class="legend" style="margin-top:14px">${[4,3,2,1,0].map(m=>`<span><i style="background:var(--m${m})"></i>${MN[m]}</span>`).join("")}</div>`;
+}
+function actV(X){
+ const counts={};X.ev.forEach(e=>{if(e.kind==="day_summary"){const k=dayKey(e.at);counts[k]=(counts[k]||0)+Object.values(e.detail||{}).reduce((a,b)=>a+(+b||0),0)}else{const k=dayKey(e.at);counts[k]=(counts[k]||0)+1}});
+ const start=new Date();start.setDate(start.getDate()-start.getDay()-7*17);const cells=[];for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayKey(d),n=counts[k]||0,fut=d>new Date();cells.push(`<i class="${fut?"fut":n>=40?"h4":n>=20?"h3":n>=8?"h2":n>0?"h1":""}" title="${k}: ${n} activities"></i>`)}
+ return`<div class="panel"><h2>Last 18 weeks</h2><div class="heat" aria-label="Activity calendar">${cells.join("")}</div><div class="legend" style="margin-top:10px"><span>Less</span>${[0,1,2,3,4].map(h=>`<span><i style="background:var(--m${h})"></i></span>`).join("")}<span>More</span></div></div>
+ <section style="margin-top:20px"><div class="sechead"><h2>Sessions</h2><span class="muted small">${X.sessions.length} session${X.sessions.length===1?"":"s"} in the last 6 months</span></div>
+ ${X.sessions.length?X.sessions.slice(0,40).map(s=>`<details class="sess"><summary><span><b>${fmtD(s.start)} · ${fmtT(s.start)}</b><span class="muted small">${mins(s.dur)} · ${s.courses.map(c=>(CT.COURSES.find(x=>x.id===c)||{t:c}).t).join(", ")||"App"}</span></span><span class="chip ${s.ans?(s.ok/s.ans>=0.8?"ok":s.ok/s.ans<0.5?"warn":""):""}">${s.ans?s.ok+"/"+s.ans+" right":s.ev.length+" actions"}</span></summary><div class="body">${s.ev.map(evRow).join("")}</div></details>`).join(""):`<div class="empty">No sessions yet. They appear here once Harshi signs in on her phone and practises.</div>`}</section>`;
+}
+function evRow(e){const t=fmtT(e.at),d=e.detail||{};
+ if(e.kind==="answer")return`<div class="ev"><span class="${e.correct?"ok":"no"}">${e.correct?"✓":"✗"}</span><span><b>${esc(skT(e.skill))}</b>${e.level?` · level ${e.level}`:""}<br><span class="muted">${esc(d.q||"")}</span>${!e.correct&&d.ans?`<br><span class="small">Her answer: ${esc(d.ans)} · correct: ${esc(d.right||"")}</span>`:""}</span><span class="muted small">${t}${e.ms?" · "+Math.round(e.ms/1000)+"s":""}</span></div>`;
+ const L={lesson:"Opened lesson",set_done:"Finished a set",game:"Brain game",milestone:"Updated a milestone",round:"Coach round",checkin:"Weekly check-in",certificate:"Earned a certificate"}[e.kind]||e.kind;
+ const s=e.kind==="set_done"?` — ${d.score}/${d.n} (${({practice:"practice",timed:"timed",unit:"unit test",challenge:"course challenge",daily:"daily mix",test:"weekly test",placement:"placement"})[d.set]||d.set})`:e.kind==="game"?` — score ${d.score}${d.levelUp?" · level up":""}`:e.kind==="milestone"?` — ${d.status}`:"";
+ return`<div class="ev"><span>•</span><span><b>${esc(L)}</b> ${esc(e.skill?skT(e.skill):(CT.COURSES.find(c=>c.id===e.course)||{t:e.course||""}).t)}${esc(s)}</span><span class="muted small">${t}</span></div>`}
+function chatV(){
+ const m=(D.chat||[]).slice().reverse();if(!m.length)return`<div class="empty">No coach conversations yet.</div>`;let last="";
+ return`<div class="panel">${m.map(x=>{const d=dayKey(x.at),h=d!==last?`<p class="day">${fmtD(x.at)}</p>`:"";last=d;return h+`<div class="msg ${x.role}">${esc(x.content)}</div>`}).join("")}</div>`}
+function roadV(X){
+ const S=X.S,ms=(D.milestones||[]).slice().sort((a,b)=>a.due<b.due?-1:1);
+ return`<div class="panel"><h2>${S.goal?"Goal: "+esc((S.deep&&S.deep.goal)||S.goal):"No goal picked yet"}</h2>${S.dream?`<p class="muted">Her words: “${esc(S.dream)}”</p>`:""}
+ ${ms.length?ms.map(m=>`<div class="ms"><span class="muted small">${m.due?new Date(m.due).toLocaleDateString("en-AU",{month:"short",year:"numeric"}):""}</span><b>${esc(m.title)}</b><span class="chip ${m.status==="ok"?"ok":m.status==="off"?"warn":""}">${m.status==="ok"?"On track":m.status==="off"?"Off track":"Open"}</span></div>`).join(""):`<p class="muted">Milestones appear once she builds her road map.</p>`}</div>
+ ${S.deep&&S.deep.text?`<div class="panel" style="margin-top:16px"><h2>Her detailed plan</h2><p class="muted small">Written by the AI coach on ${esc(S.deep.d)}</p><div style="white-space:pre-wrap">${esc(S.deep.text)}</div></div>`:""}`;
+}
+function setV(){
+ const me=Cloud.me(),f=me&&me.family,cf=Cloud.cfg(),setup=location.href.replace(/[^/]*([?#].*)?$/,"")+"index.html#cloud="+encodeURIComponent(btoa(JSON.stringify({u:cf.url,k:cf.key})));
+ return`<div class="grid g2"><div class="panel"><h2>Family</h2><p><b>${esc(f?f.name:"—")}</b></p><p class="muted small">Signed in as ${esc(me.user.email)} (${esc(me.profile.display_name||"parent")})</p>
+  <p class="small" style="margin-top:14px"><b>Family code</b> — Harshi (or another parent) types this once to join:</p><p class="code" id="fc">${esc(f?f.invite_code:"")}</p>
+  <div class="row"><button class="btn ghost" id="cpCode">Copy code</button><button class="btn ghost" id="newCode">Make a new code</button></div></div>
+ <div class="panel"><h2>Set up Harshi’s phone</h2><ol class="small" style="padding-left:20px"><li>Send her this link and open it on her phone. It connects the app to your family’s database.</li><li>In the app: <b>Me → Account and sync</b>, sign in with her email and the 6-digit code.</li><li>Type the family code above. Her existing progress uploads automatically.</li></ol>
+  <div class="row"><button class="btn" id="shSetup">Share setup link</button><button class="btn ghost" id="cpSetup">Copy link</button></div><p class="muted small" id="setupMsg"></p></div>
+ <div class="panel"><h2>Old dashboard link</h2><p class="small">The family-code link from before still works read-only while it’s on. Turn it off once you’re happy with this dashboard; her phone stops sending to the old link.</p>
+  <div class="row"><button class="btn ghost" id="legacy">${f&&f.legacy_retired?"Turn the old link back on":"Turn off the old link"}</button><span class="chip ${f&&f.legacy_retired?"":"ok"}">${f&&f.legacy_retired?"Off":"On"}</span></div></div>
+ <div class="panel"><h2>Connection</h2><p class="small muted">Project: ${esc(cf.url)}</p><p class="small">Data is protected by row-level security: only your family can read it.</p><div class="row"><button class="btn ghost" id="out">Sign out</button></div></div></div>`;
+}
+function summaryText(X){
+ const r=t=>CT.TARGETS.map(T=>T.t+": "+T.parts.map(p=>p[1]+" "+readiness(p[0],X.mast).pct+"%").join(", ")).join("\n");
+ return[`Harshi's learning summary (${new Date().toLocaleDateString("en-AU")}). She is in Year 9 in 2027 at Citipointe Christian College, Brisbane, aiming for the highest ATAR and a health/medicine degree.`,
+  `This week: ${mins(X.timeWeek)} learning, ${X.streak}-day streak, accuracy ${X.weeks.at(-1).acc??"—"}%.`,
+  "Courses: "+(D.courses||[]).map(c=>`${(CT.COURSES.find(x=>x.id===c.course)||{t:c.course}).t} ${c.pct}% (${c.lessons_done}/${c.lessons_total} lessons)`).join("; "),
+  "Skills: "+Object.values(X.mast).map(m=>`${skT(m.skill)} ${MN[effM(m)]} (${m.correct}/${m.total})`).join("; "),
+  "Exam readiness (practice, not predictions):\n"+r(),
+  "Needs attention: "+(alerts(X).map(a=>a[1]+" — "+a[2]).join("; ")||"nothing flagged"),
+  "Milestones: "+(D.milestones||[]).map(m=>`${m.title} (${m.status})`).join("; "),
+  "Please suggest what she should focus on next week and how I can support her."].join("\n\n")}
+
+/* ---------- shell ---------- */
+function frame(inner){
+ const kidSel=kids.length>1?`<select id="kidSel" class="noprint">${kids.map(k=>`<option value="${k.id}"${k.id===kid.id?" selected":""}>${esc(k.display_name)}</option>`).join("")}</select>`:"";
+ $("root").innerHTML=`<div class="shell"><aside class="side"><div class="brand"><img src="icon-192.png" alt=""><span><b>Dad’s dashboard</b><span>Harshi’s ATAR coach</span></span></div>
+ <nav class="nav" aria-label="Sections">${NAV.map(n=>`<button data-tab="${n[0]}" aria-current="${tab===n[0]?"page":"false"}">${svg(n[0])}<span class="lg">${n[1]}</span><span class="sh">${n[2]}</span></button>`).join("")}</nav><div class="foot">Updates live while this page is open.</div></aside>
+ <main><div class="top"><div><h1>${esc(NAV.find(n=>n[0]===tab)[1])}</h1><p class="muted">${kid?esc(kid.display_name||"Harshi"):""}${D&&D.state?" · last saved from her phone "+ago(D.state.updated_at):""}</p></div>
+ <div class="row noprint">${kidSel}<span class="live${unsub?"":" off"}" id="live"><i></i>${loadedAt?"Updated "+ago(loadedAt):"Loading…"}</span><button class="btn ghost" id="refresh">Refresh</button>${tab==="over"?`<button class="btn ghost" id="print">Print weekly summary</button><button class="btn" id="copyC">Copy summary for Claude</button>`:""}</div></div>
+ <div id="view">${inner}</div></main></div>`;
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;history.replaceState(null,"","#"+tab);render();window.scrollTo({top:0})});
+ $("refresh").onclick=()=>load(true);if($("print"))$("print").onclick=()=>print();
+ if($("kidSel"))$("kidSel").onchange=e=>{kid=kids.find(k=>k.id===e.target.value);load(true)};
+}
+function render(){
+ if(!kid){frame(`<div class="empty"><h2>Waiting for Harshi to join</h2><p>Go to <b>Settings</b> for the family code and the link that sets up her phone.</p></div>`+(tab==="set"?setV():""));bindSet();return}
+ if(!D){frame(`<p class="muted">Loading her progress…</p>`);return}
+ const X=derive();
+ frame(({over:overview,courses:coursesV,ready:readyV,skills:skillsV,act:actV,chat:chatV,road:roadV,set:setV})[tab](X));
+ if($("copyC"))$("copyC").onclick=async()=>{const t=summaryText(X);try{await navigator.clipboard.writeText(t);$("copyC").textContent="Copied — paste it to Claude"}catch(e){prompt("Copy this:",t)}};
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{skFilter=b.dataset.f;render()});
+ bindSet();
+}
+function bindSet(){
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};const me=Cloud.me();if(!me||!$("fc"))return;
+ const cf=Cloud.cfg(),setup=location.href.replace(/[^/]*([?#].*)?$/,"")+"index.html#cloud="+encodeURIComponent(btoa(JSON.stringify({u:cf.url,k:cf.key})));
+ on("cpCode",async()=>{try{await navigator.clipboard.writeText(me.family.invite_code);$("cpCode").textContent="Copied"}catch(e){}});
+ on("newCode",async()=>{if(!confirm("Make a new family code? The old one stops working (anyone already joined stays joined)."))return;try{await Cloud.rpc("new_invite_code");await Cloud.refreshMe();render()}catch(e){alert(Cloud.errText(e))}});
+ on("cpSetup",async()=>{try{await navigator.clipboard.writeText(setup);$("setupMsg").textContent="Link copied. Open it on Harshi’s phone."}catch(e){prompt("Copy this link:",setup)}});
+ on("shSetup",async()=>{try{if(navigator.share){await navigator.share({title:"Set up Harshi’s ATAR coach",text:"Open this on your phone to connect your ATAR coach:",url:setup});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(setup);$("setupMsg").textContent="Link copied. Open it on Harshi’s phone."}catch(e){prompt("Copy this link:",setup)}});
+ on("legacy",async()=>{try{await Cloud.rpc("retire_legacy",{p_off:!me.family.legacy_retired});await Cloud.refreshMe();render()}catch(e){alert(Cloud.errText(e))}});
+ on("out",async()=>{await Cloud.signOut();if(unsub)unsub();unsub=null;boot()});
+}
+let loading=false;
+async function load(force){
+ if(loading)return;loading=true;
+ try{kids=await Cloud.familyStudents();if(!kid||!kids.some(k=>k.id===kid.id))kid=kids[0]||null;
+  loadedAt=new Date().toISOString();if(kid){D=await Cloud.studentData(kid.id);loadedAt=new Date().toISOString();if(!unsub){unsub=Cloud.subscribe(kid.id,()=>{clearTimeout(load._t);load._t=setTimeout(()=>load(true),1500)})||null}}
+  render()}catch(e){frame(`<div class="msgline err">${esc(Cloud.errText(e))}</div>`)}
+ loading=false;
+}
+
+/* ---------- sign in ---------- */
+function loginView(msg,err){
+ const cf=Cloud.cfg(),me=Cloud.me(),email=localStorage.getItem("cloudEmail")||"";let body;
+ if(!cf.url||!cf.key)body=`<h1>Connect your database</h1><p class="muted">Paste the two values from Supabase → Project Settings → API keys. Both are safe to use in a web page. Never paste the secret key here.</p>
+  <label class="fl">Project URL<input id="lU" placeholder="https://xxxx.supabase.co" autocomplete="off"></label><label class="fl">Publishable key<input id="lK" placeholder="sb_publishable_…" autocomplete="off"></label><button class="btn" id="lSave">Save and continue</button>`;
+ else if(!me)body=`<h1>Dad’s dashboard</h1><p class="muted">Sign in with your email. We’ll email you a 6-digit code — no password.</p>
+  <label class="fl">Email<input id="lE" type="email" autocomplete="email" value="${esc(email)}"></label><div class="row"><button class="btn" id="lSend">Email me a code</button></div>
+  <div ${email?"":"hidden"} id="lCodeBox"><label class="fl">6-digit code<input id="lC" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label><button class="btn" id="lVer">Sign in</button></div>
+  <p class="small muted" style="margin-top:18px"><a href="#" id="lCfg">Change database connection</a></p>`;
+ else if(!me.profile)body=`<h1>Set up your family</h1><p class="muted">Signed in as ${esc(me.user.email)}.</p>
+  <label class="fl">Family name<input id="lF" value="Our family" maxlength="60"></label><label class="fl">Your name<input id="lN" value="Dad" maxlength="40"></label><button class="btn" id="lMake">Create family</button>
+  <details style="margin-top:18px"><summary class="small"><b>Joining as a second parent?</b></summary><label class="fl">Family code<input id="lJ" maxlength="8" autocapitalize="characters"></label><button class="btn ghost" id="lJoin">Join family</button></details>`;
+ else body=`<h1>This is Harshi’s account</h1><p class="muted">${esc(me.user.email)} is set up as a student. Sign in with your own email to see her progress.</p><button class="btn" id="lOut">Sign out</button>`;
+ $("root").innerHTML=`<div class="login"><div class="panel">${msg?`<p class="msgline${err?" err":""}">${esc(msg)}</p>`:""}${body}</div></div>`;
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on("lSave",()=>{const u=$("lU").value.trim().replace(/\/+$/,""),k=$("lK").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u)||!k)return loginView("Check the Project URL (https://xxxx.supabase.co) and the key.",1);if(/^sb_secret_|service_role/.test(k))return loginView("That’s a secret key — use the publishable key instead, and keep the secret one private.",1);Cloud.setCfg(u,k);loginView()});
+ on("lCfg",e=>{e.preventDefault();localStorage.removeItem("cloudUrl");localStorage.removeItem("cloudKey");localStorage.removeItem("harshiLive");loginView()});
+ on("lSend",async()=>{const e=$("lE").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return loginView("Type a full email address.",1);$("lSend").disabled=true;try{await Cloud.sendCode(e);localStorage.setItem("cloudEmail",e);loginView("Code sent to "+e+". Check your inbox (and junk).")}catch(x){loginView(Cloud.errText(x),1)}});
+ on("lVer",async()=>{$("lVer").disabled=true;try{await Cloud.verify(localStorage.getItem("cloudEmail")||$("lE").value,$("lC").value);boot()}catch(x){loginView(Cloud.errText(x),1)}});
+ on("lMake",async()=>{$("lMake").disabled=true;try{await Cloud.createFamily($("lF").value,$("lN").value);tab="set";boot()}catch(x){loginView(Cloud.errText(x),1)}});
+ on("lJoin",async()=>{try{await Cloud.joinFamily($("lJ").value,"Parent","parent");boot()}catch(x){loginView(Cloud.errText(x),1)}});
+ on("lOut",async()=>{await Cloud.signOut();loginView()});
+}
+async function boot(){
+ try{const me=await Cloud.refreshMe();if(!me||!me.profile||me.profile.role!=="parent")return loginView();load();clearInterval(poll);poll=setInterval(()=>{if(document.visibilityState==="visible")load()},60000)}
+ catch(e){loginView(Cloud.errText(e),1)}
+}
+Object.defineProperty(window,"__dash",{value:Object.freeze({data:()=>D})});
+Cloud.client();boot();
+}
+</script>
+</body>
+</html>

@@ -128,6 +128,85 @@ button:active:not(:disabled){transform:scale(.97)}
 .game .op.right{animation:pop .25s}
 @media (prefers-reduced-motion:reduce){.gbadge,.pet{animation:none}}
 </style>
+<style>
+/* ---- v3: white learning platform ---- */
+:root{color-scheme:light;--bg:#ffffff;--ink:#14173a;--mut:#545a82;--brand:#2337ff;--card:#ffffff;--soft:#f4f5fb;--line:#e3e5f2;--ok:#0b7a55;--coral:#e8392d}
+body{background:#fff}
+.ic.sm{width:14px;height:14px;vertical-align:-2px}
+.crumb{color:var(--mut);font-weight:700;font-size:14px;margin:0 0 2px}
+.sdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mut);padding:0 8px;height:28px;border-radius:99px;background:var(--soft)}
+.sdot i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.sdot.s-syncing i{background:var(--speed);animation:pulse 1s infinite}.sdot.s-offline i{background:#9aa0c3}.sdot.s-error i,.sdot.s-setup i{background:var(--coral)}
+@keyframes pulse{50%{opacity:.3}}
+@media(max-width:380px){.sdot span{display:none}}
+/* catalogue */
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.lhead h2{margin:0}
+.readyb{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--ink);font-weight:800;font-size:14px;padding:0 14px;border-radius:99px}
+.clist{display:grid;gap:14px;margin-top:16px}
+.ccard,.clearn{display:grid;grid-template-columns:72px minmax(0,1fr);width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:0;overflow:hidden}
+.ccard:hover,.clearn:hover{border-color:var(--gc)}
+.cband{background:var(--gc);color:#fff;display:grid;place-items:center}.cband .ic{width:30px;height:30px}
+.cbody{display:grid;gap:5px;padding:14px 16px}.cbody b{font-family:Outfit,sans-serif;font-size:19px;line-height:1.2}
+.blurb{font-size:14.5px;color:var(--mut);line-height:1.4}
+.cprog{display:block;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:4px}.cprog i{display:block;height:100%;background:var(--gc,var(--brand));border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cprog.big{height:12px;background:rgba(255,255,255,.25)}.cprog.big i{background:#fff}
+.cmeta{font-size:13px;font-weight:700;color:var(--mut)}.cmeta strong{color:var(--gc)}
+.clearn .eyebrow{color:var(--gc)}
+/* course hero */
+.chero{background:var(--gc);color:#fff;border-radius:22px;padding:22px 20px 20px;display:grid;gap:8px}
+.chero h2{color:#fff;margin:4px 0 0!important;font-size:28px}.chero p{margin:0;color:rgba(255,255,255,.92)}.chero .btn{justify-self:start;margin-top:6px}
+.cicon{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center}.cicon .ic{width:28px;height:28px}
+.certb{justify-self:start;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;border-radius:12px;padding:0 14px;font-size:14px}
+.lessons{display:grid;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.lrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);padding:12px 14px;border-radius:0;border-bottom:1px solid var(--line);min-height:62px}
+.lessons .lrow:last-child{border-bottom:0}
+.lrow .lt{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:14px;color:var(--mut)}
+.lrow.done .lt{background:var(--ok);color:#fff}.lrow.next{background:color-mix(in srgb,var(--brand) 6%,#fff)}.lrow.next .lt{background:var(--brand);color:#fff}
+.ln b{display:block;font-size:16px}.ln span{font-size:13.5px;color:var(--mut)}
+.lrow.test .lt,.lrow.chal .lt{background:color-mix(in srgb,var(--sun) 40%,#fff);color:#7a5a00}
+.lrow.chal{border:1.5px solid var(--line);border-radius:16px;margin-top:14px}
+.lrow.mini{grid-template-columns:minmax(0,1fr) auto;min-height:52px;border:0;border-top:1px solid var(--line)}
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.tlab{font-size:12.5px;font-weight:800;color:var(--mut);margin-right:2px}
+.tag{min-height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid transparent}
+.tg-ucat{background:#efeaff;color:#5532d6}.tg-senior{background:#e8ebff;color:#1b2bc4}.tg-exam{background:#fff2d6;color:#7a5200}.tg-naplan{background:#e2f6f1;color:#0a6f57}.tg-prereq{background:#ffe9e1;color:#a3320f}
+.tag[aria-expanded=true]{border-color:currentColor}
+.tagwhy{flex-basis:100%;margin:4px 0 0;font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px}
+#qv .tags{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+/* question extras */
+.passage{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 14px 14px 0;padding:14px 16px;margin:12px 0;font-size:16.5px;line-height:1.55;max-width:68ch}
+.qlabel{display:block;font-size:13px;font-weight:800;color:var(--mut);margin-bottom:4px;font-family:"Nunito Sans",sans-serif}
+.qsent{display:block;font-weight:600;margin-top:8px;font-size:.85em}
+.qtable{overflow-x:auto;margin:12px 0}.qtable .cap{font-weight:800;font-size:14px;margin:0 0 6px}
+.qtable table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+.qtable th,.qtable td{border:1px solid var(--line);padding:8px 10px;text-align:right}.qtable thead th{background:var(--soft);text-align:center}.qtable tbody th{text-align:left;background:#fafbff}
+.opts.keep{grid-template-columns:1fr}
+.calcb{margin:4px 0 8px}
+.calc{border:1.5px solid var(--line);border-radius:16px;padding:10px;max-width:300px;margin:0 0 12px;background:#fff}
+.calc input{width:100%;text-align:right;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckeys button{min-height:44px;background:var(--soft);color:var(--ink);font-weight:800;font-size:18px;border-radius:10px}
+.pace{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ok)}.pace.over{color:var(--coral)}
+.pchip{display:inline-block;font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e2f6f1;color:var(--ok)}.pchip.over{background:#ffe9e1;color:#a3320f}
+.pacebars{position:relative;display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px;border-bottom:1.5px solid var(--line);margin:8px 0 14px}
+.pb{flex:1;height:100%;display:flex;align-items:flex-end}.pb i{display:block;width:100%;background:var(--ok);border-radius:6px 6px 0 0;min-height:4px}.pb i.over{background:var(--speed)}.pb.no i{opacity:.45}
+.pline{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.5}
+/* readiness */
+.readyc{display:grid;gap:12px;width:100%;text-align:left}.rch{display:grid;gap:2px}.rch b{font-family:Outfit,sans-serif;font-size:19px}
+.rings3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.r3{display:grid;justify-items:center;gap:4px;text-align:center}.r3 b{font-size:13px;line-height:1.2}.r3 .ring{width:68px;height:68px}
+.rlist{display:grid;gap:8px}
+.rrow{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.rrow summary{display:grid;grid-template-columns:minmax(0,1fr) 34% 44px;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.rrow summary::-webkit-details-marker{display:none}.rl{font-weight:800}.rbar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--brand);border-radius:9px}.rp{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+/* account */
+.fl{display:grid;gap:6px;font-weight:800;font-size:14px;margin:10px 0}.fl input{font:inherit;font-weight:600;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.fl input:focus{outline:3px solid color-mix(in srgb,var(--brand) 30%,transparent);border-color:var(--brand)}
+.acct{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}.acct p{margin:4px 0}
+.sline{display:flex;align-items:center;gap:8px;font-weight:800}.sline i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.sline.s-error i,.sline.s-setup i{background:var(--coral)}.sline.s-offline i{background:#9aa0c3}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+/* certificate */
+.cert{border:3px solid var(--gc);border-radius:24px;padding:34px 22px;text-align:center;display:grid;justify-items:center;gap:6px;background:#fff}
+.cert .cicon{background:var(--gc);color:#fff;width:72px;height:72px;border-radius:22px}.cert h2{font-size:30px;margin:4px 0!important}.cname{font-family:Outfit,sans-serif;font-size:40px;font-weight:800;color:var(--gc);margin:0}
+@media print{#bar,#tabs,#fab,.row{display:none!important}.cert{border-width:4px;margin-top:40px}}
+</style>
 </head>
 <body>
 <style>
@@ -140,7 +219,7 @@ button:active:not(:disabled){transform:scale(.97)}
 #nudge{font-size:18px;margin:14px 0 16px;max-width:60ch}
 #hero .btn{background:var(--sun);color:#14173a;font-size:18px;padding:14px 22px}
 </style>
-<header id="bar"><div class="wrap barin"><b id="barT">Today</b><span class="chips"><span id="cStreak" class="chip2"></span><span id="cXp" class="chip2 xp">0 XP</span><button id="petMini" class="petmini" aria-label="Me"></button></span></div></header>
+<header id="bar"><div class="wrap barin"><b id="barT">Today</b><span class="chips"><span id="syncDot" class="sdot" hidden></span><span id="cStreak" class="chip2"></span><span id="cXp" class="chip2 xp">0 XP</span><button id="petMini" class="petmini" aria-label="Me"></button></span></div></header>
 
 <style>
 main{padding:22px 0 40px}
@@ -265,6 +344,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color
 
 <script src="mathgen.js"></script>
 <script src="games.js"></script>
+<script src="content.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cloud.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -583,7 +665,7 @@ function msView(g){
 }
 function bindMs(g){
  const M=milestones(g);
- document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{S.ms=S.ms||{};const id=b.dataset.ms,v=b.dataset.v;S.ms[id]=S.ms[id]===v?undefined:v;if(!S.ms[id])delete S.ms[id];if(S.ms[id])tick("t");if(v==="ok"&&S.ms[id]&&!(S.msx||{})[id]){S.msx=S.msx||{};S.msx[id]=1;S.xp+=10}save();redrawMs(g)});
+ document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{S.ms=S.ms||{};const id=b.dataset.ms,v=b.dataset.v;S.ms[id]=S.ms[id]===v?undefined:v;try{Cloud.event({kind:"milestone",course:"road",skill:id,detail:{status:S.ms[id]||"open"}})}catch(e){}if(!S.ms[id])delete S.ms[id];if(S.ms[id])tick("t");if(v==="ok"&&S.ms[id]&&!(S.msx||{})[id]){S.msx=S.msx||{};S.msx[id]=1;S.xp+=10}save();redrawMs(g)});
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const el=b.closest(".ms");el.classList.add("now-open");const m=M.find(x=>x.id===b.dataset.open);b.parentElement.outerHTML=`<ul>${m.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small"><strong>Checkpoint:</strong> ${esc(m.chk)}</p>`});
  document.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const m=M.find(x=>x.id===b.dataset.help);askView("My milestone “"+m.t+"” ("+m.when+") isn’t on track. The checkpoint was: "+m.chk+". What should I do now, and does it change my pathway to "+(S.dream||g.t)+"?",true)});
 }
@@ -620,92 +702,6 @@ const keys=()=>MKEY[(goal()||{}).id||"unsure"]||[];
 function upNext(){const k=keys();return SK.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m||(k.includes(b.id)-k.includes(a.id))||SK.indexOf(a)-SK.indexOf(b))[0]}
 const mctx=()=>MG.ctx((goal()||{}).id);
 const bar=m=>`<span class="mbar">${[1,2,3,4].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span>`;
-function labHome(){
- V="lab";const g=goal(),nx=upNext(),M=S.math||{tests:[]},lt=(M.tests||[]).at(-1),tot=SK.reduce((a,s)=>a+msk(s.id).m,0),pct=Math.round(tot/(SK.length*4)*100);
- const kn=[ROUNDS[3],ROUNDS[4]];
- $("app").innerHTML=`<section class="road lab">
- <div class="course"><span class="eyebrow">Course</span><h2>Maths for ${esc(g?g.t:"health careers")}</h2>
-  <p>${g&&g.subj.some(s=>/Methods/.test(s[0])&&s[1]==="must")?"Your goal needs Maths Methods in Year 11–12. These 10 skills are your foundation.":"Strong maths keeps every health door open."}</p>
-  <div class="cbar"><i style="width:${pct}%"></i></div><p class="small"><b>${pct}% course mastery</b> · ${SK.filter(s=>msk(s.id).m===4).length} of 10 skills mastered</p>
-  <button class="btn sunbtn" id="lMain">${S.mset?"Continue "+({practice:"practice",placement:"placement test",daily:"daily mix",test:"weekly test"}[S.mset.kind]):!M.placed?"Start placement test":"Practise: "+esc(nx.t)}</button></div>
- <div class="duo"><button class="card" id="lDaily"><b>Daily mix</b><span>5 questions · about 5 min</span></button><button class="card" id="lTest"><b>Weekly test</b><span>${lt?`Last: ${lt.s}/${lt.n}`:"10 questions"}</span></button></div>
- <h3>Skills</h3><div class="units">${SK.map((s,i)=>{const st=msk(s.id);return`<button class="unit${s===nx?" next":""}" data-sk="${s.id}"><span class="num">${i+1}</span><span class="ut"><b>${esc(s.t)}</b><span>${MNAME[st.m]}${keys().includes(s.id)?" · key for your goal":""}${s===nx?" · up next":""}</span></span>${bar(st.m)}</button>`}).join("")}</div>
- <h3>ATAR know-how</h3><div class="units">${kn.map(r=>`<button class="unit" data-r="${r.id}"><span class="num">${S.done[r.id]?"✓":"★"}</span><span class="ut"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span></button>`).join("")}</div>
- <p class="why" style="margin-top:12px">Mastery: Attempted → Familiar → Proficient → Mastered. Get 4 of 5 right in a practice set to level up.</p></section>`;
- $("lMain").onclick=()=>S.mset?setView():!M.placed?startSet("placement"):skillView(nx.id);
- $("lDaily").onclick=()=>startSet("daily");$("lTest").onclick=()=>startSet("test");
- document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
- document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>startRound(b.dataset.r));
- hero();
-}
-function skillView(id){
- V="skill";const s=SK.find(x=>x.id===id),st=msk(id),ex=MG.G[id](st.l,mctx());
- $("app").innerHTML=`<section class="road lab"><h2>${esc(s.t)}</h2><p class="muted small">${bar(st.m)} ${MNAME[st.m]} · practising at level ${st.l} of 3</p>
- <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
- <p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
- <h3>Worked example</h3><div class="ex"><p>${ex.q}</p>${ex.type==="mc"?`<p><b>Answer:</b> ${ex.opts[ex.a]}</p>`:""}<ol>${ex.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>
- <div class="row"><button class="btn" id="sGo">Practise · level ${st.l} (5 questions)</button><button class="btn ghost" id="sBack">Back</button></div></section>`;
- $("sGo").onclick=()=>startSet("practice",id);$("sBack").onclick=labHome;window.scrollTo({top:0});
-}
-function startSet(kind,id){
- const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)});let qs=[];
- if(kind==="practice"){const l=msk(id).l;qs=Array.from({length:5},()=>mk(id,l))}
- else if(kind==="placement")qs=SK.map(s=>mk(s.id,2));
- else if(kind==="test")qs=SK.map(s=>{const st=msk(s.id);return mk(s.id,st.m?st.l:1)});
- else{const started=SK.filter(s=>msk(s.id).m>0),pool=started.length?started:SK.slice(0,3);
-  const weak=pool.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m),mast=pool.filter(s=>msk(s.id).m===4);
-  const pick=[weak[0],weak[0],weak[1]||weak[0],weak[2]||weak[0],mast.length?mast[Math.floor(Math.random()*mast.length)]:weak[1]||weak[0]];
-  qs=pick.map(s=>mk(s.id,msk(s.id).l))}
- S.mset={kind,sk:id||null,qs,i:0,res:[],d:today()};save();setView();
-}
-function setView(){
- V="set";const m=S.mset,it=m.qs[m.i],q=it.q,r=m.res[m.i],s=ALLSK.find(x=>x.id===it.sk);
- const dots=m.qs.map((_,i)=>`<i class="${m.res[i]?(m.res[i].ok?"ok":"no"):i===m.i?"cur":""}"></i>`).join("");
- $("app").innerHTML=`<section id="qv" class="lab"><div class="rt"><span>${esc({practice:s.t,placement:"Placement test",daily:"Daily mix",test:"Weekly test"}[m.kind])}</span><span>${m.i+1} of ${m.qs.length}</span></div><div class="mdots">${dots}</div>
- ${m.kind!=="practice"?`<p class="muted small">${esc(s.t)} · level ${it.l}</p>`:""}
- <h2 class="mq">${q.q}</h2>
- ${q.type==="mc"?`<div class="opts">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
- <div id="mHint"></div><div id="mFb"></div>
- <div class="row" id="mBtns">${r?"":`${q.type==="num"?`<button class="btn" id="mChk">Check</button>`:""}<button class="btn alt" id="mHintB">Hint</button>`}<button class="btn ghost" id="mExit">Save and exit</button></div></section>`;
- $("mExit").onclick=courseBack(m.sk);
- const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
- if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
- const go=v=>{if(m.res[m.i])return;tick("m");const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}chime(ok?1:0);S.last=today();save();hero();setView()};
- if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
- else{const inp=$("mIn");if(!r){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==="Enter")$("mChk").click()};
-  $("mChk").onclick=()=>{if(!inp.value.trim()){$("mHint").innerHTML=`<p class="grill">Type an answer first — a guess is fine.</p>`;return}go(inp.value)}}}
- if(r){
-  if(q.type==="mc")document.querySelectorAll(".op").forEach((b,i)=>{if(i===q.a)b.classList.add("right");else if(i===r.ans)b.classList.add("wrong")});
-  const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
-  $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}
-   <details${r.ok?"":" open"}><summary>${it.sk.startsWith("sci_")?"Why":"Show the working"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
-   <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
-  $("mNext").onclick=()=>{m.i++;m.hint=null;save();if(m.i>=m.qs.length)finishSet();else setView()};$("mNext").focus({preventScroll:true});
-  const ex=$("mExp");if(ex)ex.onclick=async()=>{ex.disabled=true;$("mAi").innerHTML=`<p class="muted small">Your coach is writing an explanation…</p>`;
-   const plain=x=>String(x).replace(/<sup>([^<]*)<\/sup>/g,"^$1").replace(/<[^>]+>/g,"");
-   const a=await aiText("ask",[{role:"user",content:`I’m practising ${s.t}. Question: ${plain(q.q)} The correct answer is ${plain(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plain(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
-   if($("mAi"))$("mAi").innerHTML=a.text?`<div class="ai">${fmt(a.text)}</div>`:`<p class="grill">${esc(a.err||"No explanation came back.")}</p>`}}
-}
-function finishSet(){
- const m=S.mset,ok=m.res.filter(x=>x.ok).length,n=m.qs.length,msgs=[];S.math=S.math||{sk:{},placed:false,tests:[]};
- if(m.kind==="practice"){const st=msk(m.sk),s=ALLSK.find(x=>x.id===m.sk),old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);
-  if(ok>=4){const L=st.l;st.m=Math.max(st.m,Math.min(4,L+1));if(L<3)st.l=L+1;if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’ve mastered the top level. It’ll come back in daily mixes to keep it fresh.")}
-  else if(ok<=2&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
-  else msgs.push("Get 4 of 5 to level up. Try the set again"+(m.sk&&m.sk.startsWith("sci_")?".":" — new numbers every time."))}
- else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.t++;if(r&&r.ok)st.c++;
-  if(m.kind==="placement"){if(r&&r.ok){st.m=Math.max(st.m,2);st.l=Math.max(st.l,2)}else{st.m=Math.max(st.m,1)}}
-  else{st.m=Math.max(st.m,1);if(r&&r.ok&&it.l===3)st.m=4;if(r&&r.ok&&m.kind==="test"&&st.m<4){st.m=Math.max(st.m,Math.min(4,it.l+1));st.l=Math.min(3,Math.max(st.l,it.l+1))}if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SK.find(x=>x.id===it.sk).t+" slipped to Proficient — a quick practice set will win it back.")}}});
-  if(m.kind==="placement"){S.math.placed=true;msgs.push("Your starting levels are set. Start with the skill marked “up next”.")}
-  if(m.kind==="test"){S.math.tests=(S.math.tests||[]).concat({d:today(),s:ok,n}).slice(-20)}}
- S.mset=null;save();hero();V="mdone";
- const wrong=m.qs.map((it,i)=>[it,m.res[i]]).filter(x=>x[1]&&!x[1].ok);
- $("app").innerHTML=`<section class="road lab"><h2>${ok}/${n}</h2><p style="font-size:19px">${ok===n?"Perfect set!":ok>=n*0.8?"Great work.":ok>=n*0.5?"Good effort — the misses are where the learning is.":"Tough set. That’s how you find what to practise."}</p>
- ${msgs.map(x=>`<p class="tell">${esc(x)}</p>`).join("")}
- ${wrong.length?`<h3>To look at again</h3><ul>${[...new Set(wrong.map(x=>x[0].sk))].map(id=>`<li><button class="btn ghost" data-sk="${id}">${esc(ALLSK.find(s=>s.id===id).t)}</button></li>`).join("")}</ul>`:""}
- <div class="row">${m.kind==="practice"?`<button class="btn" id="fAgain">Practise again</button>`:""}<button class="btn alt" id="fLab">Back to course</button></div></section>`;
- $("fLab").onclick=courseBack(m.sk);const a=$("fAgain");if(a)a.onclick=()=>startSet("practice",m.sk);
- document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>(b.dataset.sk.startsWith("sci_")?sciTopic:skillView)(b.dataset.sk));
-}
 
 /* ---------- activity log + "Send progress to Dad" packet ---------- */
 function tick(k){try{S.log=S.log||{};const d=today();const e=S.log[d]=S.log[d]||{q:0,m:0,c:0,t:0,w:0};e[k]=(e[k]||0)+1;const ks=Object.keys(S.log).sort();while(ks.length>180)delete S.log[ks.shift()]}catch(e){}}
@@ -752,11 +748,6 @@ function petSVG(st,col,happy){
  const size=st===1?0.86:1;
  return`<svg viewBox="0 0 112 112" class="pet"><ellipse cx="56" cy="104" rx="30" ry="6" fill="rgba(0,0,0,.18)"/><g transform="translate(56 64) scale(${size}) translate(-56 -64)"><path d="M56 22c26 0 40 20 40 44s-16 36-40 36-40-12-40-36 14-44 40-44z" fill="${col}"/><path d="M30 46q6-18 26-20" stroke="rgba(255,255,255,.6)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="88" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/>${cap}${eyes}${specs}${mouth}${steth}${crown}</g></svg>`;
 }
-function quests(){const d=today(),e=(S.log||{})[d]||{},[ga,gb]=dayGames(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
- const learn=[{id:"m5",t:"Answer 5 maths or science questions",k:"m",n:5,ic:"calc",f:()=>startSet("daily")},{id:"c1",t:"Ask your coach a question",k:"c",n:1,ic:"chat",f:()=>askView()},{id:"t1",t:"Tick a milestone on your road map",k:"t",n:1,ic:"map",f:roadmap}];
- let third=seed%3?learn[0]:learn[(seed>>2)%3];if(new Date().getDay()===0&&Object.keys(S.done).length>=3)third={id:"w1",t:"Do your weekly check-in",k:"w",n:1,ic:"heart",f:()=>startRound("wk")};
- const list=[{id:"g1",t:"Play "+ga.t,k:"g_"+ga.id,n:1,ic:ga.icon,col:ga.col,f:()=>playGame(ga.id)},{id:"g2",t:"Play "+gb.t,k:"g_"+gb.id,n:1,ic:gb.icon,col:gb.col,f:()=>playGame(gb.id)},third];
- return list.map(q=>({...q,have:Math.min(q.n,e[q.k]||0),done:(e[q.k]||0)>=q.n}))}
 const BADGES=[["first","First heartbeat","Earned your first XP",s=>s.xp>0],["goal","Road mapper","Picked a goal",s=>!!s.goal],["streak3","On fire","3-day streak",()=>streak()>=3],["streak7","Week warrior","7-day streak",()=>streak()>=7],["streak30","Unstoppable","30-day streak",()=>streak()>=30],
  ["placed","Placed","Finished the maths placement test",s=>!!(s.math&&s.math.placed)],["master1","First mastery","Mastered a maths skill",s=>Object.values((s.math||{}).sk||{}).some(x=>x.m===4)],["prof5","Halfway hero","5 maths skills Proficient or better",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m>=3).length>=5],["allmaster","Maths master","Mastered all 10 maths skills",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m===4).length>=10],
  ["test8","Test ace","8+ on a weekly maths test",s=>((s.math||{}).tests||[]).some(t=>t.s>=8)],["coach5","Curious mind","Asked the coach 5 questions",s=>(s.chat||[]).filter(m=>m.r==="u").length>=5],["plan","Big planner","Got your detailed plan",s=>!!s.deep],
@@ -774,10 +765,6 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
  let f=0;(function step(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<110)requestAnimationFrame(step);else c.remove()})()}
 let AC=null;function chime(n){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=n===3?[523,659,784,1047]:n===2?[440,660]:n===0?[196]:[660];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.25);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.3)})}catch(e){}}
 const PETLINES=["You’ve got this, ","Small steps every day, ","My heart rate goes up when you do maths, ","Future doctor energy, ","One quest at a time, "];
-function questCard(){const qs=quests(),st=streak(),all=qs.every(q=>q.done),n=qs.filter(q=>q.done).length;
- return`<section class="sec quests"><div class="qhead"><div><h2>Today’s quests</h2><p class="muted small">${all?"All done — +30 XP bonus earned!":n+" of 3 done · finish all for +30 XP"}</p></div><span class="flame${st?"":" off"}" title="Day streak">${IC("flame","ic")} ${st}</span></div>
- <div class="qlist">${qs.map((q,i)=>`<button class="q${q.done?" done":""}" data-q="${i}" style="--gc:${q.col||"var(--brand)"}"><span class="qi">${IC(q.done?"check":q.ic,"ic")}</span><span class="qt">${esc(q.t)}</span><span class="muted small">${q.done?"Done":q.have+"/"+q.n}</span></button>`).join("")}</div></section>`}
-function bindQuests(){const qs=quests();document.querySelectorAll(".quests [data-q]").forEach(b=>b.onclick=()=>qs[+b.dataset.q].f())}
 function trophies(){V="trophy";hero();S.badges=S.badges||{};const st=petStage(),pc=(S.pet&&S.pet.c)||0;
  $("app").innerHTML=`<section class="road"><h2>${esc(petName())} and your trophies</h2>
  <div class="petbig">${petSVG(st,PETC[pc][1],activeOn(today()))}</div>
@@ -797,8 +784,8 @@ const syncCfg=()=>({url:(ls(SYNC.url)||(window.SYNC_CFG||{}).url||"").trim().rep
 function famCode(){let c=ls(SYNC.code);if(!c){const a=new Uint8Array(18);crypto.getRandomValues(a);c=Array.from(a,b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");ls(SYNC.code,c)}return c}
 const sbHead=k=>/^sb_/.test(k)?{apikey:k,"content-type":"application/json"}:{apikey:k,Authorization:"Bearer "+k,"content-type":"application/json"};
 let syncT=null,syncing=false;
-function scheduleSync(){if(!syncCfg().url)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),4000)}
-async function syncNow(keep){const c=syncCfg();if(!/^https:\/\//.test(c.url)||!c.key)return{ok:false,msg:"Not set up"};if(syncing&&!keep)return{ok:false,msg:"busy"};syncing=true;
+function scheduleSync(){if(!syncCfg().url||ls("legacyOff")==="1")return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),4000)}
+async function syncNow(keep){if(ls("legacyOff")==="1")return{ok:false,msg:"The old link is turned off"};const c=syncCfg();if(!/^https:\/\//.test(c.url)||!c.key)return{ok:false,msg:"Not set up"};if(syncing&&!keep)return{ok:false,msg:"busy"};syncing=true;
  try{const code=famCode(),body=JSON.stringify({p_code:code,p_data:{v:1,packet:dadPacket(),state:{...S,pos:null}}});
   const r=await fetch(c.url+"/rest/v1/rpc/save_progress",{method:"POST",headers:sbHead(c.key),body,keepalive:keep&&body.length<60000});
   if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}S.syncErr=m||("error "+r.status);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return{ok:false,msg:S.syncErr}}
@@ -860,7 +847,7 @@ function bindSync(){
 }
 
 /* ---------- Train tab: brain games ---------- */
-const GM=window.Games,IC=GM.icon,ALLSK=[...SK,...GM.SCI];
+const GM=window.Games,IC=GM.icon;
 const gst=id=>{S.games=S.games||{};return S.games[id]=S.games[id]||{best:0,level:1,plays:0,last:null}};
 const LVL={memory:[6,8],speed:[15,25],focus:[18,28],logic:[90,115],words:[8,10]};
 const gameApi={esc:x=>esc(x),confetti:()=>confetti(),sound:n=>{try{chime(n)}catch(e){}},level:id=>gst(id).level,best:id=>gst(id).best,
@@ -868,7 +855,7 @@ const gameApi={esc:x=>esc(x),confetti:()=>confetti(),sound:n=>{try{chime(n)}catc
  done(id,{score}){const st=gst(id),L=st.level,th=LVL[id];st.plays++;st.last=today();if(score>st.best)st.best=score;
   let up=false;if(L<3&&score>=th[L-1]){st.level=L+1;up=true}
   const xp=Math.min(50,10+Math.round({memory:score*3,speed:score,focus:Math.max(0,score)/2,logic:score/4,words:score*2}[id]||0))+(up?20:0);
-  S.xp+=xp;S.last=today();tick("g");tick("g_"+id);save();hero();return{xp,levelUp:up,level:st.level}}};
+  S.xp+=xp;S.last=today();tick("g");tick("g_"+id);try{Cloud.event({kind:"game",course:"brain",skill:id,level:st.level,detail:{score,best:st.best,levelUp:up}})}catch(e){}save();hero();return{xp,levelUp:up,level:st.level}}};
 function playGame(id){V="game";chrome();GM.play(id,$("app"),gameApi);window.scrollTo({top:0})}
 function radar(st){const L=GM.LIST,n=L.length,cx=110,cy=104,R0=78,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
  const ring=f=>L.map((_,i)=>pt(i,R0*f).join(",")).join(" "),poly=L.map((g,i)=>pt(i,R0*Math.max(.06,st[g.id]/100)).join(",")).join(" ");
@@ -888,33 +875,261 @@ function trainView(){
 /* ---------- Learn catalogue + Science course ---------- */
 const coursePct=list=>Math.round(list.reduce((a,s)=>a+msk(s.id).m,0)/(list.length*4)*100);
 function ringSVG(p,col){const C=2*Math.PI*26;return`<svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 32 32)" class="rarc"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${p}%</text></svg>`}
+
+/* ---------- learning platform: courses → units → lessons → exercises ---------- */
+const CT=window.Content,CL=CT.COURSES;
+const SCI_OLD=GM.SCI.map(x=>({...x,ex:CT.SCI_EX[x.id]}));
+const ALLSK=[...SK,...SCI_OLD,...Object.entries(CT.SKILLS).map(([id,x])=>({id,...x}))];
+const SKM=Object.fromEntries(ALLSK.map(s=>[s.id,s]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const courseOf=id=>CL.find(c=>c.units.some(u=>u.l.includes(id)));
+const unitById=id=>CL.flatMap(c=>c.units.map(u=>({...u,c}))).find(u=>u.id===id);
+const tagsOf=id=>CT.SKILL_TAGS[id]||[];
+const canLevel=sk=>!!(MG.G[sk]||CT.has(sk));
+const plainQ=x=>String(x||"").replace(/<sup>([^<]*)<\/sup>/g,"^$1").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+// Mastery fades without practice: Mastered → Proficient after 3 weeks, → Familiar after 6 weeks.
+function effM(id){const st=msk(id);if(st.m<3||!st.last)return st.m;const d=days(st.last,today());if(d>=42)return 2;if(d>=21&&st.m===4)return 3;return st.m}
+const needsReview=id=>effM(id)<msk(id).m;
+function lessonTitle(c,l){return c.kind==="rounds"?(ROUNDS.find(r=>r.id===l)||{t:l}).t:c.kind==="games"?(GM.LIST.find(g=>g.id===l)||{t:l}).t:SKM[l].t}
+function lessonMin(c,l){return c.kind==="rounds"?(ROUNDS.find(r=>r.id===l)||{m:5}).m:c.kind==="games"?2:CT.MIN[l]||8}
+function lessonPts(c,l){if(c.kind==="rounds")return S.done[l]?4:0;if(c.kind==="games"){const g=(S.games||{})[l];return g&&g.plays?Math.min(4,1+g.level):0}return effM(l)}
+const lessonDone=(c,l)=>c.kind==="games"?lessonPts(c,l)>=2:lessonPts(c,l)>=(c.kind?4:3);
+const lessonsOf=c=>c.units.flatMap(u=>u.l);
+function courseStats(c){const L=lessonsOf(c);return{pct:Math.round(L.reduce((a,l)=>a+lessonPts(c,l),0)/(L.length*4)*100),done:L.filter(l=>lessonDone(c,l)).length,total:L.length,mins:L.reduce((a,l)=>a+lessonMin(c,l),0)}}
+function resumeOf(c){const L=lessonsOf(c),r=(S.resume||{})[c.id];if(r&&L.includes(r)&&!lessonDone(c,r))return r;return L.find(l=>!lessonDone(c,l))||r||L[0]}
+function openLesson(c,l){S.resume=S.resume||{};S.resume[c.id]=l;S.lastCourse=c.id;save();if(c.kind==="rounds")return startRound(l);if(c.kind==="games")return playGame(l);skillView(l)}
+function certCheck(){S.certs=S.certs||{};for(const c of CL){if(S.certs[c.id])continue;const s=courseStats(c);if(s.done===s.total){S.certs[c.id]=today();S.xp+=100;save();setTimeout(()=>{confetti();chime(3);toast("trophy","Certificate earned!",c.t+" complete")},400);try{Cloud.event({kind:"certificate",course:c.id})}catch(e){}}}}
+function tagChips(tags){if(!tags.length)return"";const seen=new Set();return`<div class="tags"><span class="tlab">Where this shows up</span>${tags.filter(t=>CT.TAGS[t]&&!seen.has(CT.TAGS[t].t)&&seen.add(CT.TAGS[t].t)).map(t=>`<button class="tag tg-${CT.TAGS[t].g.toLowerCase()}" data-tag="${t}" aria-expanded="false">${esc(CT.TAGS[t].t)}</button>`).join("")}<p class="tagwhy" hidden></p></div>`}
+function bindTags(){document.querySelectorAll(".tags").forEach(box=>{const w=box.querySelector(".tagwhy");box.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{const open=b.getAttribute("aria-expanded")==="true";box.querySelectorAll("[data-tag]").forEach(x=>x.setAttribute("aria-expanded","false"));if(open){w.hidden=true;return}b.setAttribute("aria-expanded","true");w.textContent=CT.TAGS[b.dataset.tag].why;w.hidden=false})})}
+function genQ(sk,l,c){const q=CT.has(sk)?CT.gen(sk,l):sk.startsWith("sci_")?GM.sciQ(sk):MG.G[sk](l,c);q.tags=tagsOf(sk);return q}
+const courseBack=sk=>()=>{const c=sk&&courseOf(sk)||(S.mset&&CL.find(x=>x.id===S.mset.course))||CL[0];courseView(c.id)};
+
+/* ---------- readiness ---------- */
+function readiness(tagList){const tl=tagList.split(","),sks=ALLSK.filter(s=>courseOf(s.id)&&tagsOf(s.id).some(t=>tl.includes(t)));return{pct:sks.length?Math.round(sks.reduce((a,s)=>a+effM(s.id),0)/(sks.length*4)*100):0,sks}}
+function targetPct(T){const ps=T.parts.map(p=>readiness(p[0]).pct);return Math.round(ps.reduce((a,b)=>a+b,0)/ps.length)}
+function miniRings(){return`<div class="rings3">${CT.TARGETS.map(T=>`<span class="r3">${ringSVG(targetPct(T),T.id==="ucat"?"#7b5cff":T.id==="senior"?"#2337ff":"#0fa38a")}<b>${esc(T.t)}</b></span>`).join("")}</div>`}
+function readinessView(){
+ V="ready";
+ $("app").innerHTML=`<section class="road"><h2>Exam readiness</h2><p class="muted">How much of the practice for each exam you’ve mastered so far. It’s practice readiness, not a predicted score.</p>
+ ${CT.TARGETS.map(T=>`<h3>${esc(T.t)} <span class="muted small">· ${targetPct(T)}%</span></h3><div class="rlist">${T.parts.map(([tags,label])=>{const r=readiness(tags);return`<details class="rrow"><summary><span class="rl">${esc(label)}</span><span class="rbar"><i style="width:${r.pct}%"></i></span><span class="rp">${r.pct}%</span></summary><div class="rsk">${r.sks.map(s=>`<button class="lrow mini" data-sk="${s.id}"><span class="ln"><b>${esc(s.t)}</b><span>${esc(courseOf(s.id).t)} · ${MNAME[effM(s.id)]}${needsReview(s.id)?" · needs review":""}</span></span>${bar(effM(s.id))}</button>`).join("")}</div></details>`}).join("")}</div>`).join("")}
+ <div class="row"><button class="btn ghost" id="rBack">All courses</button></div></section>`;
+ document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));$("rBack").onclick=learnHome;hero();
+}
+
+/* ---------- catalogue and course pages ---------- */
 function learnHome(){
- V="learnhome";const g=goal(),kn=[ROUNDS[3],ROUNDS[4]],knd=kn.filter(r=>S.done[r.id]).length;
- const card=(id,col,ic,t,s,p)=>`<button class="course-card" id="${id}" style="--gc:${col}"><span class="gicon">${IC(ic,"ic")}</span><span class="gtx"><b>${t}</b><span>${s}</span></span>${ringSVG(p,col)}</button>`;
- $("app").innerHTML=`<section class="road"><h2>Courses</h2><p class="muted">Built around your goal: ${esc(g?g.t:"a health career")}. Lessons first, then practice until it sticks.</p>
- <div class="courses">${card("cMath","#2337ff","calc","Maths for "+esc(g?g.t:"health"),"10 skills · Year 9 to Methods preview",coursePct(SK))}
- ${card("cSci","#0fa38a","flask","Science starter","Cells, body systems, atoms, reactions",coursePct(GM.SCI))}
- ${card("cKnow","#ff7a29","star","ATAR know-how","How the ATAR works · study myth-busters",Math.round(knd/2*100))}</div></section>`;
- $("cMath").onclick=labHome;$("cSci").onclick=sciCourse;$("cKnow").onclick=()=>{V="know";$("app").innerHTML=`<section class="road"><h2>ATAR know-how</h2><div class="units">${kn.map(r=>`<button class="unit" data-r="${r.id}"><span class="num">${S.done[r.id]?IC("check","ic"):IC("star","ic")}</span><span class="ut"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span></button>`).join("")}</div><div class="row"><button class="btn ghost" id="kb">All courses</button></div></section>`;document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>startRound(b.dataset.r));$("kb").onclick=learnHome};
+ V="learnhome";
+ $("app").innerHTML=`<section class="road"><div class="lhead"><h2>Courses</h2><button class="readyb" id="lReady">${IC("star","ic")} Exam readiness</button></div>
+ <div class="clist">${CL.map(c=>{const s=courseStats(c),cert=(S.certs||{})[c.id];return`<button class="ccard" data-c="${c.id}" style="--gc:${c.col}"><span class="cband">${IC(c.icon,"ic")}</span><span class="cbody"><b>${esc(c.t)}</b><span class="blurb">${esc(c.blurb)}</span><span class="cprog"><i style="width:${s.pct}%"></i></span><span class="cmeta">${s.pct}% complete · ${s.done} of ${s.total} lessons${cert?` · <strong>${IC("trophy","ic sm")} Certificate</strong>`:""}</span></span></button>`}).join("")}</div></section>`;
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>courseView(b.dataset.c));$("lReady").onclick=readinessView;hero();
+}
+function courseView(id){
+ V="course";const c=CL.find(x=>x.id===id),s=courseStats(c),cert=(S.certs||{})[c.id],res=resumeOf(c);S.lastCourse=c.id;
+ const row=(l,i)=>{const done=lessonDone(c,l),m=c.kind?null:effM(l);return`<button class="lrow${done?" done":""}${l===res&&!done?" next":""}" data-l="${l}"><span class="lt">${done?IC("check","ic"):i}</span><span class="ln"><b>${esc(lessonTitle(c,l))}</b><span>${lessonMin(c,l)} min${c.kind?(done?" · done":""):" · "+MNAME[m]}${!c.kind&&needsReview(l)?" · needs review":""}${l===res&&!done?" · up next":""}</span></span>${c.kind?"":bar(m)}</button>`};
+ let n=0;
+ $("app").innerHTML=`<section class="road">
+ <div class="chero" style="--gc:${c.col}"><span class="cicon">${IC(c.icon,"ic")}</span><h2>${esc(c.t)}</h2><p>${esc(c.blurb)}</p>
+  <div class="cprog big"><i style="width:${s.pct}%"></i></div><p class="small"><b>${s.pct}% complete</b> · ${s.done} of ${s.total} lessons · about ${s.mins} min of lessons</p>
+  <button class="btn sunbtn" id="cRes">${S.mset&&S.mset.course===c.id?"Continue your set":s.done?"Resume: ":"Start: "}${S.mset&&S.mset.course===c.id?"":esc(lessonTitle(c,res))}</button>
+  ${cert?`<button class="certb" id="cCert">${IC("trophy","ic")} Certificate earned ${esc(new Date(cert+"T12:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}))} · view</button>`:""}</div>
+ ${c.id==="maths"?`<div class="duo"><button class="card" id="lPl"><b>${S.math&&S.math.placed?"Daily mix":"Placement test"}</b><span>${S.math&&S.math.placed?"5 questions from your skills":"10 questions to find your level"}</span></button><button class="card" id="lTest"><b>Weekly test</b><span>${(S.math.tests||[]).at(-1)?"Last: "+S.math.tests.at(-1).s+"/"+S.math.tests.at(-1).n:"10 questions"}</span></button></div>`:""}
+ ${c.id==="ucat"?`<p class="why">Each lesson has a <b>timed mode</b> at the real UCAT ANZ pace: Verbal Reasoning 30 s, Decision Making 63 s, Quantitative Reasoning 43 s and Situational Judgement 23 s a question.</p>`:""}
+ ${c.units.map((u,ui)=>`<h3>${c.units.length>1?"Unit "+(ui+1)+": ":""}${esc(u.t)}</h3><div class="lessons">${u.l.map(l=>row(l,++n)).join("")}
+  ${c.kind?"":`<button class="lrow test" data-u="${u.id}"><span class="lt">${IC("star","ic")}</span><span class="ln"><b>Unit test</b><span>${(S.units||{})[u.id]?"Last: "+S.units[u.id].s+"/"+S.units[u.id].n+(S.units[u.id].s>=Math.ceil(S.units[u.id].n*0.8)?" · passed":""):(u.l.length>=3?2:3)*u.l.length+" questions across this unit"}</span></span></button>`}</div>`).join("")}
+ ${c.kind?"":`<button class="lrow chal" id="cChal"><span class="lt">${IC("trophy","ic")}</span><span class="ln"><b>Course challenge</b><span>${(S.challenges||{})[c.id]?"Best: "+S.challenges[c.id].s+"/"+S.challenges[c.id].n:"Questions from every lesson · tests everything at once"}</span></span></button>`}
+ <div class="row"><button class="btn ghost" id="cAll">All courses</button></div></section>`;
+ $("cRes").onclick=()=>S.mset&&S.mset.course===c.id?setView():openLesson(c,res);$("cAll").onclick=learnHome;
+ if($("cCert"))$("cCert").onclick=()=>certView(c);
+ if($("lPl"))$("lPl").onclick=()=>startSet(S.math&&S.math.placed?"daily":"placement");if($("lTest"))$("lTest").onclick=()=>startSet("test");
+ if($("cChal"))$("cChal").onclick=()=>startSet("challenge",c.id);
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>openLesson(c,b.dataset.l));
+ document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>startSet("unit",b.dataset.u));
+ window.scrollTo({top:0});hero();
+}
+function certView(c){
+ V="cert";$("app").innerHTML=`<section class="road"><div class="cert" style="--gc:${c.col}"><span class="cicon">${IC("trophy","ic big")}</span><p class="eyebrow">Certificate of completion</p><h2>${esc(c.t)}</h2><p>awarded to</p><p class="cname">Harshi</p><p class="muted">for reaching Proficient or better in all ${courseStats(c).total} lessons · ${esc(new Date(S.certs[c.id]+"T12:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}))}</p></div>
+ <div class="row"><button class="btn" id="ctP">Print or save as PDF</button><button class="btn ghost" id="ctB">Back to course</button></div></section>`;
+ $("ctP").onclick=()=>print();$("ctB").onclick=()=>courseView(c.id);hero();
+}
+function skillView(id){
+ V="skill";const s=SKM[id],st=msk(id),c=courseOf(id),em=effM(id);S.resume=S.resume||{};if(c){S.resume[c.id]=id;S.lastCourse=c.id}save();
+ let ex=s.ex?{q:esc(s.ex.q),a:esc(s.ex.a),steps:s.ex.steps.map(esc)}:null;
+ if(MG.G[id]){const e=MG.G[id](st.l,mctx());ex={q:e.q,a:e.type==="mc"?e.opts[e.a]:MG.N(e.a)+(e.unit?(e.unit==="%"?"%":" "+esc(e.unit)):""),steps:e.steps}}
+ $("app").innerHTML=`<section class="road lab"><p class="crumb">${esc(c.t)}</p><h2>${esc(s.t)}</h2><p class="muted small">${bar(em)} ${MNAME[em]}${canLevel(id)?" · level "+st.l+" of 3":""}${needsReview(id)?" · <b>needs review</b> — it’s been a while":""}</p>
+ ${tagChips(tagsOf(id))}
+ <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+ <p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
+ ${ex?`<h3>Worked example</h3><div class="ex"><p>${ex.q}</p><p><b>Answer:</b> ${ex.a}</p><ol>${ex.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>`:""}
+ <div class="row"><button class="btn" id="sGo">Practise · 5 questions</button>${CT.PACE[id]?`<button class="btn alt" id="sTim">${IC("bolt","ic")} Timed · 10 at UCAT pace</button>`:""}<button class="btn ghost" id="sBack">Back to course</button></div></section>`;
+ $("sGo").onclick=()=>startSet("practice",id);if($("sTim"))$("sTim").onclick=()=>startSet("timed",id);$("sBack").onclick=()=>courseView(c.id);bindTags();window.scrollTo({top:0});hero();
+ try{Cloud.event({kind:"lesson",course:c.id,skill:id,tags:tagsOf(id)})}catch(e){}
+}
+function reteachView(sk){
+ V="reteach";const s=SKM[sk];
+ $("app").innerHTML=`<section class="road lab"><p class="crumb">Let’s look at this again</p><h2>${esc(s.t)}</h2><p class="muted">Two misses in a row is a signal, not a problem. Read this, then try the next one.</p>
+ <div class="lesson"><b>The key idea</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+ ${s.ex?`<div class="ex"><p>${esc(s.ex.q)}</p><p><b>Answer:</b> ${esc(s.ex.a)}</p><ol>${s.ex.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
+ <div class="row"><button class="btn" id="rtGo">Back to the questions</button></div></section>`;
+ $("rtGo").onclick=()=>{S.mset.reteach=null;save();if(S.mset.i>=S.mset.qs.length)finishSet();else setView()};window.scrollTo({top:0});hero();
+}
+function startSet(kind,id){
+ const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)}),lv=sk=>{const st=msk(sk);return st.m?st.l:1};let qs=[],course=null;
+ if(kind==="practice"){qs=Array.from({length:5},()=>mk(id,msk(id).l));course=(courseOf(id)||{}).id}
+ else if(kind==="timed"){qs=Array.from({length:10},()=>mk(id,msk(id).l));course=(courseOf(id)||{}).id}
+ else if(kind==="placement"){qs=SK.map(s=>mk(s.id,2));course="maths"}
+ else if(kind==="test"){qs=SK.map(s=>{const st=msk(s.id);return mk(s.id,st.m?st.l:1)});course="maths"}
+ else if(kind==="unit"){const u=unitById(id),per=u.l.length>=3?2:3;qs=shuf(u.l.flatMap(sk=>Array.from({length:per},()=>mk(sk,lv(sk)))));course=u.c.id}
+ else if(kind==="challenge"){const co=CL.find(x=>x.id===id),L=lessonsOf(co),n=Math.min(15,Math.max(8,L.length));qs=shuf(Array.from({length:n},(_,i)=>L[i%L.length]).map(sk=>mk(sk,Math.min(3,lv(sk)+(effM(sk)>=3?1:0)))));course=id}
+ else{const started=SK.filter(s=>msk(s.id).m>0),pool=started.length?started:SK.slice(0,3);
+  const weak=pool.slice().sort((a,b)=>effM(a.id)-effM(b.id)),mast=pool.filter(s=>effM(s.id)===4),rev=pool.filter(s=>needsReview(s.id));
+  const pk=[weak[0],weak[0],weak[1]||weak[0],rev[0]||weak[2]||weak[0],mast.length?mast[Math.floor(Math.random()*mast.length)]:weak[1]||weak[0]];
+  qs=pk.map(s=>mk(s.id,msk(s.id).l));course="maths"}
+ S.mset={kind,sk:["unit","challenge"].includes(kind)?null:id||null,ref:id||null,course,qs,i:0,res:[],d:today(),st:{},timed:kind==="timed"};S.lastCourse=course;save();setView();
+}
+let paceT=null;
+function calcHTML(){return`<div class="calc" id="calc" hidden><input id="cIn" readonly aria-label="Calculator display" value="0"><div class="ckeys">${["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","=","+","C","⌫","(",")"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div></div>`}
+function bindCalc(){const box=$("calc"),inp=$("cIn");if(!box)return;let ex="";
+ const show=()=>inp.value=ex||"0";
+ box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(k==="C")ex="";else if(k==="⌫")ex=ex.slice(0,-1);
+  else if(k==="="){const s=ex.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");if(/^[0-9+\-*/.() ]+$/.test(s)){try{const v=Function("return ("+s+")")();ex=Number.isFinite(v)?String(Math.round(v*1e8)/1e8):""}catch(e){ex=""}}}
+  else ex+=k;show()})}
+function tableHTML(t){return`<div class="qtable"><p class="cap">${esc(t.cap)}</p><table><thead><tr>${t.head.map(h=>`<th>${esc(String(h))}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${esc(String(v))}</td>`:`<th>${esc(String(v))}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+const SETNAME={placement:"Placement test",daily:"Daily mix",test:"Weekly test",challenge:"Course challenge"};
+function setView(){
+ V="set";clearInterval(paceT);const m=S.mset,it=m.qs[m.i],q=it.q,r=m.res[m.i],s=SKM[it.sk];
+ if(!r&&m.qStart!==m.i){m.qStart=m.i;m.t0=Date.now();save()}
+ const dots=m.qs.map((_,i)=>`<i class="${m.res[i]?(m.res[i].ok?"ok":"no"):i===m.i?"cur":""}"></i>`).join("");
+ const title=m.kind==="practice"?s.t:m.kind==="timed"?"Timed · "+s.t:m.kind==="unit"?"Unit test · "+unitById(m.ref).t:SETNAME[m.kind];
+ $("app").innerHTML=`<section id="qv" class="lab"><div class="rt"><span>${esc(title)}</span><span>${m.timed?`<span class="pace" id="mPace"></span> · `:""}${m.i+1} of ${m.qs.length}</span></div><div class="mdots">${dots}</div>
+ ${!["practice","timed"].includes(m.kind)?`<p class="muted small">${esc(s.t)}${canLevel(it.sk)?" · level "+it.l:""}</p>`:""}
+ ${m.note?`<p class="tell" id="mNote">${esc(m.note)}</p>`:""}
+ ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}${q.table?tableHTML(q.table):""}
+ <h2 class="mq">${q.q}</h2>
+ ${q.calc?`<button class="btn ghost calcb" id="calcB">${IC("calc","ic")} Calculator</button>${calcHTML()}`:""}
+ ${q.type==="mc"?`<div class="opts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
+ <div id="mHint"></div><div id="mFb"></div>
+ <div class="row" id="mBtns">${r?"":`${q.type==="num"?`<button class="btn" id="mChk">Check</button>`:""}<button class="btn alt" id="mHintB">Hint</button>`}<button class="btn ghost" id="mExit">Save and exit</button></div>
+ ${tagChips(q.tags||tagsOf(it.sk))}</section>`;
+ bindTags();if($("calcB")){$("calcB").onclick=()=>{$("calc").hidden=!$("calc").hidden};bindCalc()}
+ $("mExit").onclick=()=>{clearInterval(paceT);courseBack(m.sk)()};
+ if(m.timed&&!r){const pace=CT.PACE[it.sk]||45,el=$("mPace");const tk=()=>{if(!$("mPace")){clearInterval(paceT);return}const t=(Date.now()-m.t0)/1000;el.textContent=`${Math.floor(t)}s / ${pace}s`;el.classList.toggle("over",t>pace)};tk();paceT=setInterval(tk,250)}
+ const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
+ if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
+ const go=v=>{if(m.res[m.i])return;clearInterval(paceT);const ms=Date.now()-(m.t0||Date.now());tick("m");tick("x_"+(courseOf(it.sk)||{}).id);
+  const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i,ms};if(ok&&m.hint!==m.i){S.xp+=5}
+  const st=msk(it.sk);st.last=today();m.note="";
+  if(m.kind!=="placement"&&canLevel(it.sk)){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0},L=it.l;
+   const regen=nl=>{for(let j=m.i+1;j<m.qs.length;j++)if(m.qs[j].sk===it.sk)m.qs[j]={sk:it.sk,l:nl,q:genQ(it.sk,nl,mctx())}};
+   if(ok){k.r++;k.w=0;if(k.r>=3&&L<3&&m.qs.slice(m.i+1).some(x=>x.sk===it.sk)){k.r=0;regen(L+1);m.note=`Three in a row! The next ${s.t.toLowerCase()} questions step up to level ${L+1}.`}}
+   else{k.w++;k.r=0;if(k.w>=2){k.w=0;if(L>1)regen(L-1);m.reteach=it.sk;m.note=""}}}
+  else if(!ok&&!canLevel(it.sk)&&m.kind!=="placement"){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0};k.w++;if(k.w>=2){k.w=0;m.reteach=it.sk}}
+  else if(ok&&!canLevel(it.sk)){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0};k.w=0}
+  try{Cloud.event({kind:"answer",course:(courseOf(it.sk)||{}).id,skill:it.sk,correct:ok,level:it.l,ms,tags:q.tags||tagsOf(it.sk),detail:{set:m.kind,q:plainQ(q.q).slice(0,240),passage:q.passage?plainQ(q.passage).slice(0,120):undefined,ans:plainQ(q.type==="mc"?q.opts[v]:v).slice(0,80),right:plainQ(q.type==="mc"?q.opts[q.a]:MG.N(q.a)).slice(0,80),hint:m.hint===m.i}})}catch(e){}
+  chime(ok?1:0);S.last=today();save();hero();setView()};
+ if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ else{const inp=$("mIn");if(!r){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==="Enter")$("mChk").click()};
+  $("mChk").onclick=()=>{if(!inp.value.trim()){$("mHint").innerHTML=`<p class="grill">Type an answer first — a guess is fine.</p>`;return}go(inp.value)}}}
+ if(r){
+  if(q.type==="mc")document.querySelectorAll(".op").forEach((b,i)=>{if(i===q.a)b.classList.add("right");else if(i===r.ans)b.classList.add("wrong")});
+  const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
+  const pace=m.timed?CT.PACE[it.sk]:0,secs=r.ms!=null?Math.round(r.ms/1000):null;
+  $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}${pace&&secs!=null?` <span class="pchip${secs>pace?" over":""}">${secs}s · ${secs<=pace?"on pace":"over by "+(secs-pace)+"s"}</span>`:""}
+   <details${r.ok?"":" open"}><summary>${MG.G[it.sk]?"Show the working":"Why"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+   ${m.reteach?`<p class="tell">Two misses in a row — next, a quick look at the idea again.</p>`:""}
+   <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.reteach?"Review the idea":m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
+  $("mNext").onclick=()=>{m.i++;m.hint=null;m.note=m.note&&/step up/.test(m.note)&&m.qs[m.i]&&m.qs[m.i].sk===it.sk?m.note:"";save();if(m.reteach)return reteachView(m.reteach);if(m.i>=m.qs.length)finishSet();else setView()};$("mNext").focus({preventScroll:true});
+  const ex=$("mExp");if(ex)ex.onclick=async()=>{ex.disabled=true;$("mAi").innerHTML=`<p class="muted small">Your coach is writing an explanation…</p>`;
+   const a=await aiText("ask",[{role:"user",content:`I’m practising ${s.t}. ${q.passage?"Passage: "+plainQ(q.passage)+" ":""}Question: ${plainQ(q.q)} The correct answer is ${plainQ(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plainQ(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
+   if($("mAi"))$("mAi").innerHTML=a.text?`<div class="ai">${fmt(a.text)}</div>`:`<p class="grill">${esc(a.err||"No explanation came back.")}</p>`}}
+}
+function finishSet(){
+ clearInterval(paceT);const m=S.mset,ok=m.res.filter(x=>x.ok).length,n=m.qs.length,msgs=[];S.math=S.math||{sk:{},placed:false,tests:[]};
+ const single=m.kind==="practice"||m.kind==="timed";
+ if(single){const st=msk(m.sk),s=SKM[m.sk];st.m=effM(m.sk);const old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);st.last=today();
+  const up=ok>=Math.ceil(n*0.8),down=ok<=Math.floor(n*0.4);
+  if(up){const L=st.l;st.m=Math.max(st.m,Math.min(4,canLevel(m.sk)?L+1:st.m+1));if(L<3&&canLevel(m.sk))st.l=L+1;if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(canLevel(m.sk)){if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’re at the top level. It’ll come back in mixes to keep it fresh.")}else if(st.m===4)msgs.push("Mastered! Practise now and then so it stays that way.")}
+  else if(down&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
+  else msgs.push(`Get ${Math.ceil(n*0.8)} of ${n} to level up. Try the set again`+(MG.G[m.sk]?" — new numbers every time.":"."))}
+ else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.m=effM(it.sk);st.t++;st.last=today();if(r&&r.ok)st.c++;
+  if(m.kind==="placement"){if(r&&r.ok){st.m=Math.max(st.m,2);st.l=Math.max(st.l,2)}else{st.m=Math.max(st.m,1)}}
+  else{st.m=Math.max(st.m,1);if(r&&r.ok&&it.l===3)st.m=4;if(r&&r.ok&&["test","unit","challenge"].includes(m.kind)&&st.m<4){st.m=Math.max(st.m,Math.min(4,(canLevel(it.sk)?it.l:st.m)+1));if(canLevel(it.sk))st.l=Math.min(3,Math.max(st.l,it.l+1))}if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SKM[it.sk].t+" slipped to Proficient — a quick practice set will win it back.")}}});
+  if(m.kind==="placement"){S.math.placed=true;msgs.push("Your starting levels are set. Start with the lesson marked “up next”.")}
+  if(m.kind==="test"){S.math.tests=(S.math.tests||[]).concat({d:today(),s:ok,n}).slice(-20)}
+  const pass=ok>=Math.ceil(n*0.8);
+  if(m.kind==="unit"){S.units=S.units||{};const prev=S.units[m.ref];S.units[m.ref]={d:today(),s:Math.max(ok,prev&&prev.d===today()?prev.s:0),n};if(pass){S.xp+=30;msgs.push("Unit passed! +30 XP.");setTimeout(()=>{confetti();chime(3)},200)}else msgs.push(`Get ${Math.ceil(n*0.8)} of ${n} to pass the unit test. Practise the lessons you missed first.`)}
+  if(m.kind==="challenge"){S.challenges=S.challenges||{};const prev=S.challenges[m.ref];if(!prev||ok>=prev.s)S.challenges[m.ref]={d:today(),s:ok,n};if(pass){S.xp+=50;msgs.push("Course challenge passed! +50 XP.");setTimeout(()=>{confetti();chime(3)},200)}}}
+ const timeRows=m.timed?m.res.map(r=>r&&r.ms!=null?Math.round(r.ms/1000):null):null,pace=m.timed?CT.PACE[m.sk]:0;
+ try{Cloud.event({kind:"set_done",course:m.course,skill:m.sk,correct:ok>=Math.ceil(n*0.8),detail:{set:m.kind,ref:m.ref,score:ok,n,avg_s:timeRows?Math.round(timeRows.reduce((a,b)=>a+(b||0),0)/n):undefined}})}catch(e){}
+ S.mset=null;save();certCheck();hero();V="mdone";
+ const wrong=m.qs.map((it,i)=>[it,m.res[i]]).filter(x=>x[1]&&!x[1].ok);
+ $("app").innerHTML=`<section class="road lab"><h2>${ok}/${n}</h2><p style="font-size:19px">${ok===n?"Perfect set!":ok>=n*0.8?"Great work.":ok>=n*0.5?"Good effort — the misses are where the learning is.":"Tough set. That’s how you find what to practise."}</p>
+ ${msgs.map(x=>`<p class="tell">${esc(x)}</p>`).join("")}
+ ${timeRows?`<h3>Your pace</h3><p class="muted small">Real UCAT ANZ pace: ${pace} seconds a question. Average this set: ${Math.round(timeRows.reduce((a,b)=>a+(b||0),0)/n)} s · ${timeRows.filter(t=>t!=null&&t<=pace).length} of ${n} on pace.</p><div class="pacebars">${timeRows.map((t,i)=>`<span class="pb${m.res[i]&&m.res[i].ok?"":" no"}" title="Question ${i+1}: ${t}s"><i style="height:${Math.min(100,(t||0)/pace/2*100)}%" class="${t>pace?"over":""}"></i></span>`).join("")}<span class="pline" style="bottom:50%"></span></div>`:""}
+ ${wrong.length?`<h3>To look at again</h3><ul>${[...new Set(wrong.map(x=>x[0].sk))].map(id=>`<li><button class="btn ghost" data-sk="${id}">${esc(SKM[id].t)}</button></li>`).join("")}</ul>`:""}
+ <div class="row">${single?`<button class="btn" id="fAgain">${m.timed?"Timed set again":"Practise again"}</button>`:""}<button class="btn alt" id="fLab">Back to course</button></div></section>`;
+ $("fLab").onclick=()=>courseView(m.course||"maths");const a=$("fAgain");if(a)a.onclick=()=>startSet(m.kind,m.sk);
+ document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
+}
+
+/* ---------- Today: continue learning + plan ---------- */
+function continueLearning(){
+ if(S.mset){const c=CL.find(x=>x.id===S.mset.course)||CL[0];return{t:S.mset.kind==="practice"?SKM[S.mset.sk].t:S.mset.kind==="unit"?"Unit test":SETNAME[S.mset.kind]||"Timed set",s:"Question "+(S.mset.i+1)+" of "+S.mset.qs.length,c,f:setView}}
+ const c=CL.find(x=>x.id===S.lastCourse&&!x.kind)||CL[0],l=resumeOf(c);return{t:lessonTitle(c,l),s:MNAME[effM(l)]+(needsReview(l)?" · needs review":""),c,l,f:()=>openLesson(c,l)}
+}
+function quests(){const d=today(),e=(S.log||{})[d]||{},[ga]=dayGames(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),cl=continueLearning();
+ const side=CL.find(x=>x.id===(seed%2?"english":"ucat"));
+ const list=[{id:"l5",t:"Learn: "+cl.t,k:"m",n:5,ic:cl.c.icon,col:cl.c.col,f:cl.f},{id:"g1",t:"Play "+ga.t,k:"g_"+ga.id,n:1,ic:ga.icon,col:ga.col,f:()=>playGame(ga.id)},{id:"x5",t:"5 questions in "+side.t,k:"x_"+side.id,n:5,ic:side.icon,col:side.col,f:()=>courseView(side.id)}];
+ return list.map(q=>({...q,have:Math.min(q.n,e[q.k]||0),done:(e[q.k]||0)>=q.n}))}
+function questCard(){const qs=quests(),st=streak(),all=qs.every(q=>q.done),n=qs.filter(q=>q.done).length;
+ return`<section class="sec quests"><div class="qhead"><div><h2>Today’s plan</h2><p class="muted small">${all?"All done — +30 XP bonus earned!":n+" of 3 done · finish all for +30 XP"}</p></div><span class="flame${st?"":" off"}" title="Day streak">${IC("flame","ic")} ${st}</span></div>
+ <div class="qlist">${qs.map((q,i)=>`<button class="q${q.done?" done":""}" data-q="${i}" style="--gc:${q.col||"var(--brand)"}"><span class="qi">${IC(q.done?"check":q.ic,"ic")}</span><span class="qt">${esc(q.t)}</span><span class="muted small">${q.done?"Done":q.have+"/"+q.n}</span></button>`).join("")}</div></section>`}
+function bindQuests(){const qs=quests();document.querySelectorAll(".quests [data-q]").forEach(b=>b.onclick=()=>qs[+b.dataset.q].f())}
+
+/* ---------- account and cloud sync ---------- */
+const SYNCTXT={saved:"Saved",syncing:"Syncing…",offline:"Offline — saved on this phone",error:"Sync issue — will retry",setup:"Finish account setup"};
+function syncDot(s){const d=$("syncDot");if(!d)return;const show=s!=="local";d.hidden=!show;d.className="sdot s-"+s;d.title=SYNCTXT[s]||"";d.innerHTML=`<i></i><span>${s==="saved"?"Saved":s==="syncing"?"Syncing":s==="offline"?"Offline":s==="setup"?"Set up":"Retry"}</span>`}
+function cloudPayload(){
+ const g=goal(),now=new Date().toISOString();
+ return{state:{...S,pos:S.pos},
+  mastery:ALLSK.filter(s=>S.math.sk[s.id]&&courseOf(s.id)).map(s=>{const st=msk(s.id);return{skill:s.id,course:courseOf(s.id).id,mastery:effM(s.id),level:st.l,correct:st.c,total:st.t,last_practised:st.last||null}}),
+  courses:CL.map(c=>{const s=courseStats(c);return{course:c.id,pct:s.pct,lessons_done:s.done,lessons_total:s.total,certified_on:(S.certs||{})[c.id]||null}}),
+  games:GM.LIST.map(x=>{const st=(S.games||{})[x.id]||{};return{game:x.id,best:st.best||0,level:st.level||1,plays:st.plays||0,last_played:st.last||null}}),
+  milestones:g?milestones(g).map(x=>({milestone:x.id,title:x.t.slice(0,120),status:S.ms[x.id]||"open",due:x.at})):[],
+  backfill:Object.entries(S.log||{}).map(([d,e])=>({kind:"day_summary",at:new Date(d+"T12:00").toISOString(),tags:[],detail:e}))}
+}
+const isBlank=()=>!S.xp&&!Object.keys(S.ans).length&&!Object.values(S.math.sk||{}).some(x=>x.t>0||x.m>0)&&!Object.values(S.games||{}).some(g=>g.plays>0)&&!S.chat.length;
+async function afterLogin(){const me=Cloud.me();if(!me||!me.profile||me.profile.role!=="student")return;
+ try{const c=await Cloud.pullState();if(c&&c.state&&isBlank()){S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);save();toast("check","Progress restored","Welcome back, Harshi");go("home")}Cloud.markChecked()}catch(e){return}
+ Cloud.syncNow()}
+function accountView(msg){
+ V="account";const me=Cloud.me(),cf=Cloud.cfg(),st=Cloud.status();
+ let body="";
+ if(!cf.url||!cf.key)body=`<p>Dad sets up the family account. Ask him to open <b>Dad’s dashboard → Settings → Set up Harshi’s phone</b> and send you the link, then open it on this phone.</p>
+  <details><summary>Or enter the project details by hand</summary><label class="fl">Project URL<input id="aU" placeholder="https://xxxx.supabase.co" autocomplete="off"></label><label class="fl">Publishable key<input id="aK" placeholder="sb_publishable_…" autocomplete="off"></label><button class="btn" id="aSave">Save</button></details>`;
+ else if(!me)body=`<p>Sign in with your email so your progress is backed up and Dad can see it. No password — we email you a 6-digit code.</p>
+  <label class="fl">Your email<input id="aE" type="email" autocomplete="email" inputmode="email" value="${esc(ls("cloudEmail")||"")}"></label><div class="row"><button class="btn" id="aSend">Email me a code</button></div>
+  <div id="aCodeBox" ${ls("cloudEmail")?"":"hidden"}><label class="fl">6-digit code from the email<input id="aC" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label><div class="row"><button class="btn" id="aVer">Sign in</button></div></div>`;
+ else if(!me.profile)body=`<p>Signed in as <b>${esc(me.user.email)}</b>. Now join your family with the code from Dad’s dashboard.</p>
+  <label class="fl">Family code<input id="aF" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="e.g. 7F3A9C21"></label><label class="fl">Your name<input id="aN" value="Harshi" maxlength="40"></label><div class="row"><button class="btn" id="aJoin">Join family</button><button class="btn ghost" id="aOut">Sign out</button></div>`;
+ else if(me.profile.role==="parent")body=`<p>This is a parent account (<b>${esc(me.user.email)}</b>). On this device, use Dad’s dashboard instead.</p><div class="row"><a class="btn" href="parent.html">Open Dad’s dashboard</a><button class="btn ghost" id="aOut">Sign out</button></div>`;
+ else body=`<div class="acct"><p><b>${esc(me.profile.display_name||"Harshi")}</b> · ${esc(me.user.email)}</p><p class="muted small">Family: ${esc(me.family?me.family.name:"—")}</p>
+  <p class="sline s-${st}"><i></i>${esc(SYNCTXT[st]||st)}${ls("cloudAt")?" · last saved "+esc(ago(ls("cloudAt"))):""}</p></div>
+  <p class="muted small">Everything saves on this phone first, then backs up to the cloud. Dad sees it on his dashboard.</p>
+  <div class="row"><button class="btn" id="aSync">Sync now</button><button class="btn alt" id="aRest">Restore from cloud</button><button class="btn ghost" id="aOut">Sign out</button></div>`;
+ $("app").innerHTML=`<section class="road"><h2>Account and sync</h2>${msg?`<p class="${/^✓/.test(msg)?"tell":"grill"}">${esc(msg)}</p>`:""}${body}<div class="row"><button class="btn ghost" id="aBack">Back to Me</button></div></section>`;
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on("aBack",meView);
+ on("aSave",()=>{const u=$("aU").value.trim(),k=$("aK").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u.replace(/\/+$/,""))||!k)return accountView("Check the URL (https://xxxx.supabase.co) and the key.");Cloud.setCfg(u,k);accountView("✓ Saved. Now sign in.")});
+ on("aSend",async()=>{const e=$("aE").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return accountView("Type a full email address.");const b=$("aSend");b.disabled=true;b.textContent="Sending…";
+  try{await Cloud.sendCode(e);ls("cloudEmail",e);accountView("✓ Code sent to "+e+". Check your inbox (and junk folder).")}catch(x){accountView(Cloud.errText(x))}});
+ on("aVer",async()=>{const b=$("aVer");b.disabled=true;b.textContent="Checking…";try{await Cloud.verify(ls("cloudEmail")||$("aE").value,$("aC").value);await afterLogin();accountView("✓ Signed in.")}catch(x){accountView(Cloud.errText(x))}});
+ on("aJoin",async()=>{const b=$("aJoin");b.disabled=true;try{await Cloud.joinFamily($("aF").value,$("aN").value||"Harshi","student");await afterLogin();toast("check","You’re connected","Dad can now see your progress");accountView("✓ Joined your family.")}catch(x){accountView(Cloud.errText(x))}});
+ on("aOut",async()=>{await Cloud.signOut();accountView("Signed out. Your progress is still saved on this phone.")});
+ on("aSync",async()=>{await Cloud.syncNow();accountView(Cloud.status()==="saved"?"✓ All saved.":"")});
+ on("aRest",async()=>{if(!confirm("Replace what’s on this phone with the copy in the cloud?"))return;try{const c=await Cloud.pullState();if(!c)return accountView("There’s no cloud copy yet.");S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);save();accountView("✓ Restored from the cloud copy saved "+ago(c.updated_at)+".")}catch(x){accountView(Cloud.errText(x))}});
  hero();
 }
-function sciCourse(){
- V="sci";const nx=GM.SCI.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m)[0];
- $("app").innerHTML=`<section class="road lab"><div class="course sci"><span class="eyebrow">Course</span><h2>Science starter</h2><p>Year 9 science that health degrees build on. Chemistry and Biology in Year 11–12 start from here.</p>
-  <div class="cbar"><i style="width:${coursePct(GM.SCI)}%"></i></div><p class="small"><b>${coursePct(GM.SCI)}% course mastery</b></p><button class="btn sunbtn" id="sNx">Continue: ${esc(nx.t)}</button></div>
- <h3>Topics</h3><div class="units">${GM.SCI.map((s,i)=>{const st=msk(s.id);return`<button class="unit${s===nx?" next":""}" data-t="${s.id}"><span class="num">${i+1}</span><span class="ut"><b>${esc(s.t)}</b><span>${MNAME[st.m]}${s===nx?" · up next":""}</span></span>${bar(st.m)}</button>`}).join("")}</div>
- <div class="row"><button class="btn ghost" id="sAll">All courses</button></div></section>`;
- $("sNx").onclick=()=>sciTopic(nx.id);$("sAll").onclick=learnHome;document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>sciTopic(b.dataset.t));hero();
-}
-function sciTopic(id){
- V="skill";const s=GM.SCI.find(x=>x.id===id),st=msk(id);
- $("app").innerHTML=`<section class="road lab"><h2>${esc(s.t)}</h2><p class="muted small">${bar(st.m)} ${MNAME[st.m]}</p>
- <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div><p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
- <div class="row"><button class="btn" id="tGo">Practise (5 questions)</button><button class="btn ghost" id="tBk">Science starter</button></div></section>`;
- $("tGo").onclick=()=>startSet("practice",id);$("tBk").onclick=sciCourse;window.scrollTo({top:0});hero();
-}
-function genQ(sk,l,c){return sk.startsWith("sci_")?GM.sciQ(sk):MG.G[sk](l,c)}
-const courseBack=sk=>sk&&sk.startsWith("sci_")?sciCourse:labHome;
 
 function roadmap(){
  V="road";hero();const g=goal();
@@ -949,7 +1164,7 @@ function bindRoad(){
  const h=$("rHabits");if(h)h.onclick=plan;
  const dr=$("dream");if(dr)dr.onchange=()=>{S.dream=dr.value.trim().slice(0,80);save()};
  const keepDream=()=>{if(dr){S.dream=dr.value.trim().slice(0,80);save()}};
- const rl=$("rLab");if(rl)rl.onclick=labHome;
+ const rl=$("rLab");if(rl)rl.onclick=()=>courseView("maths");
  const rd=$("rDeep");if(rd)rd.onclick=()=>{keepDream();deepView()};const ra=$("rAsk");if(ra)ra.onclick=()=>{keepDream();askView()};
  document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{keepDream();askView("What’s the full pathway from Year 9 to becoming a "+b.dataset.ask.toLowerCase()+" in Queensland?",true)});
 }
@@ -958,11 +1173,11 @@ function bindRoad(){
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},badges:{},qdone:{},pet:{name:"Pip",c:0},sound:false,games:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},badges:{},qdone:{},pet:{name:"Pip",c:0},sound:false,games:{},schema:2,resume:{},units:{},challenges:{},certs:{},lastCourse:null,math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}scheduleSync();checkFun()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}scheduleSync();try{Cloud.kick()}catch(e){}checkFun()}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.v===1)return{...blank(),...x}}catch(e){}return null}
 function A(id){return(S.pos&&S.pos.r==="wk"&&id[0]==="w"?S.wk:S.ans)[id]}
 function has(id,i){const a=S.ans[id];return Array.isArray(a)&&a.includes(i)}
@@ -1009,7 +1224,7 @@ function roadCard(){const g=goal();
 const TABS=[["home","Today","M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"],["train","Train",""],["learn","Learn",""],["road","Road map",""],["me","Me",""]].map(t=>[t[0],t[1],t[0]==="home"?'<path d="'+t[2]+'"/>':t[0]==="train"?'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 4 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 4 3 3 0 0 1-6 1"/>':t[0]==="learn"?'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>':t[0]==="road"?'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']);
 function tabOf(){const v=V,r=S.pos&&S.pos.r;
  if(v==="home")return"home";if(v==="road"||v==="deep")return"road";if(v==="train"||v==="game")return"train";
- if(["lab","skill","mdone","set","learnhome","sci","know"].includes(v))return"learn";
+ if(["lab","skill","mdone","set","learnhome","sci","know","course","ready","reteach","cert"].includes(v))return"learn";
  if(v==="q"||v==="done")return["r4","r5"].includes(r||lastRound)?"learn":"coach";
  if(["ask","coach"].includes(v))return"coach";return"me"}
 let lastRound=null;
@@ -1018,7 +1233,7 @@ function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game";const fab
  const T=TABS.find(x=>x[0]===t);$("barT").textContent=focus?"":T?T[1]:"Coach"}
 function go(t){({home,train:trainView,road:roadmap,learn:learnHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
 function continueItem(){const pend=S.bonus.filter(b=>!b.done),lc=S.checkins.at(-1),dn=Object.keys(S.done).length;
- if(S.mset)return{t:"Continue your "+({practice:"maths practice",placement:"placement test",daily:"daily mix",test:"weekly test"}[S.mset.kind]),s:"Question "+(S.mset.i+1)+" of "+S.mset.qs.length,f:setView};
+ if(S.mset)return{t:"Continue your "+({practice:"practice set",timed:"timed set",placement:"placement test",daily:"daily mix",test:"weekly test",unit:"unit test",challenge:"course challenge"}[S.mset.kind]),s:"Question "+(S.mset.i+1)+" of "+S.mset.qs.length,f:setView};
  if(S.pos){const R=rnd(S.pos.r);return{t:"Continue: "+R.t,s:"Pick up where you left off",f:()=>startRound(S.pos.r)}}
  if(!goal())return{t:"Build your road map",s:"Pick where you want to land",f:roadmap};
  if(pend.length)return{t:"Your coach has questions for you",s:pend[0].t,f:()=>startRound(pend[0].id)};
@@ -1027,21 +1242,25 @@ function continueItem(){const pend=S.bonus.filter(b=>!b.done),lc=S.checkins.at(-
  const n=upNext();return{t:"Practise: "+n.t,s:MNAME[msk(n.id).m]+" · 5 questions",f:()=>skillView(n.id)};
 }
 function home(){
- V="home";const g=goal(),{r,n}=rankOf(S.xp),pct=n?(S.xp-r[0])/(n[0]-r[0]):1,c=continueItem(),ms=nowMs(),pend=S.bonus.filter(b=>!b.done);
- const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+ V="home";const {r,n}=rankOf(S.xp),pct=n?(S.xp-r[0])/(n[0]-r[0]):1,c=continueItem(),cl=continueLearning(),ms=nowMs(),pend=S.bonus.filter(b=>!b.done),cs=courseStats(cl.c);
+ const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening",me=Cloud.me();
+ const showUp=!/^Practise|^Maths placement/.test(c.t);
  $("app").innerHTML=`
  <section class="hello"><div class="hrow"><div><p class="eyebrow">${greet}</p><h1>Hi Harshi</h1><span class="rank">${esc(r[1])}</span></div><button id="petBtn" class="petbtn" aria-label="${esc(petName())}">${petSVG(petStage(),PETC[(S.pet&&S.pet.c)||0][1],activeOn(today()))}</button></div>
   <div id="bubble" class="bubble" hidden></div>
   <svg class="ecg" viewBox="0 0 300 60" aria-label="Progress to ${esc(n?n[1]:"top rank")}"><path d="${ECG}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linejoin="round"/><clipPath id="ecgC"><rect width="${Math.max(6,pct*300)}" height="60"/></clipPath><path d="${ECG}" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linejoin="round" clip-path="url(#ecgC)"/></svg>
   <div class="meta"><span>${S.xp} XP</span><span>${n?(n[0]-S.xp)+" XP to "+esc(n[1]):"Top rank reached"}</span></div>
   <p class="nudge">${esc(nudge())}</p></section>
- <section class="sec"><button class="cont" id="cGo"><span class="eyebrow">Up next</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><i>›</i></button></section>
+ <section class="sec"><button class="clearn" id="clGo" style="--gc:${cl.c.col}"><span class="cband">${IC(cl.c.icon,"ic")}</span><span class="cbody"><span class="eyebrow">Continue learning · ${esc(cl.c.t)}</span><b>${esc(cl.t)}</b><span>${esc(cl.s)}</span><span class="cprog"><i style="width:${cs.pct}%"></i></span><span class="cmeta">${cs.pct}% of the course</span></span></button></section>
  ${questCard()}
+ <section class="sec"><button class="card readyc" id="rdGo"><span class="rch"><b>Exam readiness</b><span class="muted small">Practice mastered for each exam · tap for details</span></span>${miniRings()}</button></section>
+ ${showUp?`<section class="sec"><button class="card row-card" id="cGo"><span class="eyebrow">Also up next</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><i>›</i></button></section>`:""}
  ${ms?`<section class="sec"><button class="card row-card" id="msGo"><span class="eyebrow">Do this now · road map</span><b>${esc(ms.t)}</b><span>${esc(ms.do[0])}</span><i>›</i></button></section>`:""}
- ${pend.length&&c.f!==undefined&&!/coach has/.test(c.t)?`<section class="sec"><button class="card row-card" id="bGo"><span class="eyebrow">New from your coach</span><b>${esc(pend[0].t)}</b><span>${pend[0].qs.length} questions</span><i>›</i></button></section>`:""}
+ ${pend.length&&!/coach has/.test(c.t)?`<section class="sec"><button class="card row-card" id="bGo"><span class="eyebrow">New from your coach</span><b>${esc(pend[0].t)}</b><span>${pend[0].qs.length} questions</span><i>›</i></button></section>`:""}
+ ${!me&&Cloud.cfg().url?`<section class="sec"><button class="card row-card" id="acGo"><span class="eyebrow">Back up your progress</span><b>Sign in so Dad can see your progress</b><span>Takes a minute — just your email</span><i>›</i></button></section>`:""}
  ${saveOk?"":`<p class="tell">Your browser isn’t saving automatically. Use Me → Save code after each session.</p>`}`;
- $("cGo").onclick=c.f;bindQuests();const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
- const pb=$("petBtn");pb.onclick=()=>{pb.classList.remove("hop");void pb.offsetWidth;pb.classList.add("hop");chime(2);const bb=$("bubble");bb.hidden=false;const q=quests().find(x=>!x.done);bb.textContent=activeOn(today())?pick(PETLINES)+"Harshi!"+(q?" Next quest: "+q.t+".":" All quests done today!"):"I missed you! Do one quest to wake me up.";clearTimeout(bb._t);bb._t=setTimeout(()=>bb.hidden=true,4500)};
+ $("clGo").onclick=cl.f;$("rdGo").onclick=readinessView;if($("cGo"))$("cGo").onclick=c.f;if($("acGo"))$("acGo").onclick=()=>accountView();bindQuests();const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
+ const pb=$("petBtn");pb.onclick=()=>{pb.classList.remove("hop");void pb.offsetWidth;pb.classList.add("hop");chime(2);const bb=$("bubble");bb.hidden=false;const q=quests().find(x=>!x.done);bb.textContent=activeOn(today())?pick(PETLINES)+"Harshi!"+(q?" Next on your plan: "+q.t+".":" Today’s plan is done!"):"I missed you! Do one thing from today’s plan to wake me up.";clearTimeout(bb._t);bb._t=setTimeout(()=>bb.hidden=true,4500)};
  hero();
 }
 function coachHome(){
@@ -1065,17 +1284,19 @@ function meView(){
  $("app").innerHTML=`<section class="road">
  <button class="card profile" id="mPet"><span class="pp">${petSVG(petStage(),PETC[(S.pet&&S.pet.c)||0][1],activeOn(today()))}</span><span><b>Harshi</b><span>${esc(r[1])} · ${S.xp} XP · ${Object.keys(S.badges||{}).length}/${BADGES.length} trophies</span><span>Companion: ${esc(petName())}</span></span><i>›</i></button>
  <div class="menu">
+  ${(()=>{const me=Cloud.me(),st=Cloud.status();return item("mAcc","Account and sync",me&&me.profile?(SYNCTXT[st]||"Signed in")+" · "+esc(me.user.email):me?"Finish setting up":"Sign in to back up your progress")})()}
+  ${item("mReady","Exam readiness","UCAT, senior subjects and NAPLAN")}
   ${item("mCoach","Coach","Ask questions, weekly check-ins, coach rounds")}
   ${item("mTro","Trophies and companion","Name and dress up "+esc(petName()))}
   ${item("mPlan","Study habits plan","Built from your coach rounds")}
-  ${syncCfg().url&&syncCfg().key?`<div class="mi"><span><b>Dad’s dashboard: live</b><span>${S.syncErr?"Last sync failed — it will retry automatically":"Synced "+esc(ago(S.syncAt))}</span></span><span class="tog on"></span></div>`:item("mDad","Send progress to Dad","Share a progress file")}
+  ${ls("legacyOff")==="1"?"":syncCfg().url&&syncCfg().key?`<div class="mi"><span><b>Dad’s dashboard: live</b><span>${S.syncErr?"Last sync failed — it will retry automatically":"Synced "+esc(ago(S.syncAt))}</span></span><span class="tog on"></span></div>`:item("mDad","Send progress to Dad","Share a progress file")}
   ${item("mBak","Save code","Back up or move your progress")}
   ${item("mPar","Parent view","For Dad · PIN locked")}
   <button class="mi" id="mSnd"><span><b>Sounds</b><span>Chimes for right answers and level-ups</span></span><span class="tog${S.sound?" on":""}"></span></button>
  </div>
  <details class="about"><summary>About and privacy</summary><p class="small">Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are mostly for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view and his dashboard so he can help you. When the AI coach is on, your answers and questions go to an AI (OpenAI) to write feedback and answer you; your name and school aren’t sent.</p></details>
  </section>`;
- $("mPet").onclick=trophies;$("mCoach").onclick=coachHome;$("mTro").onclick=trophies;$("mPlan").onclick=plan;$("mBak").onclick=backup;$("mPar").onclick=parent;
+ $("mPet").onclick=trophies;$("mCoach").onclick=coachHome;$("mAcc").onclick=()=>accountView();$("mReady").onclick=readinessView;$("mTro").onclick=trophies;$("mPlan").onclick=plan;$("mBak").onclick=backup;$("mPar").onclick=parent;
  if($("mDad"))$("mDad").onclick=()=>{V="send";$("app").innerHTML=`<section class="road"><h2>Send progress to Dad</h2><p>This makes a progress file for Dad’s dashboard. Pick Messages or WhatsApp and send it to him.</p><p class="muted small">If live sync is on, Dad already sees your progress automatically.</p><div class="row"><button class="btn" id="sdGo">Send to Dad</button><button class="btn ghost" id="sdBack">Back</button></div><textarea id="sdTa" rows="4" readonly hidden></textarea></section>`;$("sdGo").onclick=()=>sendDad($("sdGo"),$("sdTa"));$("sdBack").onclick=meView};
  $("mSnd").onclick=()=>{S.sound=!S.sound;save();chime(2);meView()};
  hero();
@@ -1202,7 +1423,7 @@ function showFb(fb){
  const fe=$("fGo");if(fe)fe.disabled=true;const md=$("mDone");if(md)md.disabled=true;
 }
 function finish(){
- const id=S.pos.r;lastRound=id;let bonus=0,title,line;
+ const id=S.pos.r;lastRound=id;try{Cloud.event({kind:id==="wk"?"checkin":"round",course:"coach",skill:id})}catch(e){}let bonus=0,title,line;
  if(id==="wk"){tick("w");const last=S.checkins.at(-1);bonus=!last||days(last.d,today())>=5?60:15;S.checkins.push({d:today(),...S.wk});S.wk={};title="Check-in done";line="Your plan just updated. See you next Sunday."}
  else if(id==="rv"){title="Retry round done";line=S.review.length?S.review.length+" still to master. They’ll come back.":"All missed questions cleared!";bonus=10}
  else if(id[0]==="b"){const b=rnd(id);if(!b.done){b.done=today();bonus=30}title="Coach follow-up done";line="Your coach will use these answers next time."}
@@ -1543,12 +1764,12 @@ function askView(prefill,go){
  <label for="qIn" class="muted small">Your question</label><textarea id="qIn" rows="3" maxlength="600">${esc(prefill||"")}</textarea>
  <div id="aMsg"></div><div class="row"><button class="btn" id="qSend"${on?"":" disabled"}>Ask</button>${S.chat.length?`<button class="btn ghost" id="qClear">Clear chat</button>`:""}</div></section>`;
  const send=async()=>{const q=$("qIn").value.trim();if(!q)return;if(!on)return;
-  S.chat.push({r:"u",t:q.slice(0,600),d:today()});tick("c");S.chat=S.chat.slice(-30);save();
+  S.chat.push({r:"u",t:q.slice(0,600),d:today()});try{Cloud.chat("u",q.slice(0,600))}catch(e){}tick("c");S.chat=S.chat.slice(-30);save();
   $("chat").insertAdjacentHTML("beforeend",`<div class="me">${esc(q)}</div><div class="ai" id="think"><p class="muted">Your coach is thinking and checking sources… this can take up to a minute.</p></div>`);
   $("qIn").value="";$("qSend").disabled=true;$("think").scrollIntoView({behavior:"smooth",block:"center"});
   const msgs=S.chat.slice(-12).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
   const a=await aiText("ask",msgs,150000);
-  if(a.text){S.chat.push({r:"a",t:a.text,src:a.src,follow:a.follow,d:today()});S.chat=S.chat.slice(-30);S.xp+=5;S.last=today();save();if(V==="ask")askView()}
+  if(a.text){S.chat.push({r:"a",t:a.text,src:a.src,follow:a.follow,d:today()});try{Cloud.chat("a",a.text)}catch(e){}S.chat=S.chat.slice(-30);S.xp+=5;S.last=today();save();if(V==="ask")askView()}
   else{S.chat.pop();save();if(V==="ask"){askView(q);$("aMsg").innerHTML=`<p class="grill">${esc(a.err||"No answer came back. Try again.")}</p>`}}};
  $("qSend").onclick=send;
  const cl=$("qClear");if(cl)cl.onclick=()=>ask("Clear the whole chat?",()=>{S.chat=[];save();askView()});
@@ -1599,6 +1820,8 @@ function migrate(){
  S.bonus.forEach(b=>b.qs.forEach(q=>{if(q.k==="mc"&&!q.single){q.k="multi";wrap(S.ans,q.id)}}));
  ["r3_bed","m2"].forEach(id=>wrap(S.ans,id));
  S.checkins.forEach(c=>wrap(c,"w3b"));wrap(S.wk,"w3b");
+ if((S.schema||1)<2){Object.values((S.math&&S.math.sk)||{}).forEach(st=>{if(st.m>0&&!st.last)st.last=today()});S.schema=2}
+ ["resume","units","challenges","certs","games"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.math=S.math||{sk:{},placed:false,tests:[]};
  save();
 }
 function regBonus(b){b.qs.forEach(q=>QM[q.id]={...q,round:b.id})}
@@ -1626,12 +1849,18 @@ function start(d){
  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
  $("fab").innerHTML=IC("chat","ic")+"<span>Coach</span>";$("fab").onclick=coachHome;
  new MutationObserver(()=>{try{chrome()}catch(e){}}).observe($("app"),{childList:true});
+ try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+".backup"))localStorage.setItem(KEY+".backup",JSON.stringify({at:new Date().toISOString(),raw}))}catch(e){}
+ try{const m=location.hash.match(/^#cloud=(.+)$/);if(m){const j=JSON.parse(atob(decodeURIComponent(m[1])));if(j.u&&j.k)Cloud.setCfg(j.u,j.k);history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
  const l=load();
  if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
  migrate();S.bonus.forEach(regBonus);
+ Cloud.attach(async()=>cloudPayload());Cloud.onStatus(syncDot);Cloud.client();
+ Cloud.refreshMe().then(me=>{if(me)afterLogin()}).catch(()=>{});
+ setInterval(()=>{if(document.visibilityState==="visible")Cloud.kick(100)},60000);
  home();
 }
 H?.snapshot?.(()=>({S}));
+Object.defineProperty(window,"__coach",{value:Object.freeze({state:()=>S,view:()=>V})});
 if(H?.ready)H.ready(start);else start(H?.data??{});
 addEventListener("claude:export",e=>e.detail.setRows("#app",Object.values(QM).filter(q=>S.ans[q.id]!==undefined).map(q=>({Question:q.q,Answer:txt(q.id)}))));
 }

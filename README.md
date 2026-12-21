@@ -79,3 +79,37 @@ Open https://kunjalstan-blip.github.io/HarshiAtar/ in Safari → Share → **Add
 - **Learn**: course catalogue — Maths for her goal, Science starter (cells, nerves and hormones, atoms, reactions) and ATAR know-how.
 - **Road map** and **Me** as before; the floating Coach button opens the AI coach from anywhere.
 - Dad's dashboard now shows brain-game scores, science progress and game activity.
+
+
+## v3: accounts, Dad's dashboard and the learning platform
+
+### What's new
+- **Logins with an email code.** No passwords. Harshi stays signed in on her phone. Progress saves on the phone first, then syncs in the background with retries. The top bar shows Saved / Syncing / Offline.
+- **Dad's dashboard** (`parent.html`): a clean white dashboard with Overview, Courses, Exam readiness, Skills, Activity, Coach chats, Road map and Settings. It updates live while it's open, and has print and "Copy summary for Claude" buttons.
+- **Six courses** (Maths, Science, English & Reasoning, UCAT skills, ATAR know-how, Brain training), organised as course → unit → lesson → exercise. Mastery runs Not started → Attempted → Familiar → Proficient → Mastered and fades if a skill isn't practised for 3+ weeks. Each unit has a unit test, each course has a course challenge, and a certificate comes with finishing a course.
+- **Adaptive practice.** Three right in a row steps up the level; two wrong in a row steps down and shows the lesson again.
+- **"Where this shows up" tags** on every question (UCAT section, QCAA senior unit, QCE external exam, NAPLAN Year 9, health prerequisites). Tap a tag to see why it matters. The Exam readiness page turns mastery into practice readiness for each exam; it is not a predicted score.
+- **UCAT-style practice** (original questions): passages with True/False/Can't tell, logic, Venn diagrams and probability, data tables with an on-screen calculator, and situational judgement. Timed mode uses the real UCAT ANZ pace.
+
+### One-time setup (about 10 minutes, all from your phone)
+1. **Create the tables.** In Supabase open **SQL Editor → New query**. In GitHub open `supabase/schema.sql`, tap **Raw**, select all and copy. Paste it into Supabase and tap **Run**. You should see "Success". It is safe to run again later.
+2. **Turn on email codes.** In Supabase open **Authentication → Emails**. Edit the **Magic link** template and the **Confirm sign up** template so each includes this line: `Your code: {{ .Token }}`. Save both.
+3. **Set the site address.** Open **Authentication → URL Configuration**. Set **Site URL** to `https://kunjalstan-blip.github.io/HarshiAtar/`.
+4. **Your dashboard.** On your phone open `https://kunjalstan-blip.github.io/HarshiAtar/parent.html`. If you used the old dashboard link on this phone, the project connects automatically. If not, paste the **Project URL** and **publishable key** (Project Settings → API keys). Never paste the secret key. Then enter your email, type the code from the email, and tap **Create family**.
+5. **Harshi's phone.** In the dashboard go to **Settings → Share setup link** and open it on her phone. In the app go to **Me → Account and sync**, enter her email and the code, then type the **family code** shown in your Settings. Her existing progress uploads automatically.
+6. **When you're happy:** Settings → **Turn off the old link**. The old family-code dashboard stays readable until you do this.
+
+Notes:
+- Codes expire after an hour, and a new one can be requested once a minute. Supabase's built-in email sender only allows a small number of emails per hour. That's fine here because you both stay signed in, but you can add your own email provider under Authentication → Emails if you ever need more.
+- If the email doesn't arrive, check the junk folder.
+- Harshi needs her own email address (any address she can read).
+- Security: every table uses row-level security. Harshi can only write her own rows. Only parents in her family can read them. Logged-out visitors and other families see nothing. Tested with `supabase/schema.sql` on real Postgres.
+- A second parent can join from the dashboard sign-in: **Joining as a second parent?** → family code.
+
+### Files
+- `supabase/schema.sql`: tables, security rules and functions
+- `cloud.js`: sign-in and background sync (offline-first, with retry)
+- `content.js`: courses, exam tags and the English, UCAT and Science question banks
+- `parent.html`: Dad's dashboard
+- `vendor/supabase.js`: Supabase client library (bundled, so the app works offline)
+- `dashboard.html`: the old family-code dashboard (kept until you turn it off)

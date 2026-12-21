@@ -1,7 +1,7 @@
 // Offline support: always try the network first so updates arrive straight away,
 // and fall back to the last cached copy when offline. Only this site's own files are cached.
-const CACHE = "atar-coach-v2";
-const SHELL = ["./", "./index.html", "./mathgen.js", "./games.js", "./config.js", "./dashboard.html", "./manifest.webmanifest", "./icon-192.png"];
+const CACHE = "atar-coach-v3";
+const SHELL = ["./", "./index.html", "./mathgen.js", "./games.js", "./content.js", "./cloud.js", "./vendor/supabase.js", "./parent.html", "./config.js", "./dashboard.html", "./manifest.webmanifest", "./icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
