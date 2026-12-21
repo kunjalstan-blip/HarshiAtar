@@ -70,3 +70,12 @@ Her phone syncs a few seconds after every change and when the app is closed. The
 ## Install it like an app
 
 Open https://kunjalstan-blip.github.io/HarshiAtar/ in Safari → Share → **Add to Home Screen**. It opens full-screen and works offline (AI and sync need internet).
+
+
+## What's inside (v2)
+
+- **Today**: greeting, up next, and three tappable daily quests (two brain games plus one learning task; +30 XP for all three).
+- **Train**: five brain games, each with three levels and personal bests — Pulse grid (memory), Quick-fire (mental maths speed), Colour clash (focus), Next in line (number patterns) and Word doctor (medical word roots). A radar chart turns her bests into a brain score out of 100.
+- **Learn**: course catalogue — Maths for her goal, Science starter (cells, nerves and hormones, atoms, reactions) and ATAR know-how.
+- **Road map** and **Me** as before; the floating Coach button opens the AI coach from anywhere.
+- Dad's dashboard now shows brain-game scores, science progress and game activity.

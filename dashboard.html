@@ -58,6 +58,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}
 .qa dt{font-weight:700;margin-top:10px}.qa dd{margin:2px 0 0}
 #load{background:var(--soft);border-radius:20px;padding:18px}
+.act i.g{background:#7b5cff}.gb{height:10px;border-radius:9px;background:var(--line,#dde0f6);overflow:hidden}.gb i{display:block;height:100%;background:#7b5cff;border-radius:9px}
 </style>
 <main class="wrap">
  <section class="s" id="load">
@@ -101,7 +102,7 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(f)open(await f.text())
 
 function render(d){
  const t=today(),log=d.log||{},last7=Array.from({length:7},(_,i)=>{const x=new Date();x.setDate(x.getDate()-i);return dayStr(x)});
- const active7=last7.filter(k=>log[k]&&(log[k].q+log[k].m+log[k].c)>0).length,since=d.last?days(d.last,t):null;
+ const active7=last7.filter(k=>log[k]&&((log[k].q||0)+(log[k].m||0)+(log[k].c||0)+(log[k].g||0))>0).length,since=d.last?days(d.last,t):null;
  const sk=d.maths.skills,mast=sk.filter(s=>s.m===4).length,prof=sk.filter(s=>s.m>=3).length;
  const tq=sk.reduce((a,s)=>a+s.n,0),tc=sk.reduce((a,s)=>a+s.c,0),qs=d.chat.filter(c=>c.r==="u"),off=d.ms.filter(m=>m.s==="off");
  $("hl").textContent=Object.keys(log).length?(active7?`Active ${active7} of the last 7 days`:"No activity in the last 7 days"):since===0?"Active today":since!=null?`Last active ${since} day${since===1?"":"s"} ago`:"Harshi’s progress";
@@ -109,9 +110,9 @@ function render(d){
  $("kpis").innerHTML=[...(d.streak!=null?[[d.streak,"day streak"]]:[]),[d.xp,"XP · "+d.rank],[d.rounds.filter(r=>r.done).length+"/"+d.rounds.length,"coach rounds done"],[prof+"/10","maths skills proficient or better"],[tq?Math.round(tc/tq*100)+"%":"—","maths accuracy ("+tq+" questions)"],[qs.length,"questions asked to the coach"],[d.checkins.length,"weekly check-ins"],...(d.badges?[[d.badges.length+"/"+d.badgeN,"trophies"]]:[])]
   .map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  // activity chart, last 28 days
- const D=Array.from({length:28},(_,i)=>{const x=new Date();x.setDate(x.getDate()-27+i);const k=dayStr(x),e=log[k]||{q:0,m:0,c:0};return{k,x,e,tot:(e.q||0)+(e.m||0)+(e.c||0)}}),mx=Math.max(1,...D.map(x=>x.tot));
- const act=Object.keys(log).length?`<div class="act" role="img" aria-label="Activity over the last 28 days">${D.map(x=>`<div class="d" title="${esc(nice(x.k))}: ${x.e.q||0} coach answers, ${x.e.m||0} maths, ${x.e.c||0} coach questions">${["q","m","c"].map(c=>x.e[c]?`<i class="${c}" style="height:${(x.e[c]/mx*100).toFixed(1)}%"></i>`:"").join("")}</div>`).join("")}</div><div class="axis"><span>${esc(nice(D[0].k))}</span><span>${esc(nice(D[14].k))}</span><span>Today</span></div>
-  <p class="legend"><span><i style="background:var(--brand)"></i>Coach round answers</span><span><i style="background:var(--sun)"></i>Maths questions</span><span><i style="background:var(--coral)"></i>Questions to coach</span></p>`
+ const D=Array.from({length:28},(_,i)=>{const x=new Date();x.setDate(x.getDate()-27+i);const k=dayStr(x),e=log[k]||{q:0,m:0,c:0};return{k,x,e,tot:(e.q||0)+(e.m||0)+(e.c||0)+(e.g||0)}}),mx=Math.max(1,...D.map(x=>x.tot));
+ const act=Object.keys(log).length?`<div class="act" role="img" aria-label="Activity over the last 28 days">${D.map(x=>`<div class="d" title="${esc(nice(x.k))}: ${x.e.q||0} coach answers, ${x.e.m||0} maths, ${x.e.c||0} coach questions, ${x.e.g||0} brain games">${["q","m","c","g"].map(c=>x.e[c]?`<i class="${c}" style="height:${(x.e[c]/mx*100).toFixed(1)}%"></i>`:"").join("")}</div>`).join("")}</div><div class="axis"><span>${esc(nice(D[0].k))}</span><span>${esc(nice(D[14].k))}</span><span>Today</span></div>
+  <p class="legend"><span><i style="background:var(--brand)"></i>Coach round answers</span><span><i style="background:var(--sun)"></i>Maths questions</span><span><i style="background:var(--coral)"></i>Questions to coach</span><span><i style="background:#7b5cff"></i>Brain games</span></p>`
   :`<p class="muted">Daily activity tracking started with this version of her app, so the chart fills in from her next session.</p>`;
  const alerts=[...d.concerns.map(c=>`<div class="alert"><b>The AI coach flagged something on ${esc(nice(c.d))}.</b> ${esc((c.note||"No detail given.").replace(/\.?$/,"."))} Worth a gentle, no-pressure chat.</div>`),
   ...off.map(m=>`<div class="alert"><b>Milestone not on track: ${esc(m.t)}</b> (${esc(m.when)}). Checkpoint: ${esc(m.chk)}.<br>Plan B: ${esc(m.off.join(" "))}</div>`)].join("");
@@ -132,6 +133,8 @@ function render(d){
   ${tests.length?`<h3 style="margin-top:16px;font-size:18px">Weekly tests</h3><div class="tests">${tests.map(x=>`<div style="height:${Math.max(6,x.s/x.n*100)}%" title="${esc(nice(x.d))}: ${x.s}/${x.n}"></div>`).join("")}</div><p class="small muted">Latest: ${tests.at(-1).s}/${tests.at(-1).n} on ${esc(nice(tests.at(-1).d))}</p>`:""}
   <p class="small muted">Up next for her: ${esc(d.maths.upNext)}. ATAR lessons check: ${d.quiz.atar}/${d.quiz.atarN} correct.</p></section>
  </div>
+ ${d.games?`<section class="s"><h2>Brain games</h2><p class="small muted">Each score is 0–100, based on her personal best in that game.</p>${d.games.map(x=>`<div class="sk"><div><b>${esc(x.skill)}</b><span class="muted small"> ${esc(x.t)} · level ${x.level} · ${x.plays} play${x.plays===1?"":"s"}${x.best?" · best "+x.best:""}</span></div><div class="gb"><i style="width:${x.stat}%"></i></div><div class="pct">${x.stat}</div></div>`).join("")}</section>`:""}
+ ${d.sci?`<section class="s"><h2>Science starter</h2>${d.sci.map(x=>`<div class="sk"><div><b>${esc(x.t)}</b><span class="muted small"> ${esc(x.mn)}</span></div><div></div><div class="pct">${x.n?Math.round(x.c/x.n*100)+"%":"—"}</div></div>`).join("")}</section>`:""}
  <section class="s"><h2>Questions she asked the coach</h2>${pairs.length?pairs.slice().reverse().map(p=>`<details><summary>${esc(p.q.t)} <span class="muted small">· ${esc(nice(p.q.d))}</span></summary><div class="ans">${p.a?fmt(p.a.t):"<p class='muted'>No answer saved.</p>"}</div></details>`).join(""):`<p class="muted">None yet.</p>`}</section>
  <section class="s"><h2>Weekly check-ins</h2>${d.checkins.length?`<table class="stack"><thead><tr><th>Date</th><th>Week</th><th>Habit days</th><th>Maths/science</th><th>Marks</th><th>Sleep & phone</th><th>Win</th></tr></thead><tbody>${d.checkins.slice().reverse().map(c=>`<tr><td>${esc(nice(c.d))}</td><td>${esc(c.week)}</td><td>${esc(c.habits)}</td><td>${esc(c.maths)}</td><td>${esc(c.marks||"")}${c.note?" — "+esc(c.note):""}</td><td>${esc(c.rules||"")}</td><td>${esc(c.win)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No check-ins yet.</p>`}
   ${d.week?`<p><b>Latest coach note (${esc(nice(d.week.d))}):</b> ${esc(d.week.note)}</p>${d.week.goals&&d.week.goals.length?`<p>${d.week.goals.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</p>`:""}`:""}</section>
@@ -146,7 +149,8 @@ function summary(d){const L=[`My daughter's ATAR coach progress (Year 9 in 2027,
  `XP ${d.xp} (${d.rank}); rounds done ${d.rounds.filter(r=>r.done).length}/${d.rounds.length}; last active ${d.last}.`,
  d.goal?`Goal: ${d.goal.t} (aim ATAR ${d.goal.aim})${d.dream?"; dream job "+d.dream:""}. Now: ${d.now||"—"}.`:"No goal yet.",
  "Milestones: "+d.ms.map(m=>m.t+" — "+(m.s==="ok"?"on track":m.s==="off"?"NOT on track":"ahead")).join("; "),
- "Maths: "+d.maths.skills.map(s=>`${s.t} ${s.mn}${s.n?" ("+s.c+"/"+s.n+")":""}`).join("; "),
+ (d.games?"Brain games: "+d.games.map(x=>`${x.skill} ${x.stat}/100 (best ${x.best}, ${x.plays} plays)`).join("; "):""),
+  "Maths: "+d.maths.skills.map(s=>`${s.t} ${s.mn}${s.n?" ("+s.c+"/"+s.n+")":""}`).join("; "),
  (d.maths.tests||[]).length?"Weekly tests: "+d.maths.tests.map(t=>t.d+" "+t.s+"/"+t.n).join(", "):"",
  "Habits flagged: "+(d.flags.join(", ")||"none"),
  d.concerns.length?"AI coach flags: "+d.concerns.map(c=>c.d+" "+c.note).join(" | "):"",

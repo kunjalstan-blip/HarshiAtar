@@ -35,9 +35,98 @@ textarea,input{font:inherit;font-size:16px;width:100%;border:2px solid var(--lin
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--mut);font-size:12px;font-weight:700;min-height:50px;padding:4px 0;border-radius:12px}
 #tabs svg{width:26px;height:26px}#tabs button[aria-current=page]{color:var(--brand)}#tabs button[aria-current=page] svg{stroke-width:2.4}
-body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.focus #tabs{display:none}body.focus{padding-bottom:24px}body.focus .chips .chip2{display:none}
+body{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}body.focus #tabs{display:none}body.focus{padding-bottom:24px}body.focus .chips .chip2{display:none}
 main{padding-top:16px!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ---- design tokens: pocket clinic arcade ---- */
+:root{--memory:#ff5d8f;--speed:#f5a400;--focus:#14b3c7;--logic:#7b5cff;--words:#ff7a29;--sci:#0fa38a;--bg:light-dark(#fbfaff,#0c0f2e);--r-lg:24px;--r-md:18px;--r-sm:12px;--lift:0 1px 0 var(--line),0 8px 24px -12px color-mix(in srgb,var(--brand) 35%,transparent)}
+.ic{width:20px;height:20px;flex:none;vertical-align:-4px}.ic.big{width:44px;height:44px}
+button{transition:transform .12s ease,box-shadow .12s ease,background-color .2s,border-color .2s}
+button:active:not(:disabled){transform:scale(.97)}
+.btn{border-radius:14px;box-shadow:0 4px 0 color-mix(in srgb,currentColor 0%,rgba(0,0,0,.18))}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.ghost{box-shadow:none}
+#app>section:not(.game){animation:enter .28s cubic-bezier(.2,.8,.2,1)}.gintro,.gres{animation:enter .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pet{transform-origin:50% 92%;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.985)}}
+#cStreak .ic{color:var(--coral);width:16px;height:16px;vertical-align:-3px}
+#bar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+#tabs{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tabs button{position:relative}#tabs button[aria-current=page]::before{content:"";position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:var(--brand)}
+#tabs button[aria-current=page] svg{animation:tabpop .3s}@keyframes tabpop{50%{transform:scale(1.18)}}
+/* floating coach */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);font-weight:800;padding:0 16px 0 14px;height:48px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(20,23,58,.55)}
+.fab[hidden]{display:none}body.focus .fab{display:none}
+/* quests */
+.quests{background:var(--card);border:2px solid var(--line)}.quests .qhead p{margin:2px 0 0}
+.flame{display:inline-flex;align-items:center;gap:4px}.flame .ic{width:16px;height:16px}
+.q{width:100%;text-align:left;border:2px solid transparent;background:var(--soft);color:var(--ink);min-height:56px}
+.q .qi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--gc);color:#fff}
+.q .qi .ic{width:18px;height:18px}.q.done{opacity:.8}.q.done .qi{background:var(--ok)}.q.done .qt{text-decoration:line-through;text-decoration-thickness:2px}
+.q{grid-template-columns:32px minmax(0,1fr) auto}
+.q:not(.done):hover{border-color:var(--gc)}
+/* Train */
+.bstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:var(--r-lg);padding:18px 16px 12px 20px}
+.bstat .muted{color:color-mix(in srgb,var(--bg) 70%,transparent)}.bstat h2{margin:0 0 4px!important;color:inherit}
+.bscore b{display:block;font-family:Outfit,sans-serif;font-size:64px;line-height:1;color:var(--sun);font-weight:800}.bscore span{font-weight:700;font-size:14px}
+.radar{width:100%;height:auto;color:var(--bg)}.bstat .radar polygon[fill=none],.bstat .radar line{stroke:color-mix(in srgb,var(--bg) 22%,transparent)}
+.rpoly{transform-origin:110px 104px;animation:grow .7s cubic-bezier(.2,.9,.3,1.2)}@keyframes grow{from{transform:scale(.1);opacity:0}}
+.bstat .rpoly{fill:color-mix(in srgb,var(--sun) 30%,transparent);stroke:var(--sun)}
+@media(max-width:460px){.bstat{grid-template-columns:1fr;text-align:left}.radar{max-width:260px;margin:0 auto}}
+.wk{display:grid;gap:4px;justify-items:start;text-align:left;padding:16px;border-radius:var(--r-md);background:var(--gc);color:#fff;min-height:120px;box-shadow:0 6px 0 color-mix(in srgb,var(--gc) 55%,#000)}
+.wk b{font-family:Outfit,sans-serif;font-size:19px}.wk span:last-child{font-size:14px;font-weight:700;opacity:.9}
+.wk .gicon{background:rgba(255,255,255,.22);color:#fff}.wk.done{filter:saturate(.45);box-shadow:none}
+.wk:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--gc) 55%,#000)}
+.gicon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--gc) 16%,var(--card));color:var(--gc);flex:none}.gicon .ic{width:24px;height:24px}
+.games{display:grid;gap:10px}
+.gcard{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.gcard .gicon{grid-row:1/3}.gtx b{display:block;font-family:Outfit,sans-serif;font-size:18px}.gtx span{font-size:14px;color:var(--mut)}
+.gbar{grid-column:2;height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.gbar i{display:block;height:100%;background:var(--gc);border-radius:9px}
+.gcard:hover{border-color:var(--gc)}
+/* Learn catalogue */
+.courses{display:grid;gap:12px;margin-top:14px}
+.course-card{display:grid;grid-template-columns:42px minmax(0,1fr) 64px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-left:8px solid var(--gc);border-radius:var(--r-md);padding:16px 14px}
+.course-card .gtx b{font-size:20px}.ring{width:64px;height:64px}.rarc{animation:draw 1s cubic-bezier(.3,.8,.3,1)}@keyframes draw{from{stroke-dashoffset:163.4}}
+.course.sci{background:color-mix(in srgb,var(--sci) 14%,var(--card))}.course.sci .cbar i{background:var(--sci)}
+/* games */
+.game{--gc:var(--brand)}
+.ghead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:14px}
+.gx{background:var(--soft);color:var(--ink);width:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.gt{font-family:Outfit,sans-serif;font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}.gi{color:var(--gc)}
+.gs{font-weight:800;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gintro,.gres{text-align:center;padding:12px 0}.gintro h2,.gres h2{font-size:32px;margin:12px 0 6px}.gintro p{max-width:36ch;margin:8px auto}
+.gbadge{width:96px;height:96px;margin:8px auto 0;border-radius:30px;display:grid;place-items:center;background:var(--gc);color:#fff;box-shadow:0 8px 0 color-mix(in srgb,var(--gc) 55%,#000);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.gbtn{background:var(--gc);display:inline-flex;align-items:center;gap:8px;font-size:18px;padding:14px 26px}.gintro .gbtn{margin-top:14px}
+.gscore{font-family:Outfit,sans-serif;font-size:88px;font-weight:800;line-height:1;margin:4px 0;color:var(--gc);font-variant-numeric:tabular-nums}
+.row.center{justify-content:center}
+.timer{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:0 0 16px}.timer i{display:block;height:100%;width:100%;background:var(--gc);border-radius:9px;transition:width .1s linear}
+.gmsg{text-align:center;font-weight:800;font-family:Outfit,sans-serif;font-size:20px;margin:6px 0 14px}
+.pgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;max-width:380px;margin:0 auto}
+.pt{aspect-ratio:1;min-height:0;border-radius:16px;background:var(--soft);border:2px solid var(--line);transition:background-color .12s,transform .12s,box-shadow .12s}
+.pt.lit{background:var(--gc);border-color:var(--gc);transform:scale(1.06);box-shadow:0 0 0 6px color-mix(in srgb,var(--gc) 25%,transparent)}
+.pt.tapped{animation:tapflash .35s}@keyframes tapflash{0%{background:var(--gc)}100%{background:var(--soft)}}
+.pt.bad{animation:none;background:var(--coral);border-color:var(--coral)}
+.pgrid.win .pt{animation:wave .5s}@keyframes wave{50%{background:color-mix(in srgb,var(--ok) 40%,var(--soft))}}
+.mq2{font-family:Outfit,sans-serif;font-size:clamp(44px,12vw,64px);font-weight:800;text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.pop{animation:pop .25s}@keyframes pop{0%{transform:scale(.8);opacity:.4}100%{transform:none;opacity:1}}
+.typed{text-align:center;font-family:Outfit,sans-serif;font-size:36px;font-weight:800;min-height:52px;margin:0 0 12px;color:var(--gc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}
+.pad button{background:var(--card);border:2px solid var(--line);color:var(--ink);font-family:Outfit,sans-serif;font-size:26px;font-weight:800;min-height:62px;border-radius:16px;box-shadow:0 3px 0 var(--line)}
+.pad button:active{transform:translateY(3px);box-shadow:none}.pad button[data-k=Skip],.pad button[data-k="⌫"]{font-size:17px;color:var(--mut)}
+.stroop{font-family:Outfit,sans-serif;font-size:clamp(52px,14vw,76px);font-weight:800;text-align:center;margin:18px 0 26px;letter-spacing:.01em}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.swatches button{display:flex;align-items:center;gap:10px;justify-content:center;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:800;min-height:56px;text-transform:capitalize}
+.swatches i{width:20px;height:20px;border-radius:50%}
+.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 22px}
+.seq span{min-width:56px;height:56px;padding:0 10px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-family:Outfit,sans-serif;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.seq .qm{background:var(--gc);color:#fff}
+.wq{font-size:clamp(24px,6vw,30px);text-align:center;margin:12px 0 20px}.wq b{color:var(--gc)}
+.game .op.right{animation:pop .25s}
+@media (prefers-reduced-motion:reduce){.gbadge,.pet{animation:none}}
 </style>
 </head>
 <body>
@@ -51,7 +140,7 @@ main{padding-top:16px!important}
 #nudge{font-size:18px;margin:14px 0 16px;max-width:60ch}
 #hero .btn{background:var(--sun);color:#14173a;font-size:18px;padding:14px 22px}
 </style>
-<header id="bar"><div class="wrap barin"><b id="barT">Today</b><span class="chips"><span id="cStreak" class="chip2">🔥 0</span><span id="cXp" class="chip2 xp">0 XP</span><button id="petMini" class="petmini" aria-label="Me"></button></span></div></header>
+<header id="bar"><div class="wrap barin"><b id="barT">Today</b><span class="chips"><span id="cStreak" class="chip2"></span><span id="cXp" class="chip2 xp">0 XP</span><button id="petMini" class="petmini" aria-label="Me"></button></span></div></header>
 
 <style>
 main{padding:22px 0 40px}
@@ -71,6 +160,7 @@ main{padding:22px 0 40px}
 .tell{border-left:4px solid var(--sun);padding:8px 12px;background:var(--soft);border-radius:0 12px 12px 0;font-size:15px}
 </style>
 <main class="wrap" id="app" aria-live="polite"></main>
+<button id="fab" class="fab" aria-label="Ask your coach"></button>
 <nav id="tabs" aria-label="Main"></nav>
 
 <style>
@@ -174,6 +264,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color
 
 
 <script src="mathgen.js"></script>
+<script src="games.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -557,7 +648,7 @@ function skillView(id){
  $("sGo").onclick=()=>startSet("practice",id);$("sBack").onclick=labHome;window.scrollTo({top:0});
 }
 function startSet(kind,id){
- const c=mctx(),mk=(sk,l)=>({sk,l,q:MG.G[sk](l,c)});let qs=[];
+ const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)});let qs=[];
  if(kind==="practice"){const l=msk(id).l;qs=Array.from({length:5},()=>mk(id,l))}
  else if(kind==="placement")qs=SK.map(s=>mk(s.id,2));
  else if(kind==="test")qs=SK.map(s=>{const st=msk(s.id);return mk(s.id,st.m?st.l:1)});
@@ -568,7 +659,7 @@ function startSet(kind,id){
  S.mset={kind,sk:id||null,qs,i:0,res:[],d:today()};save();setView();
 }
 function setView(){
- V="set";const m=S.mset,it=m.qs[m.i],q=it.q,r=m.res[m.i],s=SK.find(x=>x.id===it.sk);
+ V="set";const m=S.mset,it=m.qs[m.i],q=it.q,r=m.res[m.i],s=ALLSK.find(x=>x.id===it.sk);
  const dots=m.qs.map((_,i)=>`<i class="${m.res[i]?(m.res[i].ok?"ok":"no"):i===m.i?"cur":""}"></i>`).join("");
  $("app").innerHTML=`<section id="qv" class="lab"><div class="rt"><span>${esc({practice:s.t,placement:"Placement test",daily:"Daily mix",test:"Weekly test"}[m.kind])}</span><span>${m.i+1} of ${m.qs.length}</span></div><div class="mdots">${dots}</div>
  ${m.kind!=="practice"?`<p class="muted small">${esc(s.t)} · level ${it.l}</p>`:""}
@@ -576,7 +667,7 @@ function setView(){
  ${q.type==="mc"?`<div class="opts">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
  <div id="mHint"></div><div id="mFb"></div>
  <div class="row" id="mBtns">${r?"":`${q.type==="num"?`<button class="btn" id="mChk">Check</button>`:""}<button class="btn alt" id="mHintB">Hint</button>`}<button class="btn ghost" id="mExit">Save and exit</button></div></section>`;
- $("mExit").onclick=labHome;
+ $("mExit").onclick=courseBack(m.sk);
  const hb=$("mHintB");if(hb)hb.onclick=()=>{m.hint=m.i;save();$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;hb.remove()};
  if(m.hint===m.i&&!r)$("mHint").innerHTML=`<p class="tell">${esc(q.hint)}</p>`;
  const go=v=>{if(m.res[m.i])return;tick("m");const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i};if(ok&&m.hint!==m.i){S.xp+=5}chime(ok?1:0);S.last=today();save();hero();setView()};
@@ -587,20 +678,20 @@ function setView(){
   if(q.type==="mc")document.querySelectorAll(".op").forEach((b,i)=>{if(i===q.a)b.classList.add("right");else if(i===r.ans)b.classList.add("wrong")});
   const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
   $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}
-   <details${r.ok?"":" open"}><summary>Show the working</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+   <details${r.ok?"":" open"}><summary>${it.sk.startsWith("sci_")?"Why":"Show the working"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
    <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
   $("mNext").onclick=()=>{m.i++;m.hint=null;save();if(m.i>=m.qs.length)finishSet();else setView()};$("mNext").focus({preventScroll:true});
   const ex=$("mExp");if(ex)ex.onclick=async()=>{ex.disabled=true;$("mAi").innerHTML=`<p class="muted small">Your coach is writing an explanation…</p>`;
    const plain=x=>String(x).replace(/<sup>([^<]*)<\/sup>/g,"^$1").replace(/<[^>]+>/g,"");
-   const a=await aiText("ask",[{role:"user",content:`I’m practising maths (${s.t}). Question: ${plain(q.q)} The correct answer is ${plain(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plain(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
+   const a=await aiText("ask",[{role:"user",content:`I’m practising ${s.t}. Question: ${plain(q.q)} The correct answer is ${plain(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plain(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
    if($("mAi"))$("mAi").innerHTML=a.text?`<div class="ai">${fmt(a.text)}</div>`:`<p class="grill">${esc(a.err||"No explanation came back.")}</p>`}}
 }
 function finishSet(){
  const m=S.mset,ok=m.res.filter(x=>x.ok).length,n=m.qs.length,msgs=[];S.math=S.math||{sk:{},placed:false,tests:[]};
- if(m.kind==="practice"){const st=msk(m.sk),s=SK.find(x=>x.id===m.sk),old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);
+ if(m.kind==="practice"){const st=msk(m.sk),s=ALLSK.find(x=>x.id===m.sk),old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);
   if(ok>=4){const L=st.l;st.m=Math.max(st.m,Math.min(4,L+1));if(L<3)st.l=L+1;if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’ve mastered the top level. It’ll come back in daily mixes to keep it fresh.")}
   else if(ok<=2&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
-  else msgs.push("Get 4 of 5 to level up. Try the set again — new numbers every time.")}
+  else msgs.push("Get 4 of 5 to level up. Try the set again"+(m.sk&&m.sk.startsWith("sci_")?".":" — new numbers every time."))}
  else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.t++;if(r&&r.ok)st.c++;
   if(m.kind==="placement"){if(r&&r.ok){st.m=Math.max(st.m,2);st.l=Math.max(st.l,2)}else{st.m=Math.max(st.m,1)}}
   else{st.m=Math.max(st.m,1);if(r&&r.ok&&it.l===3)st.m=4;if(r&&r.ok&&m.kind==="test"&&st.m<4){st.m=Math.max(st.m,Math.min(4,it.l+1));st.l=Math.min(3,Math.max(st.l,it.l+1))}if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SK.find(x=>x.id===it.sk).t+" slipped to Proficient — a quick practice set will win it back.")}}});
@@ -610,10 +701,10 @@ function finishSet(){
  const wrong=m.qs.map((it,i)=>[it,m.res[i]]).filter(x=>x[1]&&!x[1].ok);
  $("app").innerHTML=`<section class="road lab"><h2>${ok}/${n}</h2><p style="font-size:19px">${ok===n?"Perfect set!":ok>=n*0.8?"Great work.":ok>=n*0.5?"Good effort — the misses are where the learning is.":"Tough set. That’s how you find what to practise."}</p>
  ${msgs.map(x=>`<p class="tell">${esc(x)}</p>`).join("")}
- ${wrong.length?`<h3>To look at again</h3><ul>${[...new Set(wrong.map(x=>x[0].sk))].map(id=>`<li><button class="btn ghost" data-sk="${id}">${esc(SK.find(s=>s.id===id).t)}</button></li>`).join("")}</ul>`:""}
- <div class="row">${m.kind==="practice"?`<button class="btn" id="fAgain">Practise again</button>`:""}<button class="btn alt" id="fLab">Back to Maths lab</button></div></section>`;
- $("fLab").onclick=labHome;const a=$("fAgain");if(a)a.onclick=()=>startSet("practice",m.sk);
- document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>skillView(b.dataset.sk));
+ ${wrong.length?`<h3>To look at again</h3><ul>${[...new Set(wrong.map(x=>x[0].sk))].map(id=>`<li><button class="btn ghost" data-sk="${id}">${esc(ALLSK.find(s=>s.id===id).t)}</button></li>`).join("")}</ul>`:""}
+ <div class="row">${m.kind==="practice"?`<button class="btn" id="fAgain">Practise again</button>`:""}<button class="btn alt" id="fLab">Back to course</button></div></section>`;
+ $("fLab").onclick=courseBack(m.sk);const a=$("fAgain");if(a)a.onclick=()=>startSet("practice",m.sk);
+ document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>(b.dataset.sk.startsWith("sci_")?sciTopic:skillView)(b.dataset.sk));
 }
 
 /* ---------- activity log + "Send progress to Dad" packet ---------- */
@@ -631,7 +722,7 @@ function dadPacket(){
   week:S.week,chat:S.chat.slice(-40).map(m=>({r:m.r,t:m.t,d:m.d})),deep:S.deep?{d:S.deep.d,goal:S.deep.goal,text:S.deep.text}:null,
   maths:{placed:!!M.placed,skills:SK.map(s=>{const st=M.sk[s.id]||{m:0,l:1,c:0,t:0};return{t:s.t,m:st.m,mn:MNAME[st.m],l:st.l,c:st.c,n:st.t,key:keys().includes(s.id)}}),tests:M.tests||[],upNext:upNext().t},
   quiz:{atar:quizScore(ROUNDS[3].qs.filter(q=>q.k==="quiz").map(q=>q.id)),atarN:ROUNDS[3].qs.filter(q=>q.k==="quiz").length},
-  log:S.log||{},answers:ans,streak:streak(),quests:quests().map(q=>({t:q.t,done:q.done,have:q.have,n:q.n})),badges:BADGES.filter(b=>(S.badges||{})[b[0]]).map(b=>({t:b[1],d:S.badges[b[0]]})),badgeN:BADGES.length,pet:{name:petName(),stage:petStage()},coachRounds:S.bonus.filter(b=>b.done).length};
+  log:S.log||{},answers:ans,games:GM.LIST.map(g=>{const st=(S.games||{})[g.id]||{};return{t:g.t,skill:g.skill,best:st.best||0,level:st.level||1,plays:st.plays||0,stat:GM.stats(S.games||{})[g.id]}}),sci:GM.SCI.map(x=>{const st=(S.math&&S.math.sk[x.id])||{m:0,c:0,t:0};return{t:x.t,mn:MNAME[st.m],c:st.c,n:st.t}}),streak:streak(),quests:quests().map(q=>({t:q.t,done:q.done,have:q.have,n:q.n})),badges:BADGES.filter(b=>(S.badges||{})[b[0]]).map(b=>({t:b[1],d:S.badges[b[0]]})),badgeN:BADGES.length,pet:{name:petName(),stage:petStage()},coachRounds:S.bonus.filter(b=>b.done).length};
 }
 async function dadCode(){
  const raw=JSON.stringify(dadPacket()),b64=u=>{let s="";const B=0x8000;for(let i=0;i<u.length;i+=B)s+=String.fromCharCode.apply(null,u.subarray(i,i+B));return btoa(s)};
@@ -648,7 +739,7 @@ async function sendDad(btn,ta){
 /* ---------- fun layer: pet, streak, quests, trophies, confetti, sounds ---------- */
 const PETC=[["Bubblegum","#ff8fab",0],["Sky","#7bdff2",0],["Sunny","#ffd23f",400],["Lilac","#c3a6ff",800],["Mint","#8ce99a",1400],["Coral","#ff8a65",2200]];
 function petStage(){const x=S.xp;return x>=2200?5:x>=1400?4:x>=800?3:x>=400?2:x>=150?1:0}
-function activeOn(d){const e=(S.log||{})[d];return!!e&&(e.q||0)+(e.m||0)+(e.c||0)+(e.t||0)+(e.w||0)>0}
+function activeOn(d){const e=(S.log||{})[d];return!!e&&(e.q||0)+(e.m||0)+(e.c||0)+(e.t||0)+(e.w||0)+(e.g||0)>0}
 function streak(){let n=0;const d=new Date();if(!activeOn(today()))d.setDate(d.getDate()-1);for(let i=0;i<400;i++){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(activeOn(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
 function petSVG(st,col,happy){
  const eyes=happy?`<circle cx="44" cy="52" r="5" fill="#14173a"/><circle cx="68" cy="52" r="5" fill="#14173a"/><circle cx="46" cy="50" r="1.6" fill="#fff"/><circle cx="70" cy="50" r="1.6" fill="#fff"/>`:`<path d="M39 53q5 4 10 0M63 53q5 4 10 0" stroke="#14173a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="84" y="30" font-size="14" font-weight="800" fill="#fff">z</text>`;
@@ -661,17 +752,16 @@ function petSVG(st,col,happy){
  const size=st===1?0.86:1;
  return`<svg viewBox="0 0 112 112" class="pet"><ellipse cx="56" cy="104" rx="30" ry="6" fill="rgba(0,0,0,.18)"/><g transform="translate(56 64) scale(${size}) translate(-56 -64)"><path d="M56 22c26 0 40 20 40 44s-16 36-40 36-40-12-40-36 14-44 40-44z" fill="${col}"/><path d="M30 46q6-18 26-20" stroke="rgba(255,255,255,.6)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="88" cy="74" rx="7" ry="10" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width="2"/>${cap}${eyes}${specs}${mouth}${steth}${crown}</g></svg>`;
 }
-const QUESTS=[{id:"m5",t:"Answer 5 maths questions",k:"m",n:5},{id:"m10",t:"Answer 10 maths questions",k:"m",n:10},{id:"c1",t:"Ask your coach a question",k:"c",n:1},{id:"q3",t:"Answer 3 coach questions",k:"q",n:3},{id:"t1",t:"Tick a milestone on your road map",k:"t",n:1}];
-function quests(){const d=today(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),e=(S.log||{})[d]||{};
- const pool=QUESTS.filter(q=>q.id!=="m5"&&q.id!=="m10"),a=pool[seed%pool.length],b=pool[(seed>>3)%pool.length===seed%pool.length?(seed%pool.length+1)%pool.length:(seed>>3)%pool.length];
- const list=[seed%2?QUESTS[0]:QUESTS[1],a,b];
- if(new Date().getDay()===0&&Object.keys(S.done).length>=3)list[2]={id:"w1",t:"Do your weekly check-in",k:"w",n:1};
+function quests(){const d=today(),e=(S.log||{})[d]||{},[ga,gb]=dayGames(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+ const learn=[{id:"m5",t:"Answer 5 maths or science questions",k:"m",n:5,ic:"calc",f:()=>startSet("daily")},{id:"c1",t:"Ask your coach a question",k:"c",n:1,ic:"chat",f:()=>askView()},{id:"t1",t:"Tick a milestone on your road map",k:"t",n:1,ic:"map",f:roadmap}];
+ let third=seed%3?learn[0]:learn[(seed>>2)%3];if(new Date().getDay()===0&&Object.keys(S.done).length>=3)third={id:"w1",t:"Do your weekly check-in",k:"w",n:1,ic:"heart",f:()=>startRound("wk")};
+ const list=[{id:"g1",t:"Play "+ga.t,k:"g_"+ga.id,n:1,ic:ga.icon,col:ga.col,f:()=>playGame(ga.id)},{id:"g2",t:"Play "+gb.t,k:"g_"+gb.id,n:1,ic:gb.icon,col:gb.col,f:()=>playGame(gb.id)},third];
  return list.map(q=>({...q,have:Math.min(q.n,e[q.k]||0),done:(e[q.k]||0)>=q.n}))}
 const BADGES=[["first","First heartbeat","Earned your first XP",s=>s.xp>0],["goal","Road mapper","Picked a goal",s=>!!s.goal],["streak3","On fire","3-day streak",()=>streak()>=3],["streak7","Week warrior","7-day streak",()=>streak()>=7],["streak30","Unstoppable","30-day streak",()=>streak()>=30],
  ["placed","Placed","Finished the maths placement test",s=>!!(s.math&&s.math.placed)],["master1","First mastery","Mastered a maths skill",s=>Object.values((s.math||{}).sk||{}).some(x=>x.m===4)],["prof5","Halfway hero","5 maths skills Proficient or better",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m>=3).length>=5],["allmaster","Maths master","Mastered all 10 maths skills",s=>Object.values((s.math||{}).sk||{}).filter(x=>x.m===4).length>=10],
  ["test8","Test ace","8+ on a weekly maths test",s=>((s.math||{}).tests||[]).some(t=>t.s>=8)],["coach5","Curious mind","Asked the coach 5 questions",s=>(s.chat||[]).filter(m=>m.r==="u").length>=5],["plan","Big planner","Got your detailed plan",s=>!!s.deep],
  ["ms3","On track","Ticked 3 milestones on track",s=>Object.values(s.ms||{}).filter(v=>v==="ok").length>=3],["rounds","Grill survivor","Finished all 7 coach rounds",s=>Object.keys(s.done).length>=7],["checkin4","Check-in champ","4 weekly check-ins",s=>s.checkins.length>=4],
- ["quest7","Quest crusher","Finished all daily quests on 7 days",s=>Object.keys(s.qdone||{}).length>=7],["xp1000","Four figures","1,000 XP",s=>s.xp>=1000]];
+ ["quest7","Quest crusher","Finished all daily quests on 7 days",s=>Object.keys(s.qdone||{}).length>=7],["xp1000","Four figures","1,000 XP",s=>s.xp>=1000],["allgames","Brain athlete","Played all 5 brain games",s=>GM.LIST.every(g=>((s.games||{})[g.id]||{}).plays>0)],["span7","Memory palace","Remembered a 7-tile sequence",s=>((s.games||{}).memory||{}).best>=7],["sci1","Lab ready","Mastered a Science topic",s=>GM.SCI.some(x=>((s.math||{}).sk||{})[x.id]&&s.math.sk[x.id].m===4)]];
 let badgeT=null;
 function checkFun(){clearTimeout(badgeT);badgeT=setTimeout(()=>{S.badges=S.badges||{};S.qdone=S.qdone||{};let fresh=[];
  const qs=quests();if(qs.every(q=>q.done)&&!S.qdone[today()]){S.qdone[today()]=1;S.xp+=30;fresh.push(["quests","Daily quests done!","+30 XP — "+petName()+" is so proud"])}
@@ -682,19 +772,19 @@ function toast(icon,a,b){const t=document.createElement("div");t.className="toas
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="confetti";document.body.append(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext("2d");
  const cols=["#ffd23f","#ff5a4e","#2337ff","#7bdff2","#ff8fab","#8ce99a"],P=Array.from({length:120},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,s:Math.random()*7+4,r:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
  let f=0;(function step(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<110)requestAnimationFrame(step);else c.remove()})()}
-let AC=null;function chime(n){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=n===3?[523,659,784,1047]:n===2?[440,660]:[660];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.25);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.3)})}catch(e){}}
+let AC=null;function chime(n){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=n===3?[523,659,784,1047]:n===2?[440,660]:n===0?[196]:[660];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.25);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.3)})}catch(e){}}
 const PETLINES=["You’ve got this, ","Small steps every day, ","My heart rate goes up when you do maths, ","Future doctor energy, ","One quest at a time, "];
-function questCard(){const qs=quests(),st=streak(),all=qs.every(q=>q.done);
- return`<section class="sec quests"><div class="qhead"><h2>Today’s quests</h2><span class="flame${st?"":" off"}" title="Day streak">🔥 ${st} day${st===1?"":"s"}</span></div>
- <div class="qlist">${qs.map(q=>`<div class="q${q.done?" done":""}"><span class="tick">${q.done?"✓":""}</span><span>${esc(q.t)}</span><span class="muted small">${q.have}/${q.n}</span></div>`).join("")}</div>
- <p class="small muted">${all?"All done today — +30 XP bonus earned!":"Finish all three for a +30 XP bonus."}</p></section>`}
+function questCard(){const qs=quests(),st=streak(),all=qs.every(q=>q.done),n=qs.filter(q=>q.done).length;
+ return`<section class="sec quests"><div class="qhead"><div><h2>Today’s quests</h2><p class="muted small">${all?"All done — +30 XP bonus earned!":n+" of 3 done · finish all for +30 XP"}</p></div><span class="flame${st?"":" off"}" title="Day streak">${IC("flame","ic")} ${st}</span></div>
+ <div class="qlist">${qs.map((q,i)=>`<button class="q${q.done?" done":""}" data-q="${i}" style="--gc:${q.col||"var(--brand)"}"><span class="qi">${IC(q.done?"check":q.ic,"ic")}</span><span class="qt">${esc(q.t)}</span><span class="muted small">${q.done?"Done":q.have+"/"+q.n}</span></button>`).join("")}</div></section>`}
+function bindQuests(){const qs=quests();document.querySelectorAll(".quests [data-q]").forEach(b=>b.onclick=()=>qs[+b.dataset.q].f())}
 function trophies(){V="trophy";hero();S.badges=S.badges||{};const st=petStage(),pc=(S.pet&&S.pet.c)||0;
  $("app").innerHTML=`<section class="road"><h2>${esc(petName())} and your trophies</h2>
  <div class="petbig">${petSVG(st,PETC[pc][1],activeOn(today()))}</div>
  <p class="center muted">${["An egg! Earn 150 XP to hatch it.","Hatched! Earn 400 XP for a stethoscope.","Stethoscope unlocked! 800 XP for scrubs.","Scrubs on! 1,400 XP for glasses.","Looking smart! 2,200 XP for the crown.","Professor "+petName()+" — top rank!"][st]}</p>
  <label for="pn" class="muted small">Name your companion</label><input id="pn" maxlength="20" value="${esc(petName())}">
  <p class="muted small" style="margin-top:12px">Colour (more unlock as you earn XP)</p><div class="goals">${PETC.map((c,i)=>`<button class="op gl sw" data-c="${i}" aria-pressed="${pc===i}" ${S.xp<c[2]?"disabled":""}><i style="background:${c[1]}"></i>${esc(c[0])}${S.xp<c[2]?" · "+c[2]+" XP":""}</button>`).join("")}</div>
- <h3>Trophies · ${Object.keys(S.badges).length}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>{const got=S.badges[b[0]];return`<div class="bd${got?" got":""}"><b>${got?"🏆":"🔒"} ${esc(b[1])}</b><span>${esc(b[2])}${got?" · "+esc(got):""}</span></div>`}).join("")}</div>
+ <h3>Trophies · ${Object.keys(S.badges).length}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>{const got=S.badges[b[0]];return`<div class="bd${got?" got":""}"><b>${IC(got?"trophy":"lock","ic")} ${esc(b[1])}</b><span>${esc(b[2])}${got?" · "+esc(got):""}</span></div>`}).join("")}</div>
  <div class="row"><button class="op gl" id="snd" aria-pressed="${!!S.sound}">Sounds: ${S.sound?"on":"off"}</button><button class="btn ghost" id="tBack">Back to Me</button></div></section>`;
  $("pn").onchange=()=>{S.pet=S.pet||{};S.pet.name=$("pn").value.trim().slice(0,20)||"Pip";save();hero()};
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.pet=S.pet||{};S.pet.c=+b.dataset.c;save();trophies()});
@@ -769,6 +859,63 @@ function bindSync(){
   ask("Replace this device’s progress with the cloud copy from "+ago(row.updated_at)+"?",()=>{const pin=S.pin;S={...blank(),...row.data.state};S.pin=S.pin||pin;migrate();S.bonus.forEach(regBonus);save();home()})}catch(e){$("sbMsg").innerHTML=`<p class="grill">Couldn’t reach the cloud.</p>`}};
 }
 
+/* ---------- Train tab: brain games ---------- */
+const GM=window.Games,IC=GM.icon,ALLSK=[...SK,...GM.SCI];
+const gst=id=>{S.games=S.games||{};return S.games[id]=S.games[id]||{best:0,level:1,plays:0,last:null}};
+const LVL={memory:[6,8],speed:[15,25],focus:[18,28],logic:[90,115],words:[8,10]};
+const gameApi={esc:x=>esc(x),confetti:()=>confetti(),sound:n=>{try{chime(n)}catch(e){}},level:id=>gst(id).level,best:id=>gst(id).best,
+ exit:()=>{GM.clear();trainView()},
+ done(id,{score}){const st=gst(id),L=st.level,th=LVL[id];st.plays++;st.last=today();if(score>st.best)st.best=score;
+  let up=false;if(L<3&&score>=th[L-1]){st.level=L+1;up=true}
+  const xp=Math.min(50,10+Math.round({memory:score*3,speed:score,focus:Math.max(0,score)/2,logic:score/4,words:score*2}[id]||0))+(up?20:0);
+  S.xp+=xp;S.last=today();tick("g");tick("g_"+id);save();hero();return{xp,levelUp:up,level:st.level}}};
+function playGame(id){V="game";chrome();GM.play(id,$("app"),gameApi);window.scrollTo({top:0})}
+function radar(st){const L=GM.LIST,n=L.length,cx=110,cy=104,R0=78,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const ring=f=>L.map((_,i)=>pt(i,R0*f).join(",")).join(" "),poly=L.map((g,i)=>pt(i,R0*Math.max(.06,st[g.id]/100)).join(",")).join(" ");
+ return`<svg viewBox="-18 0 256 210" class="radar" role="img" aria-label="Brain skills chart">${[1,.66,.33].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join("")}
+ ${L.map((_,i)=>{const[x,y]=pt(i,R0);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1.5"/>`}).join("")}
+ <polygon class="rpoly" points="${poly}" fill="color-mix(in srgb,var(--brand) 22%,transparent)" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round"/>
+ ${L.map((g,i)=>{const[x,y]=pt(i,R0*Math.max(.06,st[g.id]/100)),[lx,ly]=pt(i,R0+20);return`<circle cx="${x}" cy="${y}" r="5" fill="${g.col}"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${g.skill}</text>`}).join("")}</svg>`}
+function dayGames(){const d=today(),seed=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),L=GM.LIST,a=seed%L.length,b=(a+1+((seed>>4)%(L.length-1)))%L.length;return[L[a],L[b]]}
+function trainView(){
+ V="train";const st=GM.stats(S.games||{}),avg=Math.round(Object.values(st).reduce((a,b)=>a+b,0)/GM.LIST.length),dg=dayGames(),e=(S.log||{})[today()]||{};
+ $("app").innerHTML=`<section class="road train">
+ <div class="bstat"><div><h2>Your brain</h2><p class="muted small">Each skill grows with your personal bests. Play a little every day.</p><p class="bscore"><b>${avg}</b><span>${avg?"brain score out of 100":"Play any game to set your first score"}</span></p></div>${radar(st)}</div>
+ <h3>Today’s workout</h3><div class="duo">${dg.map(g=>{const done=(e["g_"+g.id]||0)>0;return`<button class="wk${done?" done":""}" data-g="${g.id}" style="--gc:${g.col}"><span class="gicon">${IC(done?"check":g.icon,"ic")}</span><b>${esc(g.t)}</b><span>${done?"Done today":g.skill}</span></button>`}).join("")}</div>
+ <h3>All games</h3><div class="games">${GM.LIST.map(g=>{const s=gst(g.id);return`<button class="gcard" data-g="${g.id}" style="--gc:${g.col}"><span class="gicon">${IC(g.icon,"ic")}</span><span class="gtx"><b>${esc(g.t)}</b><span>${esc(g.skill)} · level ${s.level}${s.best?" · best "+s.best:""}</span></span><span class="gbar"><i style="width:${st[g.id]}%"></i></span></button>`}).join("")}</div></section>`;
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>playGame(b.dataset.g));hero();
+}
+/* ---------- Learn catalogue + Science course ---------- */
+const coursePct=list=>Math.round(list.reduce((a,s)=>a+msk(s.id).m,0)/(list.length*4)*100);
+function ringSVG(p,col){const C=2*Math.PI*26;return`<svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 32 32)" class="rarc"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${p}%</text></svg>`}
+function learnHome(){
+ V="learnhome";const g=goal(),kn=[ROUNDS[3],ROUNDS[4]],knd=kn.filter(r=>S.done[r.id]).length;
+ const card=(id,col,ic,t,s,p)=>`<button class="course-card" id="${id}" style="--gc:${col}"><span class="gicon">${IC(ic,"ic")}</span><span class="gtx"><b>${t}</b><span>${s}</span></span>${ringSVG(p,col)}</button>`;
+ $("app").innerHTML=`<section class="road"><h2>Courses</h2><p class="muted">Built around your goal: ${esc(g?g.t:"a health career")}. Lessons first, then practice until it sticks.</p>
+ <div class="courses">${card("cMath","#2337ff","calc","Maths for "+esc(g?g.t:"health"),"10 skills · Year 9 to Methods preview",coursePct(SK))}
+ ${card("cSci","#0fa38a","flask","Science starter","Cells, body systems, atoms, reactions",coursePct(GM.SCI))}
+ ${card("cKnow","#ff7a29","star","ATAR know-how","How the ATAR works · study myth-busters",Math.round(knd/2*100))}</div></section>`;
+ $("cMath").onclick=labHome;$("cSci").onclick=sciCourse;$("cKnow").onclick=()=>{V="know";$("app").innerHTML=`<section class="road"><h2>ATAR know-how</h2><div class="units">${kn.map(r=>`<button class="unit" data-r="${r.id}"><span class="num">${S.done[r.id]?IC("check","ic"):IC("star","ic")}</span><span class="ut"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span></button>`).join("")}</div><div class="row"><button class="btn ghost" id="kb">All courses</button></div></section>`;document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>startRound(b.dataset.r));$("kb").onclick=learnHome};
+ hero();
+}
+function sciCourse(){
+ V="sci";const nx=GM.SCI.slice().sort((a,b)=>msk(a.id).m-msk(b.id).m)[0];
+ $("app").innerHTML=`<section class="road lab"><div class="course sci"><span class="eyebrow">Course</span><h2>Science starter</h2><p>Year 9 science that health degrees build on. Chemistry and Biology in Year 11–12 start from here.</p>
+  <div class="cbar"><i style="width:${coursePct(GM.SCI)}%"></i></div><p class="small"><b>${coursePct(GM.SCI)}% course mastery</b></p><button class="btn sunbtn" id="sNx">Continue: ${esc(nx.t)}</button></div>
+ <h3>Topics</h3><div class="units">${GM.SCI.map((s,i)=>{const st=msk(s.id);return`<button class="unit${s===nx?" next":""}" data-t="${s.id}"><span class="num">${i+1}</span><span class="ut"><b>${esc(s.t)}</b><span>${MNAME[st.m]}${s===nx?" · up next":""}</span></span>${bar(st.m)}</button>`}).join("")}</div>
+ <div class="row"><button class="btn ghost" id="sAll">All courses</button></div></section>`;
+ $("sNx").onclick=()=>sciTopic(nx.id);$("sAll").onclick=learnHome;document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>sciTopic(b.dataset.t));hero();
+}
+function sciTopic(id){
+ V="skill";const s=GM.SCI.find(x=>x.id===id),st=msk(id);
+ $("app").innerHTML=`<section class="road lab"><h2>${esc(s.t)}</h2><p class="muted small">${bar(st.m)} ${MNAME[st.m]}</p>
+ <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div><p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
+ <div class="row"><button class="btn" id="tGo">Practise (5 questions)</button><button class="btn ghost" id="tBk">Science starter</button></div></section>`;
+ $("tGo").onclick=()=>startSet("practice",id);$("tBk").onclick=sciCourse;window.scrollTo({top:0});hero();
+}
+function genQ(sk,l,c){return sk.startsWith("sci_")?GM.sciQ(sk):MG.G[sk](l,c)}
+const courseBack=sk=>sk&&sk.startsWith("sci_")?sciCourse:labHome;
+
 function roadmap(){
  V="road";hero();const g=goal();
  const chips=`<div class="goals">${GOALS.map(x=>`<button class="op gl" data-g="${x.id}" aria-pressed="${S.goal===x.id}">${esc(x.t)}</button>`).join("")}</div>`;
@@ -811,7 +958,7 @@ function bindRoad(){
 const KEY="harshiAtarCoach.v1";
 const RANKS=[[0,"Med student"],[150,"Intern"],[400,"Resident"],[800,"Registrar"],[1400,"Consultant"],[2200,"Professor"]];
 const QM={};[...ROUNDS,CHECK].forEach(r=>r.qs.forEach(q=>QM[q.id]={...q,round:r.id}));
-const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},badges:{},qdone:{},pet:{name:"Pip",c:0},sound:false,math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
+const blank=()=>({v:1,xp:0,ans:{},quiz:{},review:[],done:{},checkins:[],pos:null,wk:{},tone:"coach",pin:null,first:today(),last:null,goal:null,pick:null,dream:"",chat:[],deep:null,ms:{},log:{},badges:{},qdone:{},pet:{name:"Pip",c:0},sound:false,games:{},math:{sk:{},placed:false,tests:[]},mset:null,bonus:[],week:null,concerns:[],aiR:{}});
 let S=blank(),V="home",sel=[],tries=0,saveOk=true;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function days(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
@@ -848,7 +995,7 @@ const ECG="M0,30 "+[0,50,100,150,200,250].map(beat).join(" ");
 /* ---------- views ---------- */
 function hero(){
  const pm=$("petMini");if(pm){pm.innerHTML=petSVG(petStage(),PETC[(S.pet&&S.pet.c)||0][1],activeOn(today()));pm.onclick=meView}
- $("cStreak").textContent="🔥 "+streak();$("cXp").textContent=S.xp+" XP";chrome();
+ $("cStreak").innerHTML=IC("flame","ic")+" "+streak();$("cXp").textContent=S.xp+" XP";chrome();
 }
 function rnd(id){if(id&&id[0]==="b")return S.bonus.find(b=>b.id===id)||{id,t:"Coach follow-up",qs:[]};return id==="wk"?CHECK:id==="rv"?{id:"rv",t:"Retry missed questions",qs:[]}:ROUNDS.find(r=>r.id===id)}
 function nextRound(){return ROUNDS.find(r=>!S.done[r.id])}
@@ -859,17 +1006,17 @@ function roadCard(){const g=goal();
  const sj=g.subj.map(x=>x[0]==="One you love"&&S.pick?S.pick:x[0]);
  const n=nowMs();return`<section class="sec"><button class="tile rcard" id="tRoad" style="width:100%"><b>Your road map: ${esc(g.t)}</b>${n?`<span class="nowline"><strong>Do this now:</strong> ${esc(n.t)} — ${esc(n.do[0])}</span>`:""}<span>Aim: ATAR ${esc(g.aim)} · ${esc(sj.join(" · "))}</span></button></section>`}
 /* ---------- app shell: top bar, bottom tabs, Today / Learn / Coach / Me ---------- */
-const TABS=[["home","Today",'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'],["road","Road map",'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>'],["learn","Learn",'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],["coach","Coach",'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],["me","Me",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+const TABS=[["home","Today","M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"],["train","Train",""],["learn","Learn",""],["road","Road map",""],["me","Me",""]].map(t=>[t[0],t[1],t[0]==="home"?'<path d="'+t[2]+'"/>':t[0]==="train"?'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 4 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 4 3 3 0 0 1-6 1"/>':t[0]==="learn"?'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>':t[0]==="road"?'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']);
 function tabOf(){const v=V,r=S.pos&&S.pos.r;
- if(v==="home")return"home";if(v==="road"||v==="deep")return"road";
- if(["lab","skill","mdone","set"].includes(v))return"learn";
+ if(v==="home")return"home";if(v==="road"||v==="deep")return"road";if(v==="train"||v==="game")return"train";
+ if(["lab","skill","mdone","set","learnhome","sci","know"].includes(v))return"learn";
  if(v==="q"||v==="done")return["r4","r5"].includes(r||lastRound)?"learn":"coach";
  if(["ask","coach"].includes(v))return"coach";return"me"}
 let lastRound=null;
-function chrome(){const t=tabOf(),focus=V==="q"||V==="set";document.body.classList.toggle("focus",focus);
+function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game";const fab=$("fab");if(fab)fab.hidden=focus||V==="ask";document.body.classList.toggle("focus",focus);
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
- const T=TABS.find(x=>x[0]===t);$("barT").textContent=focus?"":T[1]}
-function go(t){({home,road:roadmap,learn:labHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
+ const T=TABS.find(x=>x[0]===t);$("barT").textContent=focus?"":T?T[1]:"Coach"}
+function go(t){({home,train:trainView,road:roadmap,learn:learnHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
 function continueItem(){const pend=S.bonus.filter(b=>!b.done),lc=S.checkins.at(-1),dn=Object.keys(S.done).length;
  if(S.mset)return{t:"Continue your "+({practice:"maths practice",placement:"placement test",daily:"daily mix",test:"weekly test"}[S.mset.kind]),s:"Question "+(S.mset.i+1)+" of "+S.mset.qs.length,f:setView};
  if(S.pos){const R=rnd(S.pos.r);return{t:"Continue: "+R.t,s:"Pick up where you left off",f:()=>startRound(S.pos.r)}}
@@ -893,7 +1040,7 @@ function home(){
  ${ms?`<section class="sec"><button class="card row-card" id="msGo"><span class="eyebrow">Do this now · road map</span><b>${esc(ms.t)}</b><span>${esc(ms.do[0])}</span><i>›</i></button></section>`:""}
  ${pend.length&&c.f!==undefined&&!/coach has/.test(c.t)?`<section class="sec"><button class="card row-card" id="bGo"><span class="eyebrow">New from your coach</span><b>${esc(pend[0].t)}</b><span>${pend[0].qs.length} questions</span><i>›</i></button></section>`:""}
  ${saveOk?"":`<p class="tell">Your browser isn’t saving automatically. Use Me → Save code after each session.</p>`}`;
- $("cGo").onclick=c.f;const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
+ $("cGo").onclick=c.f;bindQuests();const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
  const pb=$("petBtn");pb.onclick=()=>{pb.classList.remove("hop");void pb.offsetWidth;pb.classList.add("hop");chime(2);const bb=$("bubble");bb.hidden=false;const q=quests().find(x=>!x.done);bb.textContent=activeOn(today())?pick(PETLINES)+"Harshi!"+(q?" Next quest: "+q.t+".":" All quests done today!"):"I missed you! Do one quest to wake me up.";clearTimeout(bb._t);bb._t=setTimeout(()=>bb.hidden=true,4500)};
  hero();
 }
@@ -918,6 +1065,7 @@ function meView(){
  $("app").innerHTML=`<section class="road">
  <button class="card profile" id="mPet"><span class="pp">${petSVG(petStage(),PETC[(S.pet&&S.pet.c)||0][1],activeOn(today()))}</span><span><b>Harshi</b><span>${esc(r[1])} · ${S.xp} XP · ${Object.keys(S.badges||{}).length}/${BADGES.length} trophies</span><span>Companion: ${esc(petName())}</span></span><i>›</i></button>
  <div class="menu">
+  ${item("mCoach","Coach","Ask questions, weekly check-ins, coach rounds")}
   ${item("mTro","Trophies and companion","Name and dress up "+esc(petName()))}
   ${item("mPlan","Study habits plan","Built from your coach rounds")}
   ${syncCfg().url&&syncCfg().key?`<div class="mi"><span><b>Dad’s dashboard: live</b><span>${S.syncErr?"Last sync failed — it will retry automatically":"Synced "+esc(ago(S.syncAt))}</span></span><span class="tog on"></span></div>`:item("mDad","Send progress to Dad","Share a progress file")}
@@ -927,7 +1075,7 @@ function meView(){
  </div>
  <details class="about"><summary>About and privacy</summary><p class="small">Facts on Queensland ATAR rules come from QCAA and QTAC; course numbers are mostly for 2026 entry and can change before 2030 — check QTAC in Year 10. Dad can see your answers in the parent view and his dashboard so he can help you. When the AI coach is on, your answers and questions go to an AI (OpenAI) to write feedback and answer you; your name and school aren’t sent.</p></details>
  </section>`;
- $("mPet").onclick=trophies;$("mTro").onclick=trophies;$("mPlan").onclick=plan;$("mBak").onclick=backup;$("mPar").onclick=parent;
+ $("mPet").onclick=trophies;$("mCoach").onclick=coachHome;$("mTro").onclick=trophies;$("mPlan").onclick=plan;$("mBak").onclick=backup;$("mPar").onclick=parent;
  if($("mDad"))$("mDad").onclick=()=>{V="send";$("app").innerHTML=`<section class="road"><h2>Send progress to Dad</h2><p>This makes a progress file for Dad’s dashboard. Pick Messages or WhatsApp and send it to him.</p><p class="muted small">If live sync is on, Dad already sees your progress automatically.</p><div class="row"><button class="btn" id="sdGo">Send to Dad</button><button class="btn ghost" id="sdBack">Back</button></div><textarea id="sdTa" rows="4" readonly hidden></textarea></section>`;$("sdGo").onclick=()=>sendDad($("sdGo"),$("sdTa"));$("sdBack").onclick=meView};
  $("mSnd").onclick=()=>{S.sound=!S.sound;save();chime(2);meView()};
  hero();
@@ -1476,6 +1624,7 @@ function start(d){
  setInterval(()=>{if(document.visibilityState==="visible"&&syncCfg().url&&S.syncAt&&Date.now()-new Date(S.syncAt)>300000)syncNow()},60000);
  $("tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg><span>${t[1]}</span></button>`).join("");
  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+ $("fab").innerHTML=IC("chat","ic")+"<span>Coach</span>";$("fab").onclick=coachHome;
  new MutationObserver(()=>{try{chrome()}catch(e){}}).observe($("app"),{childList:true});
  const l=load();
  if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
