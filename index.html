@@ -134,7 +134,7 @@ button:active:not(:disabled){transform:scale(.97)}
 body{background:#fff}
 .ic.sm{width:14px;height:14px;vertical-align:-2px}
 .crumb{color:var(--mut);font-weight:700;font-size:14px;margin:0 0 2px}
-.sdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mut);padding:0 8px;height:28px;border-radius:99px;background:var(--soft)}
+[hidden]{display:none!important}.sdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mut);padding:0 8px;height:28px;border-radius:99px;background:var(--soft)}
 .sdot i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.sdot.s-syncing i{background:var(--speed);animation:pulse 1s infinite}.sdot.s-offline i{background:#9aa0c3}.sdot.s-error i,.sdot.s-setup i{background:var(--coral)}
 @keyframes pulse{50%{opacity:.3}}
 @media(max-width:380px){.sdot span{display:none}}
@@ -206,6 +206,29 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .cert{border:3px solid var(--gc);border-radius:24px;padding:34px 22px;text-align:center;display:grid;justify-items:center;gap:6px;background:#fff}
 .cert .cicon{background:var(--gc);color:#fff;width:72px;height:72px;border-radius:22px}.cert h2{font-size:30px;margin:4px 0!important}.cname{font-family:Outfit,sans-serif;font-size:40px;font-weight:800;color:var(--gc);margin:0}
 @media print{#bar,#tabs,#fab,.row{display:none!important}.cert{border-width:4px;margin-top:40px}}
+</style>
+<style>
+/* ---- laptop and tablet landscape: sidebar navigation, wider content ---- */
+@media (min-width:960px){
+ body{padding-left:232px;padding-bottom:48px}
+ body.focus{padding-left:0}
+ #tabs{top:0;bottom:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;gap:4px;padding:78px 14px 20px;border-top:0;border-right:1px solid var(--line);background:#fff;backdrop-filter:none}
+ #tabs::before{content:"Harshi’s ATAR coach";position:absolute;top:22px;left:24px;right:12px;font-family:Outfit,sans-serif;font-weight:800;font-size:18px;color:var(--ink)}
+ #tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;min-height:46px;font-size:15px}
+ #tabs svg{width:22px;height:22px}
+ #tabs button[aria-current=page]{background:color-mix(in srgb,var(--brand) 9%,#fff)}
+ #tabs button[aria-current=page]::before{display:none}
+ #tabs button:hover:not([aria-current=page]){background:var(--soft);color:var(--ink)}
+ .fab{bottom:28px;right:28px}
+ .wrap{max-width:1060px;padding:0 32px}
+ body[data-v=home] #app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+ body[data-v=home] #app>.hello{grid-column:1/-1}
+ body[data-v=home] #app>.tell{grid-column:1/-1}
+ body[data-v=learnhome] .clist{grid-template-columns:1fr 1fr}
+ body[data-v=train] .games{grid-template-columns:1fr 1fr}
+ #qv,body[data-v=skill] #app>section,body[data-v=reteach] #app>section,body[data-v=mdone] #app>section,body[data-v=account] #app>section,body[data-v=q] #app>section{max-width:760px;margin-left:auto;margin-right:auto}
+ body[data-v=course] .lessons,body[data-v=course] .lrow.chal{max-width:820px}
+}
 </style>
 </head>
 <body>
@@ -1099,8 +1122,43 @@ function cloudPayload(){
   backfill:Object.entries(S.log||{}).map(([d,e])=>({kind:"day_summary",at:new Date(d+"T12:00").toISOString(),tags:[],detail:e}))}
 }
 const isBlank=()=>!S.xp&&!Object.keys(S.ans).length&&!Object.values(S.math.sk||{}).some(x=>x.t>0||x.m>0)&&!Object.values(S.games||{}).some(g=>g.plays>0)&&!S.chat.length;
+/* ---------- merging progress from two devices (phone + laptop) ----------
+   Three-way merge against the last copy both devices agreed on (base).
+   Counters add both sides' new work; levels and bests keep the higher; lists combine;
+   a half-finished set stays with the device it's on; for anything else this device's latest change wins. */
+const MCOUNT=/^(xp|math\.sk\.[^.]+\.(c|t)|games\.[^.]+\.plays|log\.[^.]+\.[^.]+)$/;
+const MMAX=/^(math\.sk\.[^.]+\.(m|l|last)|games\.[^.]+\.(best|level|last)|last|math\.placed)$/;
+const MATOM=new Set(["mset","pos","wk","deep","week","pet","aiR","pin","tone","goal","pick","dream","sound","lastCourse","syncAt","syncErr"]);
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+function merge3(b,l,r,p=""){
+ const hasB=b!==undefined&&b!==null;
+ if(hasB){if(jeq(l,b))return r===undefined?l:r;if(jeq(r,b))return l}
+ if(r===undefined)return l;if(l===undefined)return r;
+ if(MCOUNT.test(p)&&typeof l==="number"&&typeof r==="number")return hasB&&typeof b==="number"?Math.max(0,r+(l-b)):Math.max(l,r);
+ if(MMAX.test(p)&&l!=null&&r!=null)return l>r?l:r;
+ if(p==="first"&&l&&r)return l<r?l:r;
+ if(MATOM.has(p))return p==="mset"||p==="pos"?(l??r):hasB?l:(r??l);
+ if(Array.isArray(l)&&Array.isArray(r)){const k=x=>JSON.stringify(x),gone=new Set();
+  if(Array.isArray(b)){const L=new Set(l.map(k)),R=new Set(r.map(k));b.forEach(x=>{const s=k(x);if(!L.has(s)||!R.has(s))gone.add(s)})}
+  const seen=new Set(),out=[];for(const x of[...r,...l]){const s=k(x);if(seen.has(s)||gone.has(s))continue;seen.add(s);out.push(x)}
+  return p==="chat"||p==="checkins"?out.sort((x,y)=>(x.d||"")<(y.d||"")?-1:(x.d||"")>(y.d||"")?1:0):out}
+ if(isObj(l)&&isObj(r)){const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)]))o[k]=merge3(isObj(b)?b[k]:undefined,l[k],r[k],p?p+"."+k:k);return o}
+ return hasB?l:(r??l)
+}
+const SAFE_VIEWS=["home","learnhome","course","train","me","ready","road","coach","trophies","account"];
+function mergeRemote(remote,base){
+ if(!remote||typeof remote!=="object")return;
+ const before=JSON.stringify(S),fresh=isBlank();
+ S=fresh?{...blank(),...remote}:{...blank(),...merge3(base,S,remote)};
+ S.pos=S.pos&&S.pos.r&&rnd(S.pos.r)?S.pos:null;
+ migrate();S.bonus.forEach(regBonus);
+ if(JSON.stringify(S)!==before){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}hero();
+  if(SAFE_VIEWS.includes(V)){try{({home,learnhome:learnHome,course:()=>courseView(S.lastCourse||"maths"),train:trainView,me:meView,ready:readinessView,road:roadmap,coach:coachHome,trophies,account:()=>accountView()})[V]()}catch(e){}}
+  toast("check","Synced","Progress from your other device is here")}
+}
 async function afterLogin(){const me=Cloud.me();if(!me||!me.profile||me.profile.role!=="student")return;
- try{const c=await Cloud.pullState();if(c&&c.state&&isBlank()){S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);save();toast("check","Progress restored","Welcome back, Harshi");go("home")}Cloud.markChecked()}catch(e){return}
+ try{const c=await Cloud.pullState();if(c&&c.state&&isBlank()){S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);Cloud.setBase(c.state,c.updated_at);save();toast("check","Progress restored","Welcome back, Harshi");go("home")}Cloud.markChecked()}catch(e){return}
  Cloud.syncNow()}
 function accountView(msg){
  V="account";const me=Cloud.me(),cf=Cloud.cfg(),st=Cloud.status();
@@ -1127,7 +1185,7 @@ function accountView(msg){
  on("aJoin",async()=>{const b=$("aJoin");b.disabled=true;try{await Cloud.joinFamily($("aF").value,$("aN").value||"Harshi","student");await afterLogin();toast("check","You’re connected","Dad can now see your progress");accountView("✓ Joined your family.")}catch(x){accountView(Cloud.errText(x))}});
  on("aOut",async()=>{await Cloud.signOut();accountView("Signed out. Your progress is still saved on this phone.")});
  on("aSync",async()=>{await Cloud.syncNow();accountView(Cloud.status()==="saved"?"✓ All saved.":"")});
- on("aRest",async()=>{if(!confirm("Replace what’s on this phone with the copy in the cloud?"))return;try{const c=await Cloud.pullState();if(!c)return accountView("There’s no cloud copy yet.");S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);save();accountView("✓ Restored from the cloud copy saved "+ago(c.updated_at)+".")}catch(x){accountView(Cloud.errText(x))}});
+ on("aRest",async()=>{if(!confirm("Replace what’s on this phone with the copy in the cloud?"))return;try{const c=await Cloud.pullState();if(!c)return accountView("There’s no cloud copy yet.");S={...blank(),...c.state};migrate();S.bonus.forEach(regBonus);Cloud.setBase(c.state,c.updated_at);save();accountView("✓ Restored from the cloud copy saved "+ago(c.updated_at)+".")}catch(x){accountView(Cloud.errText(x))}});
  hero();
 }
 
@@ -1228,7 +1286,7 @@ function tabOf(){const v=V,r=S.pos&&S.pos.r;
  if(v==="q"||v==="done")return["r4","r5"].includes(r||lastRound)?"learn":"coach";
  if(["ask","coach"].includes(v))return"coach";return"me"}
 let lastRound=null;
-function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game";const fab=$("fab");if(fab)fab.hidden=focus||V==="ask";document.body.classList.toggle("focus",focus);
+function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game";document.body.dataset.v=V;const fab=$("fab");if(fab)fab.hidden=focus||V==="ask";document.body.classList.toggle("focus",focus);
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
  const T=TABS.find(x=>x[0]===t);$("barT").textContent=focus?"":T?T[1]:"Coach"}
 function go(t){({home,train:trainView,road:roadmap,learn:learnHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
@@ -1854,7 +1912,7 @@ function start(d){
  const l=load();
  if(l)S=l;else if(d&&d.S&&d.S.v===1)S={...blank(),...d.S};
  migrate();S.bonus.forEach(regBonus);
- Cloud.attach(async()=>cloudPayload());Cloud.onStatus(syncDot);Cloud.client();
+ Cloud.attach(async()=>cloudPayload(),mergeRemote);Cloud.onStatus(syncDot);Cloud.client();
  Cloud.refreshMe().then(me=>{if(me)afterLogin()}).catch(()=>{});
  setInterval(()=>{if(document.visibilityState==="visible")Cloud.kick(100)},60000);
  home();

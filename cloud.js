@@ -40,7 +40,7 @@
   }
   async function sendCode(email) { const c = client(); if (!c) throw new Error("Not connected"); const { error } = await c.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; }
   async function verify(email, code) { const c = client(); const { error } = await c.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\s/g, ""), type: "email" }); if (error) throw error; return refreshMe(); }
-  async function signOut() { const c = client(); if (c) await c.auth.signOut().catch(() => {}); me = null; ["cloudRole", "cloudSent", "cloudChecked", "cloudBackfilled"].forEach((k) => LS.set(k, null)); emit(); }
+  async function signOut() { const c = client(); if (c) await c.auth.signOut().catch(() => {}); me = null; ["cloudRole", "cloudSent", "cloudChecked", "cloudBackfilled", "cloudBase", "cloudStateAt"].forEach((k) => LS.set(k, null)); emit(); }
   function markChecked() { if (me) LS.set("cloudChecked", me.user.id); }
   async function createFamily(name, display) { const { data, error } = await client().rpc("create_family", { p_name: name, p_display: display }); if (error) throw error; await refreshMe(); return data; }
   async function joinFamily(code, display, role = "student") { const { error } = await client().rpc("join_family", { p_code: code, p_display: display, p_role: role }); if (error) throw error; return refreshMe(); }
@@ -63,15 +63,30 @@
   function chat(role, content) { const box = J("cloudChat", []); box.push({ id: uuid(), role: role === "u" ? "user" : "assistant", content: String(content).slice(0, 19000), at: new Date().toISOString() }); while (box.length > 400) box.shift(); LS.set("cloudChat", JSON.stringify(box)); kick(); }
 
   /* ---------- sync ---------- */
-  let provider = null, timer = null, busy = false, backoff = 0;
-  function attach(fn) { provider = fn; }
+  let provider = null, merger = null, timer = null, busy = false, backoff = 0;
+  // provider(): rows to send. merger(remoteState, baseState): fold another device's changes into this one.
+  function attach(fn, mergeFn) { provider = fn; merger = mergeFn || null; }
+  function setBase(state, at) { try { LS.set("cloudBase", JSON.stringify(state)); } catch (e) { LS.set("cloudBase", null); } LS.set("cloudStateAt", at || null); }
   function kick(ms = 3000) { clearTimeout(timer); timer = setTimeout(syncNow, ms); }
   const sig = (x) => { const s = JSON.stringify(x); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ":" + s.length; };
-  async function upsertIfChanged(c, table, rows, conflict) {
-    if (!rows || (Array.isArray(rows) && !rows.length)) return;
-    const sent = J("cloudSent", {}), s = sig(rows); if (sent[table] === s) return;
+  async function upsertIfChanged(c, table, rows, conflict, sigOf) {
+    if (!rows || (Array.isArray(rows) && !rows.length)) return false;
+    const sent = J("cloudSent", {}), s = sig(sigOf === undefined ? rows : sigOf); if (sent[table] === s) return false;
     const { error } = await c.from(table).upsert(rows, { onConflict: conflict }); if (error) throw error;
-    sent[table] = s; LS.set("cloudSent", JSON.stringify(sent));
+    sent[table] = s; LS.set("cloudSent", JSON.stringify(sent)); return true;
+  }
+  // Another device saved since we last looked? Pull its copy and merge it in before sending ours.
+  async function reconcile(c) {
+    const head = await c.from("student_state").select("updated_at").eq("student_id", me.user.id).maybeSingle(); if (head.error) throw head.error;
+    if (!head.data) return false;
+    const at = LS.get("cloudStateAt");
+    if (at && Date.parse(head.data.updated_at) === Date.parse(at)) return false;
+    const full = await c.from("student_state").select("state,updated_at").eq("student_id", me.user.id).maybeSingle(); if (full.error) throw full.error;
+    if (!full.data) return false;
+    if (merger) merger(full.data.state, J("cloudBase", null));
+    LS.set("cloudStateAt", full.data.updated_at);
+    const sent = J("cloudSent", {}); delete sent.student_state; LS.set("cloudSent", JSON.stringify(sent));
+    return true;
   }
   async function sendBox(c, key, table) {
     let box = J(key, []);
@@ -92,9 +107,12 @@
       // Never upload until this device has compared itself with the cloud copy for this account (protects a fresh phone from overwriting progress).
       if (LS.get("cloudChecked") !== me.user.id) { busy = false; return; }
       setStatus("syncing");
+      const merged = await reconcile(c);
       const d = await provider();
       if (d.backfill && !LS.get("cloudBackfilled")) { for (const e of d.backfill) e.id = await uuidFrom(me.user.id + ":" + e.kind + ":" + e.at); const { error } = await c.from("progress_events").upsert(d.backfill, { onConflict: "id", ignoreDuplicates: true }); if (error) throw error; LS.set("cloudBackfilled", "1"); }
-      await upsertIfChanged(c, "student_state", { state: d.state, app_version: 2, updated_at: new Date().toISOString() }, "student_id");
+      const now = new Date().toISOString();
+      if (await upsertIfChanged(c, "student_state", { state: d.state, app_version: 2, updated_at: now }, "student_id", d.state)) setBase(d.state, now);
+      else if (merged) setBase(d.state, LS.get("cloudStateAt"));
       await upsertIfChanged(c, "skill_mastery", d.mastery, "student_id,skill");
       await upsertIfChanged(c, "course_progress", d.courses, "student_id,course");
       await upsertIfChanged(c, "game_scores", d.games, "student_id,game");
@@ -111,7 +129,9 @@
   async function pullState() { const c = client(); if (!c || !me) return null; const r = await c.from("student_state").select("state,updated_at").eq("student_id", me.user.id).maybeSingle(); if (r.error) throw r.error; return r.data; }
   addEventListener("online", () => kick(500));
   addEventListener("offline", () => setStatus("offline"));
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && me && me.profile && me.profile.role === "student") syncNow(); });
+  // Send on leaving the app; check for the other device's changes on coming back.
+  document.addEventListener("visibilitychange", () => { if (me && me.profile && me.profile.role === "student") syncNow(); });
+  addEventListener("focus", () => { if (me && me.profile && me.profile.role === "student") kick(300); });
 
   /* ---------- parent reads ---------- */
   async function familyStudents() { const { data, error } = await client().from("profiles").select("*").eq("role", "student"); if (error) throw error; return data; }
@@ -129,5 +149,5 @@
     try { const ch = c.channel("kid-" + id).on("postgres_changes", { event: "*", schema: "public", table: "progress_events", filter: "student_id=eq." + id }, cb).on("postgres_changes", { event: "*", schema: "public", table: "student_state", filter: "student_id=eq." + id }, cb).subscribe(); return () => c.removeChannel(ch); } catch (e) { return () => {}; }
   }
 
-  window.Cloud = { cfg, setCfg, client, refreshMe, me: () => me, sendCode, verify, signOut, createFamily, joinFamily, rpc, event, chat, attach, syncNow, kick, onStatus, status: () => status, pullState, markChecked, familyStudents, studentData, subscribe, errText, uuid };
+  window.Cloud = { cfg, setCfg, client, refreshMe, me: () => me, sendCode, verify, signOut, createFamily, joinFamily, rpc, event, chat, attach, syncNow, kick, onStatus, status: () => status, pullState, markChecked, setBase, familyStudents, studentData, subscribe, errText, uuid };
 })();
