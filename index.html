@@ -803,7 +803,7 @@ function trophies(){V="trophy";hero();S.badges=S.badges||{};const st=petStage(),
 
 /* ---------- live sync to Dad's dashboard (Supabase) ---------- */
 const SYNC={url:"syncUrl",key:"syncKey",code:"syncCode"};
-const syncCfg=()=>({url:(ls(SYNC.url)||(window.SYNC_CFG||{}).url||"").trim().replace(/\/+$/,""),key:(ls(SYNC.key)||(window.SYNC_CFG||{}).key||"").trim(),code:ls(SYNC.code)});
+const syncCfg=()=>({url:(ls(SYNC.url)||"").trim().replace(/\/+$/,""),key:(ls(SYNC.key)||"").trim(),code:ls(SYNC.code)}); // old family-code sync: only what this device saved before
 function famCode(){let c=ls(SYNC.code);if(!c){const a=new Uint8Array(18);crypto.getRandomValues(a);c=Array.from(a,b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");ls(SYNC.code,c)}return c}
 const sbHead=k=>/^sb_/.test(k)?{apikey:k,"content-type":"application/json"}:{apikey:k,Authorization:"Bearer "+k,"content-type":"application/json"};
 let syncT=null,syncing=false;

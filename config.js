@@ -3,7 +3,6 @@
 // This file is public: put the address here, never the API key.
 window.COACH_API = "";
 
-// Live sync (Supabase). The URL and publishable key are safe to be public;
-// the private family code is generated on Harshi's phone and never stored here.
-// Leave empty to set them in the app: Parent view → Live sync.
-window.SYNC_CFG = { url: "", key: "" };
+// The family's Supabase project. The Project URL and publishable key are designed to be public:
+// row-level security (supabase/schema.sql) decides who can read what. Never put a secret key here.
+window.SYNC_CFG = { url: "https://yllaevsxdtfeetymnzdl.supabase.co", key: "sb_publishable_kwH2xk9eLGDs4xwLc3S_hA_60TaPcbI" };

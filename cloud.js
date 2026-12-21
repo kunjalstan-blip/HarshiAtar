@@ -9,9 +9,9 @@
   async function uuidFrom(text) { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))).slice(0, 16); h[6] = (h[6] & 15) | 0x40; h[8] = (h[8] & 63) | 0x80; const x = [...h].map((b) => b.toString(16).padStart(2, "0")).join(""); return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`; }
 
   function cfg() {
-    let url = LS.get("cloudUrl"), key = LS.get("cloudKey");
+    // The family's project built into config.js wins, so every device and browser uses the same one.
     const c = window.SYNC_CFG || {};
-    if (!url && c.url) { url = c.url; key = c.key; }
+    let url = c.url || LS.get("cloudUrl"), key = c.url ? c.key : LS.get("cloudKey");
     if (!url && LS.get("syncUrl")) { url = LS.get("syncUrl"); key = LS.get("syncKey"); }
     if (!url) { const l = J("harshiLive", null); if (l && l.u) { url = l.u; key = l.k; } }
     return { url: (url || "").replace(/\/+$/, ""), key: key || "" };

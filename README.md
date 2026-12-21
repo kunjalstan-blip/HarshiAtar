@@ -118,4 +118,4 @@ Notes:
 ### Using more than one device
 Harshi can switch between her phone and laptop (or the Home Screen app and Safari) freely. Each device saves on its own, and on every sync it first pulls in the other device's changes and merges them. XP, answer counts and today's activity add up. Mastery levels and best scores keep the higher value. Coach chats and finished rounds from both are kept. A half-finished practice set stays on the device she started it on. If the same setting was changed on both, the device she's using right now wins. It also works if she used both offline.
 
-On a new device she just opens the app and signs in. Fill in `config.js` with the Project URL and publishable key and no setup link is needed. Until then, open the setup link from Dad's dashboard on each new device once.
+The family's project is built into `config.js`, so on any new device or browser she just opens the app and signs in (Me → Account and sync). No setup link is needed. Dad's dashboard works the same way from any browser.
