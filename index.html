@@ -134,7 +134,7 @@ button:active:not(:disabled){transform:scale(.97)}
 body{background:#fff}
 .ic.sm{width:14px;height:14px;vertical-align:-2px}
 .crumb{color:var(--mut);font-weight:700;font-size:14px;margin:0 0 2px}
-[hidden]{display:none!important}.sdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mut);padding:0 8px;height:28px;border-radius:99px;background:var(--soft)}
+[hidden]{display:none!important}.lvline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 0}.lvchip{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:#eef0fa;color:#3a4380}.lvchip.l3{background:#e3e8ff;color:#1b2bc4}.lvchip.l4{background:#efe6ff;color:#5b2bd6}.lvchip.l5{background:#14173a;color:#ffd23f}.rchg{display:inline-block;font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e2f6ee;color:#0b7a55}.rchg.dn{background:#fff1ea;color:#b4410f}.sdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mut);padding:0 8px;height:28px;border-radius:99px;background:var(--soft)}
 .sdot i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.sdot.s-syncing i{background:var(--speed);animation:pulse 1s infinite}.sdot.s-offline i{background:#9aa0c3}.sdot.s-error i,.sdot.s-setup i{background:var(--coral)}
 @keyframes pulse{50%{opacity:.3}}
 @media(max-width:380px){.sdot span{display:none}}
@@ -908,7 +908,21 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const courseOf=id=>CL.find(c=>c.units.some(u=>u.l.includes(id)));
 const unitById=id=>CL.flatMap(c=>c.units.map(u=>({...u,c}))).find(u=>u.id===id);
 const tagsOf=id=>CT.SKILL_TAGS[id]||[];
-const canLevel=sk=>!!(MG.G[sk]||CT.has(sk));
+const canLevel=sk=>!!(MG.G[sk]||CT.has(sk)||CT.hasHard(sk));
+/* Adaptive difficulty: every skill has a rating (like chess). Each answer moves it — more for fast correct answers,
+   less with a hint — and each next question is picked at the level that rating points to, sometimes one above as a stretch. */
+const LVN=["","Foundation","Core","Advanced","Challenge","Elite"];
+const maxL=sk=>canLevel(sk)?5:3;
+function rating(sk){const st=msk(sk);if(st.r==null)st.r=Math.round(1150+st.m*130+(Math.max(1,st.l)-1)*100);return st.r}
+const lvlFor=(r,sk)=>Math.max(1,Math.min(maxL(sk),Math.round((r-800)/200)));
+function pickL(sk){const b=lvlFor(rating(sk),sk);return b<maxL(sk)&&Math.random()<0.25?b+1:b}
+function rateAns(sk,L,ok,ms,hint){const st=msk(sk),r=rating(sk),d=800+200*L,E=1/(1+Math.pow(10,(d-r)/400)),pace=(CT.PACE[sk]||(15+L*12))*1000,sc=ok?(hint?0.55:ms<pace?1:0.85):0,K=st.t<25?72:st.t<60?48:32;
+ st.run=ok&&!hint?(st.run||0)+1:0;const boost=st.run>=3&&sc>E?1.5:1; // a run of correct answers climbs faster
+ st.r=Math.round(Math.max(800,Math.min(2000,r+K*boost*(sc-E))));st.l=lvlFor(st.r,sk);return st.r-r}
+const rMast=r=>r>=1700?4:r>=1460?3:r>=1220?2:1;
+function snapRatings(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const w=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const r={};Object.entries((S.math&&S.math.sk)||{}).forEach(([k,v])=>{if(v.t>0)r[k]=rating(k)});if(!Object.keys(r).length)return;
+ S.rhist=(S.rhist||[]).filter(x=>x.w!==w).concat({w,r}).sort((a,b)=>a.w<b.w?-1:1).slice(-26)}
 const plainQ=x=>String(x||"").replace(/<sup>([^<]*)<\/sup>/g,"^$1").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
 // Mastery fades without practice: Mastered → Proficient after 3 weeks, → Familiar after 6 weeks.
 function effM(id){const st=msk(id);if(st.m<3||!st.last)return st.m;const d=days(st.last,today());if(d>=42)return 2;if(d>=21&&st.m===4)return 3;return st.m}
@@ -924,7 +938,7 @@ function openLesson(c,l){S.resume=S.resume||{};S.resume[c.id]=l;S.lastCourse=c.i
 function certCheck(){S.certs=S.certs||{};for(const c of CL){if(S.certs[c.id])continue;const s=courseStats(c);if(s.done===s.total){S.certs[c.id]=today();S.xp+=100;save();setTimeout(()=>{confetti();chime(3);toast("trophy","Certificate earned!",c.t+" complete")},400);try{Cloud.event({kind:"certificate",course:c.id})}catch(e){}}}}
 function tagChips(tags){if(!tags.length)return"";const seen=new Set();return`<div class="tags"><span class="tlab">Where this shows up</span>${tags.filter(t=>CT.TAGS[t]&&!seen.has(CT.TAGS[t].t)&&seen.add(CT.TAGS[t].t)).map(t=>`<button class="tag tg-${CT.TAGS[t].g.toLowerCase()}" data-tag="${t}" aria-expanded="false">${esc(CT.TAGS[t].t)}</button>`).join("")}<p class="tagwhy" hidden></p></div>`}
 function bindTags(){document.querySelectorAll(".tags").forEach(box=>{const w=box.querySelector(".tagwhy");box.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{const open=b.getAttribute("aria-expanded")==="true";box.querySelectorAll("[data-tag]").forEach(x=>x.setAttribute("aria-expanded","false"));if(open){w.hidden=true;return}b.setAttribute("aria-expanded","true");w.textContent=CT.TAGS[b.dataset.tag].why;w.hidden=false})})}
-function genQ(sk,l,c){const q=CT.has(sk)?CT.gen(sk,l):sk.startsWith("sci_")?GM.sciQ(sk):MG.G[sk](l,c);q.tags=tagsOf(sk);return q}
+function genQ(sk,l,c){const q=CT.has(sk)?CT.gen(sk,l):sk.startsWith("sci_")?(l>=4&&CT.hasHard(sk)?CT.genHard(sk,l):GM.sciQ(sk)):MG.G[sk](l,c);q.tags=tagsOf(sk);return q}
 const courseBack=sk=>()=>{const c=sk&&courseOf(sk)||(S.mset&&CL.find(x=>x.id===S.mset.course))||CL[0];courseView(c.id)};
 
 /* ---------- readiness ---------- */
@@ -948,7 +962,7 @@ function learnHome(){
 }
 function courseView(id){
  V="course";const c=CL.find(x=>x.id===id),s=courseStats(c),cert=(S.certs||{})[c.id],res=resumeOf(c);S.lastCourse=c.id;
- const row=(l,i)=>{const done=lessonDone(c,l),m=c.kind?null:effM(l);return`<button class="lrow${done?" done":""}${l===res&&!done?" next":""}" data-l="${l}"><span class="lt">${done?IC("check","ic"):i}</span><span class="ln"><b>${esc(lessonTitle(c,l))}</b><span>${lessonMin(c,l)} min${c.kind?(done?" · done":""):" · "+MNAME[m]}${!c.kind&&needsReview(l)?" · needs review":""}${l===res&&!done?" · up next":""}</span></span>${c.kind?"":bar(m)}</button>`};
+ const row=(l,i)=>{const done=lessonDone(c,l),m=c.kind?null:effM(l);return`<button class="lrow${done?" done":""}${l===res&&!done?" next":""}" data-l="${l}"><span class="lt">${done?IC("check","ic"):i}</span><span class="ln"><b>${esc(lessonTitle(c,l))}</b><span>${lessonMin(c,l)} min${c.kind?(done?" · done":""):" · "+MNAME[m]+(canLevel(l)&&msk(l).t?" · "+LVN[lvlFor(rating(l),l)]:"")}${!c.kind&&needsReview(l)?" · needs review":""}${l===res&&!done?" · up next":""}</span></span>${c.kind?"":bar(m)}</button>`};
  let n=0;
  $("app").innerHTML=`<section class="road">
  <div class="chero" style="--gc:${c.col}"><span class="cicon">${IC(c.icon,"ic")}</span><h2>${esc(c.t)}</h2><p>${esc(c.blurb)}</p>
@@ -978,7 +992,7 @@ function skillView(id){
  V="skill";const s=SKM[id],st=msk(id),c=courseOf(id),em=effM(id);S.resume=S.resume||{};if(c){S.resume[c.id]=id;S.lastCourse=c.id}save();
  let ex=s.ex?{q:esc(s.ex.q),a:esc(s.ex.a),steps:s.ex.steps.map(esc)}:null;
  if(MG.G[id]){const e=MG.G[id](st.l,mctx());ex={q:e.q,a:e.type==="mc"?e.opts[e.a]:MG.N(e.a)+(e.unit?(e.unit==="%"?"%":" "+esc(e.unit)):""),steps:e.steps}}
- $("app").innerHTML=`<section class="road lab"><p class="crumb">${esc(c.t)}</p><h2>${esc(s.t)}</h2><p class="muted small">${bar(em)} ${MNAME[em]}${canLevel(id)?" · level "+st.l+" of 3":""}${needsReview(id)?" · <b>needs review</b> — it’s been a while":""}</p>
+ $("app").innerHTML=`<section class="road lab"><p class="crumb">${esc(c.t)}</p><h2>${esc(s.t)}</h2><p class="muted small">${bar(em)} ${MNAME[em]}${canLevel(id)?` · <span class="lvchip l${lvlFor(rating(id),id)}">Level ${lvlFor(rating(id),id)} of 5 · ${LVN[lvlFor(rating(id),id)]}</span> · skill rating ${rating(id)}`:""}${needsReview(id)?" · <b>needs review</b> — it’s been a while":""}</p>
  ${tagChips(tagsOf(id))}
  <div class="lesson"><b>Lesson</b>${s.L.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
  <p class="why"><b>Why it matters for you:</b> ${esc(s.why)}</p>
@@ -996,17 +1010,17 @@ function reteachView(sk){
  $("rtGo").onclick=()=>{S.mset.reteach=null;save();if(S.mset.i>=S.mset.qs.length)finishSet();else setView()};window.scrollTo({top:0});hero();
 }
 function startSet(kind,id){
- const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)}),lv=sk=>{const st=msk(sk);return st.m?st.l:1};let qs=[],course=null;
- if(kind==="practice"){qs=Array.from({length:5},()=>mk(id,msk(id).l));course=(courseOf(id)||{}).id}
- else if(kind==="timed"){qs=Array.from({length:10},()=>mk(id,msk(id).l));course=(courseOf(id)||{}).id}
+ const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)}),lv=sk=>pickL(sk);let qs=[],course=null;
+ if(kind==="practice"){qs=Array.from({length:5},()=>mk(id,pickL(id)));course=(courseOf(id)||{}).id}
+ else if(kind==="timed"){qs=Array.from({length:10},()=>mk(id,pickL(id)));course=(courseOf(id)||{}).id}
  else if(kind==="placement"){qs=SK.map(s=>mk(s.id,2));course="maths"}
- else if(kind==="test"){qs=SK.map(s=>{const st=msk(s.id);return mk(s.id,st.m?st.l:1)});course="maths"}
+ else if(kind==="test"){qs=SK.map(s=>mk(s.id,pickL(s.id)));course="maths"}
  else if(kind==="unit"){const u=unitById(id),per=u.l.length>=3?2:3;qs=shuf(u.l.flatMap(sk=>Array.from({length:per},()=>mk(sk,lv(sk)))));course=u.c.id}
- else if(kind==="challenge"){const co=CL.find(x=>x.id===id),L=lessonsOf(co),n=Math.min(15,Math.max(8,L.length));qs=shuf(Array.from({length:n},(_,i)=>L[i%L.length]).map(sk=>mk(sk,Math.min(3,lv(sk)+(effM(sk)>=3?1:0)))));course=id}
+ else if(kind==="challenge"){const co=CL.find(x=>x.id===id),L=lessonsOf(co),n=Math.min(15,Math.max(8,L.length));qs=shuf(Array.from({length:n},(_,i)=>L[i%L.length]).map(sk=>mk(sk,Math.min(maxL(sk),lv(sk)+(effM(sk)>=3?1:0)))));course=id}
  else{const started=SK.filter(s=>msk(s.id).m>0),pool=started.length?started:SK.slice(0,3);
   const weak=pool.slice().sort((a,b)=>effM(a.id)-effM(b.id)),mast=pool.filter(s=>effM(s.id)===4),rev=pool.filter(s=>needsReview(s.id));
   const pk=[weak[0],weak[0],weak[1]||weak[0],rev[0]||weak[2]||weak[0],mast.length?mast[Math.floor(Math.random()*mast.length)]:weak[1]||weak[0]];
-  qs=pk.map(s=>mk(s.id,msk(s.id).l));course="maths"}
+  qs=pk.map(s=>mk(s.id,pickL(s.id)));course="maths"}
  S.mset={kind,sk:["unit","challenge"].includes(kind)?null:id||null,ref:id||null,course,qs,i:0,res:[],d:today(),st:{},timed:kind==="timed"};S.lastCourse=course;save();setView();
 }
 let paceT=null;
@@ -1025,7 +1039,7 @@ function setView(){
  const dots=m.qs.map((_,i)=>`<i class="${m.res[i]?(m.res[i].ok?"ok":"no"):i===m.i?"cur":""}"></i>`).join("");
  const title=m.kind==="practice"?s.t:m.kind==="timed"?"Timed · "+s.t:m.kind==="unit"?"Unit test · "+unitById(m.ref).t:SETNAME[m.kind];
  $("app").innerHTML=`<section id="qv" class="lab"><div class="rt"><span>${esc(title)}</span><span>${m.timed?`<span class="pace" id="mPace"></span> · `:""}${m.i+1} of ${m.qs.length}</span></div><div class="mdots">${dots}</div>
- ${!["practice","timed"].includes(m.kind)?`<p class="muted small">${esc(s.t)}${canLevel(it.sk)?" · level "+it.l:""}</p>`:""}
+ <p class="lvline">${canLevel(it.sk)?`<span class="lvchip l${it.l}">Level ${it.l} · ${LVN[it.l]}</span>`:""}${!["practice","timed"].includes(m.kind)?`<span class="muted small">${esc(s.t)}</span>`:""}</p>
  ${m.note?`<p class="tell" id="mNote">${esc(m.note)}</p>`:""}
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}${q.table?tableHTML(q.table):""}
  <h2 class="mq">${q.q}</h2>
@@ -1042,12 +1056,10 @@ function setView(){
  const go=v=>{if(m.res[m.i])return;clearInterval(paceT);const ms=Date.now()-(m.t0||Date.now());tick("m");tick("x_"+(courseOf(it.sk)||{}).id);
   const ok=MG.check(q,v);m.res[m.i]={ok,ans:q.type==="mc"?v:String(v),hint:m.hint===m.i,ms};if(ok&&m.hint!==m.i){S.xp+=5}
   const st=msk(it.sk);st.last=today();m.note="";
-  if(m.kind!=="placement"&&canLevel(it.sk)){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0},L=it.l;
-   const regen=nl=>{for(let j=m.i+1;j<m.qs.length;j++)if(m.qs[j].sk===it.sk)m.qs[j]={sk:it.sk,l:nl,q:genQ(it.sk,nl,mctx())}};
-   if(ok){k.r++;k.w=0;if(k.r>=3&&L<3&&m.qs.slice(m.i+1).some(x=>x.sk===it.sk)){k.r=0;regen(L+1);m.note=`Three in a row! The next ${s.t.toLowerCase()} questions step up to level ${L+1}.`}}
-   else{k.w++;k.r=0;if(k.w>=2){k.w=0;if(L>1)regen(L-1);m.reteach=it.sk;m.note=""}}}
-  else if(!ok&&!canLevel(it.sk)&&m.kind!=="placement"){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0};k.w++;if(k.w>=2){k.w=0;m.reteach=it.sk}}
-  else if(ok&&!canLevel(it.sk)){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0};k.w=0}
+  if(canLevel(it.sk)){const before=lvlFor(rating(it.sk),it.sk),dr=rateAns(it.sk,it.l,ok,ms,m.hint===m.i),after=lvlFor(st.r,it.sk);m.dr=(m.dr||0)+dr;m.res[m.i].dr=dr;
+   for(let j=m.i+1;j<m.qs.length;j++)if(m.qs[j].sk===it.sk&&!m.res[j]){const nl=pickL(it.sk);if(nl!==m.qs[j].l)m.qs[j]={sk:it.sk,l:nl,q:genQ(it.sk,nl,mctx())}}
+   if(after>before)m.note=`Stepping up — ${LVN[after]} level next.`;else if(after<before)m.note=`Easing back to ${LVN[after]} level to lock it in.`}
+  if(m.kind!=="placement"){const k=m.st[it.sk]=m.st[it.sk]||{r:0,w:0};if(ok){k.r++;k.w=0}else{k.w++;k.r=0;if(k.w>=2){k.w=0;m.reteach=it.sk;m.note=""}}}
   try{Cloud.event({kind:"answer",course:(courseOf(it.sk)||{}).id,skill:it.sk,correct:ok,level:it.l,ms,tags:q.tags||tagsOf(it.sk),detail:{set:m.kind,q:plainQ(q.q).slice(0,240),passage:q.passage?plainQ(q.passage).slice(0,120):undefined,ans:plainQ(q.type==="mc"?q.opts[v]:v).slice(0,80),right:plainQ(q.type==="mc"?q.opts[q.a]:MG.N(q.a)).slice(0,80),hint:m.hint===m.i}})}catch(e){}
   chime(ok?1:0);S.last=today();save();hero();setView()};
  if(q.type==="mc")document.querySelectorAll(".op").forEach(b=>b.onclick=()=>go(+b.dataset.i));
@@ -1057,7 +1069,7 @@ function setView(){
   if(q.type==="mc")document.querySelectorAll(".op").forEach((b,i)=>{if(i===q.a)b.classList.add("right");else if(i===r.ans)b.classList.add("wrong")});
   const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
   const pace=m.timed?CT.PACE[it.sk]:0,secs=r.ms!=null?Math.round(r.ms/1000):null;
-  $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}${pace&&secs!=null?` <span class="pchip${secs>pace?" over":""}">${secs}s · ${secs<=pace?"on pace":"over by "+(secs-pace)+"s"}</span>`:""}
+  $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}${r.dr?` <span class="rchg${r.dr<0?" dn":""}">rating ${r.dr>0?"+":""}${r.dr}</span>`:""}${pace&&secs!=null?` <span class="pchip${secs>pace?" over":""}">${secs}s · ${secs<=pace?"on pace":"over by "+(secs-pace)+"s"}</span>`:""}
    <details${r.ok?"":" open"}><summary>${MG.G[it.sk]?"Show the working":"Why"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
    ${m.reteach?`<p class="tell">Two misses in a row — next, a quick look at the idea again.</p>`:""}
    <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.reteach?"Review the idea":m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
@@ -1071,12 +1083,14 @@ function finishSet(){
  const single=m.kind==="practice"||m.kind==="timed";
  if(single){const st=msk(m.sk),s=SKM[m.sk];st.m=effM(m.sk);const old=st.m;st.t+=n;st.c+=ok;st.m=Math.max(st.m,1);st.last=today();
   const up=ok>=Math.ceil(n*0.8),down=ok<=Math.floor(n*0.4);
-  if(up){const L=st.l;st.m=Math.max(st.m,Math.min(4,canLevel(m.sk)?L+1:st.m+1));if(L<3&&canLevel(m.sk))st.l=L+1;if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}if(canLevel(m.sk)){if(L<3)msgs.push(`Next practice is level ${st.l}.`);else msgs.push("You’re at the top level. It’ll come back in mixes to keep it fresh.")}else if(st.m===4)msgs.push("Mastered! Practise now and then so it stays that way.")}
-  else if(down&&st.l>1){st.l--;msgs.push(`Let’s strengthen the basics: next practice is level ${st.l}. Read the lesson again first.`)}
-  else msgs.push(`Get ${Math.ceil(n*0.8)} of ${n} to level up. Try the set again`+(MG.G[m.sk]?" — new numbers every time.":"."))}
+  if(canLevel(m.sk))st.m=Math.max(st.m,rMast(rating(m.sk)));if(up)st.m=Math.max(st.m,Math.min(4,old+1));
+  if(st.m>old){S.xp+=20;setTimeout(()=>{confetti();chime(3)},200);msgs.push(`Level up! ${s.t} is now ${MNAME[st.m]}.`)}
+  if(canLevel(m.sk)){const L=lvlFor(st.r,m.sk);msgs.push(`Skill rating ${st.r} (${(m.dr||0)>=0?"+":""}${m.dr||0} this set). Next set starts at ${LVN[L]} level${L>=4?" — Year 11–12 and UCAT standard":""}.`)}
+  if(down)msgs.push("Read the lesson again first, then try another set — the questions will meet you where you are.");
+  else if(!up)msgs.push(`Get ${Math.ceil(n*0.8)} of ${n} to level up. Try again`+(MG.G[m.sk]?" — new numbers every time.":"."))}
  else{m.qs.forEach((it,i)=>{const st=msk(it.sk),r=m.res[i];st.m=effM(it.sk);st.t++;st.last=today();if(r&&r.ok)st.c++;
-  if(m.kind==="placement"){if(r&&r.ok){st.m=Math.max(st.m,2);st.l=Math.max(st.l,2)}else{st.m=Math.max(st.m,1)}}
-  else{st.m=Math.max(st.m,1);if(r&&r.ok&&it.l===3)st.m=4;if(r&&r.ok&&["test","unit","challenge"].includes(m.kind)&&st.m<4){st.m=Math.max(st.m,Math.min(4,(canLevel(it.sk)?it.l:st.m)+1));if(canLevel(it.sk))st.l=Math.min(3,Math.max(st.l,it.l+1))}if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SKM[it.sk].t+" slipped to Proficient — a quick practice set will win it back.")}}});
+  if(m.kind==="placement"){st.m=Math.max(st.m,r&&r.ok?2:1)}
+  else{st.m=Math.max(st.m,1,canLevel(it.sk)?rMast(rating(it.sk)):1);if(r&&r.ok&&it.l>=4)st.m=Math.max(st.m,3);if(r&&r.ok&&it.l>=5)st.m=4;if(r&&r.ok&&["test","unit","challenge"].includes(m.kind)&&st.m<4)st.m=Math.max(st.m,Math.min(4,Math.min(it.l,3)+1));if(r&&!r.ok&&st.m===4){st.m=3;msgs.push(SKM[it.sk].t+" slipped to Proficient — a quick practice set will win it back.")}}});
   if(m.kind==="placement"){S.math.placed=true;msgs.push("Your starting levels are set. Start with the lesson marked “up next”.")}
   if(m.kind==="test"){S.math.tests=(S.math.tests||[]).concat({d:today(),s:ok,n}).slice(-20)}
   const pass=ok>=Math.ceil(n*0.8);
@@ -1084,7 +1098,7 @@ function finishSet(){
   if(m.kind==="challenge"){S.challenges=S.challenges||{};const prev=S.challenges[m.ref];if(!prev||ok>=prev.s)S.challenges[m.ref]={d:today(),s:ok,n};if(pass){S.xp+=50;msgs.push("Course challenge passed! +50 XP.");setTimeout(()=>{confetti();chime(3)},200)}}}
  const timeRows=m.timed?m.res.map(r=>r&&r.ms!=null?Math.round(r.ms/1000):null):null,pace=m.timed?CT.PACE[m.sk]:0;
  try{Cloud.event({kind:"set_done",course:m.course,skill:m.sk,correct:ok>=Math.ceil(n*0.8),detail:{set:m.kind,ref:m.ref,score:ok,n,avg_s:timeRows?Math.round(timeRows.reduce((a,b)=>a+(b||0),0)/n):undefined}})}catch(e){}
- S.mset=null;save();certCheck();hero();V="mdone";
+ S.mset=null;snapRatings();save();certCheck();hero();V="mdone";
  const wrong=m.qs.map((it,i)=>[it,m.res[i]]).filter(x=>x[1]&&!x[1].ok);
  $("app").innerHTML=`<section class="road lab"><h2>${ok}/${n}</h2><p style="font-size:19px">${ok===n?"Perfect set!":ok>=n*0.8?"Great work.":ok>=n*0.5?"Good effort — the misses are where the learning is.":"Tough set. That’s how you find what to practise."}</p>
  ${msgs.map(x=>`<p class="tell">${esc(x)}</p>`).join("")}
@@ -1126,7 +1140,7 @@ const isBlank=()=>!S.xp&&!Object.keys(S.ans).length&&!Object.values(S.math.sk||{
    Three-way merge against the last copy both devices agreed on (base).
    Counters add both sides' new work; levels and bests keep the higher; lists combine;
    a half-finished set stays with the device it's on; for anything else this device's latest change wins. */
-const MCOUNT=/^(xp|math\.sk\.[^.]+\.(c|t)|games\.[^.]+\.plays|log\.[^.]+\.[^.]+)$/;
+const MCOUNT=/^(xp|math\.sk\.[^.]+\.(c|t|r)|games\.[^.]+\.plays|log\.[^.]+\.[^.]+)$/;
 const MMAX=/^(math\.sk\.[^.]+\.(m|l|last)|games\.[^.]+\.(best|level|last)|last|math\.placed)$/;
 const MATOM=new Set(["mset","pos","wk","deep","week","pet","aiR","pin","tone","goal","pick","dream","sound","lastCourse","syncAt","syncErr"]);
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

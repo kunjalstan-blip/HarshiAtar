@@ -116,6 +116,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .thennow canvas{display:block;width:100%;height:280px;border-radius:12px}
 @media(max-width:700px){.thennow canvas{height:170px}}
 canvas.bmini{display:block;width:100%;height:150px;border-radius:12px;background:#05071a;padding:0}
+
+.cprofile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:820px){.cprofile{grid-template-columns:1fr}}
+.cradar{width:100%;max-width:520px;display:block;margin:6px auto 0}
+.insights h2{margin-bottom:8px}.ins{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.ins:first-of-type{border-top:0}
+.ins i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:#8fa8ff}.ins.good i{background:#5ef0b4}.ins.warn i{background:#ffb067}.ins b{color:#fff}.ins p{margin:2px 0 0!important;font-size:14.5px}
+.abgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.abc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px;align-content:start}.abc p{margin:0}
+.abh{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center}.abh i{width:12px;height:12px;border-radius:50%}.abh b{font-size:15.5px}
+.abs{font-family:Outfit,sans-serif;font-size:22px;font-weight:800}.abs.na{color:var(--mut)}
+.ninfo .big{font-family:Outfit,sans-serif;font-size:34px;color:#fff}
 @media print{.side,.noprint{display:none!important}.shell{display:block}main{padding:0}.panel{break-inside:avoid}}
 @media(prefers-reduced-motion:no-preference){.bar i,.seg i{transition:width .5s}}
 </style>
@@ -189,106 +199,177 @@ function talkAbout(X){
  return t.slice(0,3);
 }
 
-/* ---------- Brain map: her learning laid out like a brain ---------- */
-// Top-down brain: front at the top. Left hemisphere = Maths (front) + English & Reasoning (back);
-// right hemisphere = Science (front) + Brain games (back); UCAT runs down the middle, drawing on both.
-const BR={W:720,H:640,L:{x:196,y:326,rx:166,ry:282},R:{x:524,y:326,rx:166,ry:282}};
-const CLUSTER={maths:{x:200,y:225,r:104,t:"Maths",col:"#5b8cff"},english:{x:205,y:478,r:70,t:"English & Reasoning",col:"#ff9a5c"},science:{x:518,y:228,r:92,t:"Science",col:"#3fd6b0"},brain:{x:516,y:478,r:82,t:"Brain games",col:"#ff6f9f"},ucat:{x:360,y:352,r:46,t:"UCAT",col:"#b18cff"}};
-const GAMELINK=[["words","en_vocab"],["logic","ucat_dm"],["speed","ucat_qr"],["memory","sci_cell"],["focus","ucat_vr"],["logic","stats"],["speed","pct"]];
+/* ---------- Cognitive brain map: thinking abilities, measured from how she answers ---------- */
+// Abilities sit roughly where neuroscience most associates them (x: left−/right+, y: up, z: front+).
+const CG={exec:"#b78cff",reason:"#6d8dff",lang:"#ffa261",speed:"#34e0d0",social:"#ff6fa5",growth:"#7be39a"};
+const CGN={exec:"Executive control",reason:"Reasoning",lang:"Language",speed:"Speed",social:"Judgement & self-awareness",growth:"Growth"};
+const ABIL=[
+ {id:"wm",s:"Working memory",t:"Working memory",g:"exec",pos:[-0.36,0.34,0.52],area:"front of the brain (prefrontal cortex)",d:"Holding and juggling information in her head — multi-step problems, following a method, remembering sequences.",
+  in:{g:{memory:1.6},s:{alg:1,eq:1,quad:1,ucat_qr:0.7,rate:0.5}}},
+ {id:"att",s:"Focus",t:"Focus & self-control",g:"exec",pos:[0.38,0.2,0.56],area:"right frontal lobe",d:"Staying on task and ignoring distractions — like reading the ink colour, not the word.",in:{g:{focus:1.6},b:{vig:1}}},
+ {id:"meta",s:"Metacognition",t:"Metacognition",g:"social",pos:[0.02,0.3,0.76],area:"very front of the brain (frontal pole)",d:"Knowing what she knows: bouncing back after a miss, relying less on hints, taking on harder questions.",in:{b:{recov:1.4,hintfree:1,stretch:0.6}}},
+ {id:"judge",s:"Judgement",t:"Judgement & empathy",g:"social",pos:[0.14,-0.06,0.66],area:"lower front (orbitofrontal cortex)",d:"Weighing what’s right in real situations: safety, honesty and other people’s feelings (UCAT Situational Judgement).",in:{s:{ucat_sjt:1.6,en_infer:0.4}}},
+ {id:"deduct",s:"Logic",t:"Logical reasoning",g:"reason",pos:[-0.52,0.28,0.26],area:"left frontal lobe",d:"Working out what must follow from the facts — deduction, spotting flawed arguments.",in:{s:{ucat_dm:1.5,en_arg:1.2,eq:0.6,sci_method:0.5}}},
+ {id:"grit",s:"Persistence",t:"Persistence",g:"growth",pos:[0.08,0.3,0.32],area:"middle of the brain (anterior cingulate)",d:"Showing up and sticking with it: active days, session length and finishing sets.",in:{b:{persist:1.5}}},
+ {id:"speed",s:"Speed",t:"Processing speed",g:"speed",pos:[0,0.5,-0.06],area:"connections across the whole brain (white matter)",d:"How quickly she takes in a question and answers well, compared with the real pace.",in:{g:{speed:1.2},b:{speed:1.5}}},
+ {id:"quant",s:"Numbers",t:"Quantitative reasoning",g:"reason",pos:[-0.42,0.42,-0.32],area:"top-back of the brain (parietal lobe)",d:"Thinking with numbers: percentages, rates, algebra, data and probability.",
+  in:{s:{pct:1,rate:1,index:1,alg:1,eq:1,quad:1,exp:1,stats:1,ucat_qr:1.2}}},
+ {id:"spatial",s:"Spatial",t:"Spatial reasoning",g:"reason",pos:[0.46,0.4,-0.32],area:"right parietal lobe",d:"Picturing shapes, angles and graphs in her mind.",in:{s:{trig:1.5,grad:1.2}}},
+ {id:"induct",s:"Patterns",t:"Pattern recognition",g:"reason",pos:[0.3,0.1,-0.66],area:"back of the brain (occipital–parietal)",d:"Spotting rules and patterns and predicting what comes next (inductive reasoning).",in:{g:{logic:1.5},s:{exp:0.8,stats:0.8,grad:0.6,sci_gene:0.6}}},
+ {id:"sci",s:"Science thinking",t:"Scientific thinking",g:"reason",pos:[0.44,0.42,0.12],area:"frontal–parietal network",d:"Variables, evidence and cause and effect — how scientists and doctors reason.",in:{s:{sci_method:1.4,sci_react:1,sci_gene:0.8,sci_cell:0.6,sci_nerve:0.6,sci_atom:0.6}}},
+ {id:"verbal",s:"Comprehension",t:"Verbal comprehension",g:"lang",pos:[-0.6,-0.08,-0.14],area:"left temporal lobe (Wernicke’s area)",d:"Understanding what she reads: inference, main ideas and what a passage does and doesn’t say.",in:{s:{en_infer:1.3,ucat_vr:1.5}}},
+ {id:"vocab",s:"Vocabulary",t:"Vocabulary & knowledge",g:"lang",pos:[-0.58,-0.2,0.22],area:"front of the left temporal lobe",d:"Words and facts she can pull out when needed, including medical terms.",in:{s:{en_vocab:1.4,sci_cell:0.5,sci_nerve:0.5,sci_atom:0.4},g:{words:1.2}}},
+ {id:"learn",s:"Learning speed",t:"Learning speed",g:"growth",pos:[-0.24,-0.18,-0.06],area:"deep in the temporal lobe (hippocampus)",d:"How fast her skill ratings climb week to week.",in:{b:{velocity:1.5,stretch:0.4}}},
+];
+const HUBLINK=[["wm","quant"],["wm","verbal"],["wm","att"],["speed","wm"],["deduct","quant"],["deduct","induct"],["induct","spatial"],["quant","spatial"],["verbal","vocab"],["verbal","judge"],["judge","meta"],["meta","learn"],["grit","learn"],["sci","deduct"],["sci","induct"],["sci","quant"],["att","meta"],["speed","att"],["vocab","sci"],["grit","att"]];
+const GAMEN={memory:"Pulse grid",speed:"Quick-fire",focus:"Colour clash",logic:"Next in line",words:"Word doctor"};
+const clamp01=x=>Math.max(0,Math.min(1,x));
 let BRAIN=null;
 function brainGraph(){
  if(BRAIN)return BRAIN;
- const nodes=[],idx={};
- const add=(id,cl,label)=>{idx[id]=nodes.length;nodes.push({id,cl,label})};
- CT.COURSES.forEach(c=>{const cl=c.id==="know"?null:c.id;if(!cl)return;c.units.flatMap(u=>u.l).forEach(l=>add(l,cl,skT(l)))});
- // place each cluster's nodes on a sunflower spiral (deterministic, evenly spread)
- Object.keys(CLUSTER).forEach(cl=>{const ns=nodes.filter(n=>n.cl===cl),C=CLUSTER[cl],g=2.39996;ns.forEach((n,i)=>{const rr=C.r*Math.sqrt((i+0.6)/ns.length);n.x=C.x+rr*Math.cos(i*g+0.7);n.y=C.y+rr*Math.sin(i*g+0.7)*0.92})});
- const edges=[],seen=new Set(),link=(a,b,kind)=>{if(idx[a]==null||idx[b]==null||a===b)return;const k=[a,b].sort().join("|");if(seen.has(k))return;seen.add(k);edges.push({a:idx[a],b:idx[b],kind})};
- // within a course: neighbouring lessons, plus one skip link
- CT.COURSES.forEach(c=>{if(c.id==="know")return;const L=c.units.flatMap(u=>u.l);L.forEach((l,i)=>{if(L[i+1])link(l,L[i+1],"in");if(L[i+2]&&i%2===0)link(l,L[i+2],"in")})});
- // across courses: skills that feed the same exam (up to 2 per skill, strongest overlap first)
- const sk=nodes.filter(n=>n.cl!=="brain");
- sk.forEach(n=>{const t=new Set(CT.SKILL_TAGS[n.id]||[]);sk.filter(m=>m.cl!==n.cl).map(m=>[m,(CT.SKILL_TAGS[m.id]||[]).filter(x=>t.has(x)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||(a[0].id<b[0].id?-1:1)).slice(0,2).forEach(([m])=>link(n.id,m.id,"x"))});
- GAMELINK.forEach(([a,b])=>link(a,b,"x"));
+ const nodes=[],idx={},edges=[];
+ ABIL.forEach(a=>{idx["A:"+a.id]=nodes.length;nodes.push({id:a.id,hub:true,cl:a.g,col:CG[a.g],label:a.s,full:a.t,pos:a.pos,ab:a})});
+ // the skills and games that feed each ability float around it as smaller neurons
+ const feeds={};ABIL.forEach(a=>{Object.entries(a.in.s||{}).forEach(([k,w])=>(feeds["s:"+k]=feeds["s:"+k]||[]).push([a.id,w]));Object.entries(a.in.g||{}).forEach(([k,w])=>(feeds["g:"+k]=feeds["g:"+k]||[]).push([a.id,w]))});
+ const around={};
+ Object.entries(feeds).forEach(([key,list])=>{const prim=list.slice().sort((x,y)=>y[1]-x[1])[0][0];(around[prim]=around[prim]||[]).push(key)});
+ Object.entries(around).forEach(([hub,keys])=>{const h=ABIL.find(a=>a.id===hub).pos,out=[h[0]-0,h[1]-0.08,h[2]-0],L=Math.hypot(...out)||1;
+  keys.forEach((key,k)=>{const t=(k+0.5)/keys.length,inc=Math.acos(1-2*t),az=k*2.39996+hub.length,r=0.12+0.02*(k%2);
+   const p=[h[0]+r*Math.sin(inc)*Math.cos(az)+out[0]/L*0.04,h[1]+r*Math.cos(inc)*0.8,h[2]+r*Math.sin(inc)*Math.sin(az)+out[2]/L*0.04];
+   const [kind,id]=key.split(":"),label=kind==="g"?GAMEN[id]+" (game)":skT(id);idx[key]=nodes.length;nodes.push({id,kind,cl:ABIL.find(a=>a.id===hub).g,col:"#c9d2ff",label,pos:p,prim:hub})})});
+ Object.entries(feeds).forEach(([key,list])=>list.forEach(([ab])=>edges.push({a:idx[key],b:idx["A:"+ab],kind:"ev"})));
+ HUBLINK.forEach(([a,b])=>edges.push({a:idx["A:"+a],b:idx["A:"+b],kind:"hub"}));
  return(BRAIN={nodes,edges,idx});
 }
-// Level of every node at a moment in time: final = her real mastery today; earlier frames are
-// scaled by how much of her practice on that skill had happened by then.
-function brainLevels(X,t){
- const G=brainGraph(),now=Date.now(),first=X.firstMs,games=Object.fromEntries((D.games||[]).map(g=>[g.game,g]));
- return G.nodes.map(n=>{
-  const actual=n.cl==="brain"?(games[n.id]&&games[n.id].plays?Math.min(4,1+games[n.id].level):0):effM(X.mast[n.id]);
-  if(t>=now-1000)return actual;if(t<=first)return 0;
-  const ev=X.byNode[n.id]||[];
-  if(!ev.length)return t>=X.trackMs?actual:0;
-  const done=ev.filter(x=>x<=t).length;if(!done)return 0;
-  return Math.max(1,Math.round(actual*done/ev.length));
- });
-}
-function brainStats(lv){const G=brainGraph(),act=lv.filter(v=>v>0).length,strong=lv.filter(v=>v>=3).length;let formed=0,firm=0;G.edges.forEach(e=>{const a=lv[e.a],b=lv[e.b];if(a>0&&b>0)formed++;if(a>=3&&b>=3)firm++});return{act,strong,formed,firm,total:G.nodes.length,edges:G.edges.length}}
-const NCOL=["#323a74","#4f67ff","#6f9bff","#8fd8ff","#ffffff"];
 function brainPrep(X){
- const G=brainGraph(),byNode={};let trackMs=Infinity;
- X.ev.forEach(e=>{if(e.kind==="day_summary")return;const t=new Date(e.at).getTime();trackMs=Math.min(trackMs,t);if((e.kind==="answer"||e.kind==="game")&&e.skill&&G.idx[e.skill]!=null)(byNode[e.skill]=byNode[e.skill]||[]).push(t)});
+ const ans=X.answers.slice().sort((a,b)=>a.at<b.at?-1:1),byNode={};let trackMs=Infinity;
+ X.ev.forEach(e=>{if(e.kind==="day_summary")return;const t=new Date(e.at).getTime();trackMs=Math.min(trackMs,t);if(e.kind==="answer"&&e.skill)(byNode["s:"+e.skill]=byNode["s:"+e.skill]||[]).push(t);if(e.kind==="game"&&e.skill)(byNode["g:"+e.skill]=byNode["g:"+e.skill]||[]).push(t)});
  Object.values(byNode).forEach(a=>a.sort((x,y)=>x-y));
  const logDays=Object.keys(X.S.log||{}).sort(),firstDay=[X.S.first,logDays[0]].filter(Boolean).sort()[0];
  const firstMs=firstDay?new Date(firstDay+"T00:00").getTime():Math.min(trackMs,Date.now()-864e5);
- X.byNode=byNode;X.trackMs=isFinite(trackMs)?trackMs:Date.now();X.firstMs=Math.min(firstMs,X.trackMs);X.firstDay=new Date(X.firstMs);
+ X.ans=ans;X.byNode=byNode;X.trackMs=isFinite(trackMs)?trackMs:Date.now();X.firstMs=Math.min(firstMs,X.trackMs);X.firstDay=new Date(X.firstMs);
+ X.rh=(X.S.rhist||[]).slice().sort((a,b)=>a.w<b.w?-1:1);
  return X;
 }
-/* ---------- 3D brain views (brain3d.js) ---------- */
-const B3={colors:{maths:"#6d8dff",science:"#34e0b8",english:"#ffa261",brain:"#ff6fa5",ucat:"#b78cff"},
- anchors:{maths:[-0.34,0.32,0.42,0.27],science:[0.34,0.3,0.4,0.24],english:[-0.42,-0.14,0.1,0.2],brain:[0.32,0.18,-0.46,0.24],ucat:[0,0.26,-0.04,0.16]},
- regionName:{maths:"Maths",science:"Science",english:"English & Reasoning",brain:"Brain games",ucat:"UCAT"}};
+const paceMs=(sk,l)=>((CT.PACE[sk]||(15+(l||1)*12))*1000);
+function sessionsOf(ans){const by={};ans.forEach(e=>{(by[e.session_id||e.id]=by[e.session_id||e.id]||[]).push(e)});return Object.values(by)}
+// behaviour signals from the answer log up to time t
+function behave(X,t){
+ const A=X.ans.filter(e=>new Date(e.at).getTime()<=t&&e.correct!=null),out={};
+ const timed=A.filter(e=>e.correct&&e.ms>0&&e.ms<20*60000).map(e=>e.ms/paceMs(e.skill,e.level)).sort((a,b)=>a-b);
+ if(timed.length>=8){const med=timed[Math.floor(timed.length/2)];out.speed={v:clamp01(1.3-0.6*med),c:clamp01(timed.length/40),txt:`median answer ${Math.round(med*100)}% of the target time`}}
+ const ss=sessionsOf(A).filter(s=>s.length>=8);
+ if(ss.length>=2){const d=ss.map(s=>{const h=Math.floor(s.length/2),a=s.slice(0,h),b=s.slice(h),acc=x=>x.filter(e=>e.correct).length/x.length;return acc(b)-acc(a)});const m=d.reduce((x,y)=>x+y,0)/d.length;out.vig={v:clamp01(0.62+m),c:clamp01(ss.length/6),txt:`accuracy ${m>=0?"holds up":"dips"} later in sessions (${m>=0?"+":""}${Math.round(m*100)} pts)`}}
+ if(A.length>=10){const h=A.filter(e=>e.detail&&e.detail.hint).length/A.length;out.hintfree={v:clamp01(1-h*1.6),c:clamp01(A.length/40),txt:`hints used on ${Math.round(h*100)}% of questions`}}
+ const last={},rec=[];A.forEach(e=>{if(last[e.skill]===false)rec.push(e.correct?1:0);last[e.skill]=!!e.correct});
+ if(rec.length>=4){const r=rec.reduce((x,y)=>x+y,0)/rec.length;out.recov={v:clamp01(r),c:clamp01(rec.length/15),txt:`right ${Math.round(r*100)}% of the time straight after a miss`}}
+ if(A.length>=10){const sh=A.filter(e=>(e.level||1)>=4).length/A.length;out.stretch={v:clamp01(sh*1.6),c:clamp01(A.length/40),txt:`${Math.round(sh*100)}% of answers at Challenge or Elite level`}}
+ const days=new Set([...X.ev.filter(e=>new Date(e.at).getTime()<=t&&t-new Date(e.at).getTime()<28*864e5).map(e=>dayKey(e.at))]);
+ const sess=X.sessions.filter(s=>new Date(s.start).getTime()<=t&&t-new Date(s.start).getTime()<28*864e5),avg=sess.length?sess.reduce((a,s)=>a+s.dur,0)/sess.length/60000:0;
+ const nd=Math.min(28,days.size);if(nd||sess.length)out.persist={v:clamp01(0.6*Math.min(1,nd/20)+0.4*Math.min(1,avg/15)),c:clamp01((nd+sess.length)/10),txt:`active ${nd} of the last 28 days · ${Math.round(avg)} min sessions`};
+ const rh=X.rh.filter(x=>new Date(x.w+"T00:00").getTime()<=t).slice(-5);
+ if(rh.length>=2){const a=rh[0],b=rh.at(-1),wk=Math.max(1,(new Date(b.w)-new Date(a.w))/(7*864e5)),ks=Object.keys(b.r).filter(k=>a.r[k]!=null);if(ks.length){const g=ks.reduce((s,k)=>s+(b.r[k]-a.r[k]),0)/ks.length/wk;out.velocity={v:clamp01(0.5+g/120),c:clamp01(rh.length/4),txt:`skill ratings ${g>=0?"up":"down"} ${Math.abs(Math.round(g))} points a week`}}}
+ else{const lv=A.filter(e=>e.level);if(lv.length>=20){const h=Math.floor(lv.length/2),m=x=>x.reduce((s,e)=>s+e.level,0)/x.length,g=m(lv.slice(h))-m(lv.slice(0,h));out.velocity={v:clamp01(0.5+g/2),c:0.4,txt:`question level ${g>=0?"up":"down"} ${Math.abs(g).toFixed(1)} on average`}}}
+ return out;
+}
+function ratingAt(X,sk,t){const cur=X.S.math&&X.S.math.sk&&X.S.math.sk[sk];if(t>=Date.now()-1000)return cur&&cur.r!=null?cur.r:null;const snap=X.rh.filter(x=>new Date(x.w+"T00:00").getTime()<=t).at(-1);if(snap&&snap.r[sk]!=null)return snap.r[sk];
+ if(!cur||cur.r==null)return null;const ev=X.byNode["s:"+sk]||[];if(!ev.length)return t>=X.trackMs?cur.r:null;const done=ev.filter(x=>x<=t).length;return done?1000+(cur.r-1000)*done/ev.length:null}
+function skillVal(X,sk,t){const m=X.mast[sk];const r=ratingAt(X,sk,t);const ev=X.byNode["s:"+sk]||[],frac=t>=Date.now()-1000?1:ev.length?ev.filter(x=>x<=t).length/ev.length:t>=X.trackMs?1:0;
+ const tot=m?m.total*frac:0;if(!tot&&r==null)return null;const v=r!=null?clamp01((r-900)/1000):clamp01(effM(m)/4);return{v,c:clamp01(tot/15)||0.3,txt:`${skT(sk)}: ${r!=null?"rating "+Math.round(r):MN[effM(m)]}`}}
+function gameVal(X,g,t){const st=(X.S.games||{})[g];if(!st||!st.plays)return null;const ev=X.byNode["g:"+g]||[],frac=t>=Date.now()-1000?1:ev.length?ev.filter(x=>x<=t).length/ev.length:t>=X.trackMs?1:0;if(!frac)return null;
+ const v=GM.stats({[g]:st})[g]/100*Math.min(1,0.4+0.6*frac);return{v,c:clamp01(st.plays*frac/5),txt:`${GAMEN[g]}: best ${st.best}, level ${st.level}`}}
+function abilities(X,t=Date.now()){
+ const B=behave(X,t);
+ return ABIL.map(a=>{let sw=0,sv=0,ev=[];const add=(x,w)=>{if(!x)return;sw+=w*x.c;sv+=w*x.c*x.v;ev.push([w*x.c,x.txt])};
+  Object.entries(a.in.s||{}).forEach(([k,w])=>add(skillVal(X,k,t),w));Object.entries(a.in.g||{}).forEach(([k,w])=>add(gameVal(X,k,t),w));Object.entries(a.in.b||{}).forEach(([k,w])=>add(B[k],w));
+  const ok=sw>=0.25;return{...a,score:ok?Math.round(sv/sw*100):null,conf:clamp01(sw/2.5),ev:ev.sort((x,y)=>y[0]-x[0]).map(x=>x[1])}});
+}
+function brainLevels(X,t){const G=brainGraph(),ab=abilities(X,t),now=Date.now(),games=X.S.games||{};
+ return G.nodes.map(n=>{if(n.hub){const a=ab.find(x=>x.id===n.id);return a.score==null?0:Math.max(0.6,a.score/25)}
+  if(n.kind==="g"){const g=games[n.id];if(!g||!g.plays)return 0;const ev=X.byNode["g:"+n.id]||[];const frac=t>=now-1000?1:ev.length?ev.filter(x=>x<=t).length/ev.length:t>=X.trackMs?1:0;return frac?Math.min(4,1+g.level)*Math.max(0.35,frac):0}
+  const actual=effM(X.mast[n.id]);if(t>=now-1000)return actual;if(t<=X.firstMs)return 0;const ev=X.byNode["s:"+n.id]||[];if(!ev.length)return t>=X.trackMs?actual:0;const d=ev.filter(x=>x<=t).length;return d?Math.max(1,Math.round(actual*d/ev.length)):0})}
+function brainStats(lv){const G=brainGraph(),hubs=G.nodes.map((n,i)=>[n,i]).filter(([n])=>n.hub);let formed=0,firm=0;G.edges.forEach(e=>{const a=lv[e.a],b=lv[e.b];if(a>0.5&&b>0.5)formed++;if(a>=3&&b>=3)firm++});
+ return{act:hubs.filter(([,i])=>lv[i]>0.5).length,total:hubs.length,formed,firm,skills:G.nodes.filter((n,i)=>!n.hub&&lv[i]>0.5).length}}
+function insights(X,ab){
+ const out=[],A=X.ans.filter(e=>e.correct!=null),acc=x=>x.length?Math.round(x.filter(e=>e.correct).length/x.length*100):null;
+ const sc=ab.filter(a=>a.score!=null&&a.conf>=0.25).sort((a,b)=>b.score-a.score);
+ if(sc.length>=3){out.push(["good",`Strongest: ${sc[0].t}`,`${sc[0].score}/100 — ${sc[0].ev[0]||""}.`]);const w=sc.at(-1);out.push(["info",`Biggest growth area: ${w.t}`,`${w.score}/100. ${w.d}`])}
+ const T=A.filter(e=>e.ms>0&&e.ms<20*60000).map(e=>({...e,q:e.ms/paceMs(e.skill,e.level)}));
+ if(T.length>=20){const s=T.slice().sort((a,b)=>a.q-b.q),h=Math.floor(s.length/2),f=acc(s.slice(0,h)),sl=acc(s.slice(h));
+  out.push(f+8<sl?["warn","Rushes on quick answers",`${f}% right when she answers fast vs ${sl}% when she takes her time. Encourage a second look before tapping.`]:f>=sl?["good","Quick and accurate",`${f}% right even on her fastest answers — she’s ready for more timed UCAT practice.`]:["info","Speed and accuracy are balanced",`${f}% on quick answers, ${sl}% on slower ones.`])}
+ const tod={Morning:[],Afternoon:[],Evening:[]};A.forEach(e=>{const h=new Date(e.at).getHours();tod[h<12?"Morning":h<17?"Afternoon":"Evening"].push(e)});
+ const tk=Object.entries(tod).filter(([,x])=>x.length>=10).map(([k,x])=>[k,acc(x),x.length]).sort((a,b)=>b[1]-a[1]);
+ if(tk.length>=2)out.push(["info",`Sharpest in the ${tk[0][0].toLowerCase()}`,tk.map(x=>`${x[0]} ${x[1]}%`).join(" · ")+". Hard topics may go best then."]);
+ const ss=sessionsOf(A).filter(s=>s.length>=10&&new Date(s.at(-1).at)-new Date(s[0].at)>20*60000);
+ if(ss.length>=2){let e=[],l=[];ss.forEach(s=>{const t0=new Date(s[0].at);s.forEach(x=>(new Date(x.at)-t0<15*60000?e:l).push(x))});const a1=acc(e),a2=acc(l);if(a1!=null&&a2!=null)out.push(a2+8<a1?["warn","Focus fades after about 15 minutes",`${a1}% right early in a session vs ${a2}% later. Two shorter sessions may beat one long one.`]:["good","Keeps her focus in long sessions",`${a1}% early vs ${a2}% after 15 minutes.`])}
+ const ch=A.filter(e=>(e.level||1)>=4).length;if(A.length>=10)out.push(["info","Working at the top levels",`${Math.round(ch/A.length*100)}% of her answers are at Challenge or Elite level (Year 11–12 and UCAT standard).`]);
+ return out;
+}
+/* ---------- views ---------- */
 let BUI=null,MINIS=[];
 function killBrains(){if(BUI&&BUI.inst)BUI.inst.destroy();MINIS.forEach(m=>m.destroy());MINIS=[];BUI=null}
+const B3={colors:CG,hubLabels:true,regionName:CGN};
 function mountMini(id,lv){const cv=$(id);if(!cv||!window.Brain3D)return;const G=brainGraph();MINIS.push(Brain3D.mount(cv,{nodes:G.nodes,edges:G.edges,levels:lv,...B3,mini:true}))}
-function brainCard(X){brainPrep(X);const lv=brainLevels(X,Date.now()),s=brainStats(lv),wk=brainStats(brainLevels(X,Date.now()-7*864e5));
- return`<button class="panel bcard" data-go="brain"><canvas class="bmini" id="bcMini" aria-label="Brain map preview"></canvas><div><h2>Brain map</h2><p class="muted">${s.formed} learning pathways formed${s.formed>wk.formed?`, <b class="up">+${s.formed-wk.formed} this week</b>`:""}. ${s.act} of ${s.total} skills switched on.</p><span class="lnk">Explore her brain in 3D ›</span></div></button>`}
-function statsHTML(sN,wk){return`<div><b>${sN.formed}</b><span>pathways formed</span></div><div><b>${sN.firm}</b><span>strong pathways</span></div><div><b>${sN.act}/${sN.total}</b><span>skills switched on</span></div><div><b class="${sN.formed>wk.formed?"up":""}">${sN.formed>wk.formed?"+"+(sN.formed-wk.formed):"0"}</b><span>new this week</span></div>`}
+function brainCard(X){brainPrep(X);const ab=abilities(X),m=ab.filter(a=>a.score!=null),top=m.slice().sort((a,b)=>b.score-a.score)[0];
+ return`<button class="panel bcard" data-go="brain"><canvas class="bmini" id="bcMini" aria-label="Cognitive brain map preview"></canvas><div><h2>Cognitive brain map</h2><p class="muted">${m.length} of ${ab.length} thinking abilities measured${top?` · strongest: <b>${esc(top.t)}</b> (${top.score})`:""}.</p><span class="lnk">Explore her thinking in 3D ›</span></div></button>`}
+function statsHTML(ab,ab2){const m=ab.filter(a=>a.score!=null),avg=m.length?Math.round(m.reduce((s,a)=>s+a.score,0)/m.length):0,m2=ab2.filter(a=>a.score!=null),avg2=m2.length?Math.round(m2.reduce((s,a)=>s+a.score,0)/m2.length):null;
+ return`<div><b>${avg||"—"}</b><span>cognitive index</span></div><div><b>${m.length}/${ab.length}</b><span>abilities measured</span></div><div><b class="${avg2!=null&&avg>avg2?"up":""}">${avg2!=null&&m2.length?(avg-avg2>=0?"+":"")+(avg-avg2):"—"}</b><span>vs 2 weeks ago</span></div>`}
+function radar(ab,ab2){const n=ab.length,cx=230,cy=170,R0=118,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const ring=f=>ab.map((_,i)=>pt(i,R0*f).map(v=>v.toFixed(1)).join(",")).join(" "),poly=L=>L.map((a,i)=>pt(i,R0*Math.max(0.04,(a.score||0)/100)).map(v=>v.toFixed(1)).join(",")).join(" ");
+ return`<svg viewBox="0 0 460 340" class="cradar" role="img" aria-label="Radar chart of her thinking abilities">${[1,.75,.5,.25].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="#2a3170" stroke-width="1"/>`).join("")}
+ ${ab.map((_,i)=>{const[x,y]=pt(i,R0);return`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a3170"/>`}).join("")}
+ ${ab2&&ab2.some(a=>a.score!=null)?`<polygon points="${poly(ab2)}" fill="none" stroke="#8a93d6" stroke-dasharray="4 4" stroke-width="1.5"/>`:""}
+ <polygon points="${poly(ab)}" fill="rgba(111,141,255,.28)" stroke="#8fa8ff" stroke-width="2.5" stroke-linejoin="round"/>
+ ${ab.map((a,i)=>{const[x,y]=pt(i,R0*Math.max(0.04,(a.score||0)/100)),[lx,ly]=pt(i,R0+16),anc=lx<cx-8?"end":lx>cx+8?"start":"middle";return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${CG[a.g]}"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="#c9cff5">${esc(a.s)}</text>`}).join("")}</svg>`}
+function abilityCards(ab,ab2){return`<div class="abgrid">${ab.map(a=>{const b=ab2.find(x=>x.id===a.id),tr=a.score!=null&&b&&b.score!=null?a.score-b.score:null;
+ return`<div class="abc"><div class="abh"><i style="background:${CG[a.g]}"></i><b>${esc(a.t)}</b>${a.score!=null?`<span class="abs">${a.score}</span>`:`<span class="abs na">—</span>`}</div>
+ <div class="bar"><i style="width:${a.score||0}%;background:${CG[a.g]}"></i></div>
+ <p class="small">${esc(a.d)}</p>
+ <p class="small muted">${a.score==null?"Not enough activity yet to measure this.":`${tr!=null?`<span class="chip ${tr>0?"ok":tr<0?"warn":""}">${tr>0?"+":""}${tr} in 2 weeks</span> `:""}Confidence ${a.conf>=0.7?"high":a.conf>=0.4?"medium":"low"} · ${esc(a.ev.slice(0,2).join(" · "))}`}</p></div>`}).join("")}</div>`}
 function brainV(X){
- brainPrep(X);const now=Date.now(),lvNow=brainLevels(X,now),lv0=brainLevels(X,X.firstMs),sN=brainStats(lvNow),s0=brainStats(lv0),wk=brainStats(brainLevels(X,now-7*864e5));
- const ans=X.answers.length,legacyQ=Object.values(X.S.log||{}).reduce((a,d)=>a+(+d.q||0)+(+d.m||0),0),qTotal=Math.max(ans,legacyQ),bs=GM.stats(X.S.games||{}),bscore=Math.round(Object.values(bs).reduce((a,b)=>a+b,0)/GM.LIST.length);
- const fmtDay=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),days=Math.max(1,Math.round((now-X.firstMs)/864e5));
- const row=(l,a,b)=>`<div class="cmp"><span>${l}</span><b>${a}</b><i>→</i><b class="now">${b}</b></div>`;
- return`<section class="bhero panel dark"><div class="bhead"><div><h2>Her learning, mapped like a brain</h2><p>Every glowing neuron is a skill. Pathways connect related skills — they switch on when she has started both, then thicken and fire signals as both get strong. Connected skills drift closer as their pathway grows.</p></div><div class="bstats" id="bStats">${statsHTML(sN,wk)}</div></div>
-  <div class="stage"><canvas id="bCanvas" aria-label="Interactive 3D brain map. ${sN.act} of ${sN.total} skills switched on and ${sN.formed} pathways formed."></canvas>
+ brainPrep(X);const now=Date.now(),ab=abilities(X),ab2=abilities(X,now-14*864e5),lv=brainLevels(X,now),lv0=brainLevels(X,X.firstMs),s=brainStats(lv),s0=brainStats(lv0),ins=insights(X,ab);
+ const fmtDay=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),days=Math.max(1,Math.round((now-X.firstMs)/864e5)),row=(l,a,b)=>`<div class="cmp"><span>${l}</span><b>${a}</b><i>→</i><b class="now">${b}</b></div>`;
+ return`<section class="bhero panel dark"><div class="bhead"><div><h2>Her thinking, mapped</h2><p>The big neurons are 14 thinking abilities, placed roughly where the brain does that kind of work. Each is scored from how she answers — accuracy at each difficulty, speed against the real pace, how she bounces back from mistakes. The small neurons are the skills and games that feed each ability. Pathways glow and fire as connected abilities grow strong.</p></div><div class="bstats" id="bStats">${statsHTML(ab,ab2)}</div></div>
+  <div class="stage"><canvas id="bCanvas" aria-label="Interactive 3D map of her thinking abilities. ${s.act} of ${s.total} abilities measured."></canvas>
    <div class="ctrls"><button id="bZin" aria-label="Zoom in">+</button><button id="bZout" aria-label="Zoom out">−</button><button id="bReset" aria-label="Reset view">⟲</button></div>
-   <p class="hint">Drag to rotate · scroll or pinch to zoom · drag a neuron · tap one for details</p>
-   <aside class="ninfo" id="bInfo" hidden></aside></div>
+   <p class="hint">Drag to rotate · scroll or pinch to zoom · tap an ability for details</p><aside class="ninfo" id="bInfo" hidden></aside></div>
   <div class="replay"><button class="btn" id="bPlay">▶ Replay her growth</button><input type="range" id="bT" min="0" max="100" value="100" step="0.5" aria-label="Point in time"><span id="bWhen" class="when">Today</span></div>
-  <div class="legend dk">${MN.map((m,i)=>`<span><i class="lv lv${i}"></i>${m}</span>`).join("")}<span><i class="pl"></i>Pathway firing</span></div>
-  <p class="note">A picture of the skills she has built in the app, not a brain scan. Practising a skill really does strengthen the brain’s connections for it, which is why short, regular practice works.</p></section>
+  <div class="legend dk">${Object.entries(CGN).map(([k,v])=>`<span><i class="lv" style="background:${CG[k]};box-shadow:0 0 8px ${CG[k]}"></i>${esc(v)}</span>`).join("")}</div>
+  <p class="note">These are indicators drawn from her activity in the app, not an IQ test, a psychological assessment or a brain scan. Brain areas show where each ability is most associated in research, as a map — every skill uses many parts of the brain.</p></section>
+ <section class="panel dark"><div class="cprofile"><div><h2>Cognitive profile</h2><p>Each ability out of 100. The dashed outline is two weeks ago.</p>${radar(ab,ab2)}</div><div class="insights"><h2>What the data says</h2>${ins.length?ins.map(i=>`<div class="ins ${i[0]}"><i></i><div><b>${esc(i[1])}</b><p>${esc(i[2])}</p></div></div>`).join(""):`<p>Insights appear after she has answered about 20 questions.</p>`}</div></div></section>
+ <section class="panel"><h2>Abilities in detail</h2>${abilityCards(ab,ab2)}</section>
  <section class="panel"><h2>Where she started → where she is now</h2><p class="muted">Her first day in the app (${fmtDay(X.firstDay)}) compared with today, ${days} day${days===1?"":"s"} later.</p>
-  <div class="thennow"><figure><figcaption>Day one</figcaption><canvas id="bThen" aria-label="Her brain map on day one"></canvas></figure><div class="arrow" aria-hidden="true">→</div><figure><figcaption>Today</figcaption><canvas id="bNow" aria-label="Her brain map today"></canvas></figure></div>
-  <div class="cmps">${row("Skills switched on",s0.act,sN.act)}${row("Pathways formed",s0.formed,sN.formed)}${row("Skills at Proficient or better",s0.strong,sN.strong)}${row("Questions answered",0,qTotal)}${row("XP earned",0,X.S.xp||0)}${row("Brain-game score",0,bscore+"/100")}</div>
+  <div class="thennow"><figure><figcaption>Day one</figcaption><canvas id="bThen" aria-label="Her thinking map on day one"></canvas></figure><div class="arrow" aria-hidden="true">→</div><figure><figcaption>Today</figcaption><canvas id="bNow" aria-label="Her thinking map today"></canvas></figure></div>
+  <div class="cmps">${row("Thinking abilities measured",s0.act,s.act)}${row("Pathways active",s0.formed,s.formed)}${row("Strong pathways",s0.firm,s.firm)}${row("Questions answered",0,Math.max(X.answers.length,Object.values(X.S.log||{}).reduce((a,d)=>a+(+d.q||0)+(+d.m||0),0)))}${row("XP earned",0,X.S.xp||0)}</div>
   <p class="small muted">Detailed history is recorded from ${fmtDay(new Date(X.trackMs))}; anything she learned before that shows from that date.</p></section>`;
 }
 function nodeInfo(X,i){
- const G=brainGraph(),n=G.nodes[i],lv=brainLevels(X,Date.now()),m=X.mast[n.id],g=(D.games||[]).find(x=>x.game===n.id),course=(CT.COURSES.find(c=>c.id===n.cl)||{t:B3.regionName[n.cl]}).t;
- const nb=G.edges.filter(e=>e.a===i||e.b===i).map(e=>e.a===i?e.b:e.a),on=nb.filter(j=>lv[j]>0&&lv[i]>0);
- const tags=(CT.SKILL_TAGS[n.id]||[]).map(t=>CT.TAGS[t]&&CT.TAGS[t].t).filter((t,k,a)=>t&&a.indexOf(t)===k);
- return`<button class="x" id="bX" aria-label="Close">×</button><p class="rg" style="color:${B3.colors[n.cl]}">${esc(course)}</p><h3>${esc(n.label)}</h3>
- <p><span class="chip m${lv[i]}">${n.cl==="brain"?(g&&g.plays?"Level "+g.level:"Not played yet"):MN[lv[i]]}</span></p>
- ${m&&m.total?`<p class="small">${m.correct} of ${m.total} right (${Math.round(m.correct/m.total*100)}%)${m.last_practised?" · last practised "+new Date(m.last_practised).toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""}</p>`:g&&g.plays?`<p class="small">Best ${g.best} · ${g.plays} plays</p>`:`<p class="small muted">Not practised yet</p>`}
- <p class="small"><b>${on.length} of ${nb.length} pathways formed</b></p><ul>${nb.map(j=>`<li class="${lv[j]>0&&lv[i]>0?"on":""}">${esc(G.nodes[j].label)}</li>`).join("")}</ul>
- ${tags.length?`<p class="small muted">Feeds: ${tags.map(esc).join(", ")}</p>`:""}`;
+ const G=brainGraph(),n=G.nodes[i];
+ if(n.hub){const a=abilities(X).find(x=>x.id===n.id),b=abilities(X,Date.now()-14*864e5).find(x=>x.id===n.id),tr=a.score!=null&&b.score!=null?a.score-b.score:null,feeds=G.edges.filter(e=>e.b===i&&e.kind==="ev").map(e=>G.nodes[e.a].label),links=G.edges.filter(e=>e.kind==="hub"&&(e.a===i||e.b===i)).map(e=>G.nodes[e.a===i?e.b:e.a].label);
+  return`<button class="x" id="bX" aria-label="Close">×</button><p class="rg" style="color:${CG[a.g]}">${esc(CGN[a.g])}</p><h3>${esc(a.t)}</h3><p><b class="big">${a.score==null?"—":a.score}</b><span class="small"> / 100${tr!=null?` · ${tr>=0?"+":""}${tr} in 2 weeks`:""}</span></p><p class="small">${esc(a.d)}</p>
+  ${a.ev.length?`<p class="small"><b>Evidence</b></p><ul>${a.ev.slice(0,5).map(x=>`<li class="on">${esc(x)}</li>`).join("")}</ul>`:`<p class="small">Not enough activity yet.</p>`}
+  <p class="small muted">Linked abilities: ${links.map(esc).join(", ")}</p>${feeds.length?`<p class="small muted">Built from: ${feeds.map(esc).join(", ")}</p>`:""}<p class="small muted">Brain area most associated: ${esc(a.area)}</p>`}
+ const lv=brainLevels(X,Date.now());
+ if(n.kind==="g"){const g=(X.S.games||{})[n.id]||{};return`<button class="x" id="bX" aria-label="Close">×</button><p class="rg">Brain game</p><h3>${esc(GAMEN[n.id])}</h3><p class="small">${g.plays?`Best ${g.best} · level ${g.level} · ${g.plays} plays`:"Not played yet"}</p><p class="small muted">Feeds: ${G.edges.filter(e=>e.a===i).map(e=>esc(G.nodes[e.b].label)).join(", ")}</p>`}
+ const m=X.mast[n.id],r=X.S.math&&X.S.math.sk&&X.S.math.sk[n.id]&&X.S.math.sk[n.id].r;
+ return`<button class="x" id="bX" aria-label="Close">×</button><p class="rg">Skill</p><h3>${esc(n.label)}</h3><p><span class="chip m${Math.round(lv[i])}">${MN[Math.round(lv[i])]}</span>${r?` <span class="small">rating ${r}</span>`:""}</p>
+ ${m&&m.total?`<p class="small">${m.correct} of ${m.total} right (${Math.round(m.correct/m.total*100)}%)</p>`:`<p class="small muted">Not practised yet</p>`}<p class="small muted">Feeds: ${G.edges.filter(e=>e.a===i).map(e=>esc(G.nodes[e.b].label)).join(", ")}</p>`;
 }
 function bindBrain(X){
  const G=brainGraph(),cv=$("bCanvas");if(!cv||!window.Brain3D)return;
- const info=$("bInfo"),show=i=>{if(i<0){info.hidden=true;return}info.innerHTML=nodeInfo(X,i);info.hidden=false;$("bX").onclick=()=>{BUI.inst.select(-1);info.hidden=true}};
+ const info=$("bInfo"),show=i=>{if(i<0){info.hidden=true;return}info.innerHTML=nodeInfo(BUI.X,i);info.hidden=false;$("bX").onclick=()=>{BUI.inst.select(-1);info.hidden=true}};
  const inst=Brain3D.mount(cv,{nodes:G.nodes,edges:G.edges,levels:brainLevels(X,Date.now()),...B3,onSelect:show});
  BUI={inst,kid:kid.id,X};
  $("bZin").onclick=()=>inst.zoomBy(1.2);$("bZout").onclick=()=>inst.zoomBy(1/1.2);$("bReset").onclick=()=>{inst.reset();info.hidden=true};
  mountMini("bThen",brainLevels(X,X.firstMs));mountMini("bNow",brainLevels(X,Date.now()));
  const sl=$("bT"),when=$("bWhen"),play=$("bPlay"),span=Date.now()-X.firstMs,at=v=>X.firstMs+span*v/100;
- const drawAt=v=>{const lv=brainLevels(BUI.X,at(v));inst.setLevels(lv);$("bStats").innerHTML=statsHTML(brainStats(lv),brainStats(brainLevels(BUI.X,at(v)-7*864e5)));when.textContent=v>=100?"Today":v<=0?"Day one":new Date(at(v)).toLocaleDateString("en-AU",{day:"numeric",month:"short"})};
+ const drawAt=v=>{const t=at(v);inst.setLevels(brainLevels(BUI.X,t));$("bStats").innerHTML=statsHTML(abilities(BUI.X,t),abilities(BUI.X,t-14*864e5));when.textContent=v>=100?"Today":v<=0?"Day one":new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"})};
  sl.oninput=()=>drawAt(+sl.value);
  let raf=null;play.onclick=()=>{if(raf){cancelAnimationFrame(raf);raf=null;play.textContent="▶ Replay her growth";return}
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),dur=reduce?0:9000;play.textContent="❚❚ Pause";
-  const step=ts=>{const v=dur?Math.min(100,(ts-t0)/dur*100):100;sl.value=v;drawAt(v);if(v<100)raf=requestAnimationFrame(step);else{raf=null;play.textContent="▶ Replay her growth"}};raf=requestAnimationFrame(step)};
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),dur=reduce?0:9000;play.textContent="❚❚ Pause";let lastV=-1;
+  const step=ts=>{const v=dur?Math.min(100,(ts-t0)/dur*100):100;sl.value=v;if(v-lastV>=1.5||v>=100){drawAt(v);lastV=v}if(v<100)raf=requestAnimationFrame(step);else{raf=null;play.textContent="▶ Replay her growth"}};raf=requestAnimationFrame(step)};
 }
-function updateBrain(X){brainPrep(X);BUI.X=X;if(+$("bT").value>=100){const lv=brainLevels(X,Date.now());BUI.inst.setLevels(lv);$("bStats").innerHTML=statsHTML(brainStats(lv),brainStats(brainLevels(X,Date.now()-7*864e5)))}const l=$("live");if(l)l.innerHTML=`<i></i>Updated ${ago(loadedAt)}`}
+function updateBrain(X){brainPrep(X);BUI.X=X;if(+$("bT").value>=100){BUI.inst.setLevels(brainLevels(X,Date.now()));$("bStats").innerHTML=statsHTML(abilities(X),abilities(X,Date.now()-14*864e5))}const l=$("live");if(l)l.innerHTML=`<i></i>Updated ${ago(loadedAt)}`}
 
 /* ---------- views ---------- */
 function kpi(v,l,delta){return`<div class="panel kpi"><b>${v}</b><span>${l}</span>${delta?`<div class="d${/^−|^-/.test(delta)?" neg":""}">${esc(delta)}</div>`:""}</div>`}

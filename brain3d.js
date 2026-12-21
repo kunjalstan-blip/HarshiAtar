@@ -65,11 +65,14 @@
     const mini = !!o.mini, ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const C = cloud(mini ? 2600 : 9000);
     const COL = Object.fromEntries(Object.entries(o.colors).map(([k, v]) => [k, hex(v)]));
+    const colHex = (i) => o.nodes[i].col || o.colors[o.nodes[i].cl], NRGB = o.nodes.map((n, i) => hex(colHex(i)));
     // neurons: anchored in their region, free to drift
     seed = 11;
     const byCl = {}; o.nodes.forEach((n, i) => (byCl[n.cl] = byCl[n.cl] || []).push(i));
     const N = o.nodes.map(() => ({}));
+    o.nodes.forEach((n, i) => { if (n.pos) Object.assign(N[i], { home: n.pos.slice(), p: n.pos.slice(), v: [0, 0, 0], ph: rnd() * TAU, lv: o.levels[i] || 0, tl: o.levels[i] || 0 }); });
     Object.entries(byCl).forEach(([cl, ids]) => {
+      ids = ids.filter((i) => !o.nodes[i].pos); if (!ids.length || !o.anchors || !o.anchors[cl]) return;
       const [ax, ay, az, ar] = o.anchors[cl];
       ids.forEach((i, k) => { // Fibonacci sphere inside the region
         const t = (k + 0.5) / ids.length, inc = Math.acos(1 - 2 * t), az2 = k * 2.39996, rr = ar * (0.55 + 0.45 * Math.cbrt(t));
@@ -139,10 +142,10 @@
         const dim = focus >= 0 && !(e.a === focus || e.b === focus) ? 0.18 : 1, hl = focus >= 0 && (e.a === focus || e.b === focus);
         if (!formed) { if (mini) return; ctx.setLineDash([2, 5]); ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(110,120,200,${0.16 * dim})`; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pc[0], pc[1], pb[0], pb[1]); ctx.stroke(); ctx.setLineDash([]); return; }
         if (!e.formedAt) e.formedAt = now;
-        const st = Math.min(la, lb) / 4, ca = COL[o.nodes[e.a].cl], cb = COL[o.nodes[e.b].cl], g = ctx.createLinearGradient(pa[0], pa[1], pb[0], pb[1]);
+        const st = Math.min(la, lb) / 4, ca = NRGB[e.a], cb = NRGB[e.b], g = ctx.createLinearGradient(pa[0], pa[1], pb[0], pb[1]);
         const al = (0.18 + 0.5 * st) * (0.45 + 0.55 * dep) * dim * (hl ? 1.6 : 1);
         g.addColorStop(0, rgba(ca, Math.min(1, al))); g.addColorStop(1, rgba(cb, Math.min(1, al)));
-        ctx.strokeStyle = g; ctx.lineWidth = (0.8 + st * 2.6) * (pa[3] / 360) * (hl ? 1.5 : 1); ctx.lineCap = "round";
+        ctx.strokeStyle = g; ctx.lineWidth = (0.8 + st * 2.6) * (pa[3] / 360) * (hl ? 1.5 : 1) * (e.kind === "hub" ? 1.5 : e.kind === "ev" ? 0.6 : 1); ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pc[0], pc[1], pb[0], pb[1]); ctx.stroke();
         const born = (now - e.formedAt) / 900; if (born < 1 && !reduce) { const p = qpt(pa, pc, pb, born); ctx.drawImage(sprite("#ffffff"), p[0] - 14, p[1] - 14, 28, 28); }
         // signals fire along strong pathways
@@ -155,25 +158,32 @@
       // 4. neurons, back to front
       const order = N.map((_, i) => i).sort((a, b) => S[a][2] - S[b][2]);
       order.forEach((i) => {
-        const n = N[i], s = S[i], lv = n.lv, col = o.colors[o.nodes[i].cl], c = COL[o.nodes[i].cl], dep = 0.4 + 0.6 * (s[2] + 1) / 2;
+        const n = N[i], s = S[i], lv = n.lv, col = colHex(i), c = NRGB[i], dep = 0.4 + 0.6 * (s[2] + 1) / 2, big = o.nodes[i].hub ? 1.75 : o.hubLabels ? 0.62 : 1;
         const dim = focus >= 0 && i !== focus && !adj[focus].has(i) ? 0.25 : 1, sc = s[3] / 360, pulse = reduce ? 1 : 1 + 0.08 * Math.sin(now / 600 + n.ph) * (lv / 4);
-        if (lv < 0.5) { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = `rgba(120,130,210,${0.55 * dim * dep})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(s[0], s[1], 3.4 * sc * (mini ? 0.8 : 1), 0, TAU); ctx.stroke(); ctx.globalCompositeOperation = "lighter"; return; }
-        const r = (10 + lv * 9) * sc * pulse * (mini ? 0.75 : 1) * (i === focus ? 1.35 : 1);
+        if (lv < 0.5) { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = `rgba(120,130,210,${0.55 * dim * dep})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(s[0], s[1], 3.4 * sc * (mini ? 0.8 : 1) * Math.sqrt(big), 0, TAU); ctx.stroke(); ctx.globalCompositeOperation = "lighter"; return; }
+        const r = (10 + lv * 9) * sc * pulse * (mini ? 0.75 : 1) * (i === focus ? 1.35 : 1) * big;
         ctx.globalAlpha = Math.min(1, (0.35 + lv * 0.17) * dep * dim); ctx.drawImage(sprite(col), s[0] - r, s[1] - r, r * 2, r * 2);
         ctx.globalAlpha = dim; ctx.fillStyle = lv >= 3.5 ? "#ffffff" : rgba(c.map((v) => Math.round(v + (255 - v) * (lv / 4) * 0.7)), 0.95 * dep);
-        ctx.beginPath(); ctx.arc(s[0], s[1], (1.6 + lv * 0.9) * sc * (mini ? 0.8 : 1), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(s[0], s[1], (1.6 + lv * 0.9) * sc * (mini ? 0.8 : 1) * Math.sqrt(big), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
       });
       ctx.globalCompositeOperation = "source-over";
       // 5. labels: regions always, skills on hover/selection or when zoomed in
       if (!mini) {
         const regions = {}; o.nodes.forEach((n, i) => { const r = regions[n.cl] = regions[n.cl] || [0, 0, 0, 0]; r[0] += S[i][0]; r[1] += S[i][1]; r[2] += S[i][2]; r[3]++; });
-        ctx.textAlign = "center"; ctx.font = "800 13px Outfit, system-ui, sans-serif";
-        const L = Object.entries(regions).map(([cl, r]) => { const t = o.regionName[cl].toUpperCase(); return { cl, t, x: r[0] / r[3], y: r[1] / r[3] - 46 * (S[0][3] / 360), z: r[2] / r[3], w: ctx.measureText(t).width }; }).sort((a, b) => a.y - b.y);
-        L.forEach((l, i) => { for (let k = 0; k < i; k++) { const m = L[k]; if (Math.abs(l.x - m.x) < (l.w + m.w) / 2 + 8 && Math.abs(l.y - m.y) < 17) l.y = m.y + 17; } }); // keep region labels apart
-        L.forEach((l) => { const a = 0.4 + 0.55 * (l.z + 1) / 2; ctx.fillStyle = rgba(COL[l.cl], a * (focus >= 0 ? 0.5 : 1)); ctx.fillText(l.t, l.x, l.y); });
+        ctx.textAlign = "center"; ctx.font = o.hubLabels ? "800 12.5px Outfit, system-ui, sans-serif" : "800 13px Outfit, system-ui, sans-serif";
+        const L = o.hubLabels
+          ? o.nodes.map((n, i) => [n, i]).filter(([n]) => n.hub).map(([n, i]) => { const t = n.label; return { i, rgb: NRGB[i], t, x: S[i][0], y: S[i][1] - (14 + N[i].lv * 6) * (S[i][3] / 360) - 8, z: S[i][2], w: ctx.measureText(t).width }; }).sort((a, b) => a.y - b.y)
+          : Object.entries(regions).map(([cl, r]) => { const t = o.regionName[cl].toUpperCase(); return { cl, rgb: COL[cl], t, x: r[0] / r[3], y: r[1] / r[3] - 46 * (S[0][3] / 360), z: r[2] / r[3], w: ctx.measureText(t).width }; }).sort((a, b) => a.y - b.y);
+        // place each label above, below, right or left of its neuron — nearest neurons first — and skip any that can't fit
+        L.sort((p, q) => (p.i === focus ? -1 : q.i === focus ? 1 : q.z - p.z));
+        const box = []; const hit = (x, y, w) => box.some((q) => x - w / 2 - 4 < q[0] + q[2] / 2 && q[0] - q[2] / 2 < x + w / 2 + 4 && Math.abs(y - q[1]) < 15);
+        L.forEach((l) => { const cy = o.hubLabels ? S[l.i][1] : l.y + 14, off = o.hubLabels ? (14 + N[l.i].lv * 6) * (S[l.i][3] / 360) + 6 : 14;
+          const tries = [[l.x, cy - off], [l.x, cy + off + 10], [l.x + l.w / 2 + off, cy + 4], [l.x - l.w / 2 - off, cy + 4]];
+          const ok = tries.find(([x, y]) => !hit(x, y, l.w)); if (!ok) { l.skip = true; return; } l.x = ok[0]; l.y = ok[1]; box.push([l.x, l.y, l.w]); });
+        L.forEach((l) => { if (l.skip) return; const a = 0.5 + 0.5 * (l.z + 1) / 2, on = focus >= 0 && (l.i === focus || (l.i != null && adj[focus].has(l.i))); ctx.fillStyle = rgba(l.rgb, a * (focus >= 0 && !on ? 0.4 : 1)); ctx.fillText(l.t, l.x, l.y); });
         ctx.font = "700 12px 'Nunito Sans', system-ui, sans-serif";
         // skill labels: the focused one first, then the nearest, skipping any that would overlap
-        const want = N.map((_, i) => i).filter((i) => i === focus || (focus >= 0 && adj[focus].has(i)) || (zoom > 1.45 && N[i].lv > 0.5)).sort((a, b) => (a === focus ? -1 : b === focus ? 1 : S[b][2] - S[a][2]));
+        const want = N.map((_, i) => i).filter((i) => !(o.hubLabels && o.nodes[i].hub)).filter((i) => i === focus || (focus >= 0 && adj[focus].has(i)) || (zoom > 1.45 && N[i].lv > 0.5)).sort((a, b) => (a === focus ? -1 : b === focus ? 1 : S[b][2] - S[a][2]));
         const placed = [];
         want.forEach((i) => { const s = S[i], t = o.nodes[i].label, w = ctx.measureText(t).width + 12, rc = [s[0] - w / 2, s[1] + 12, w, 20];
           if (placed.some((q) => rc[0] < q[0] + q[2] + 4 && q[0] < rc[0] + rc[2] + 4 && rc[1] < q[1] + q[3] + 2 && q[1] < rc[1] + rc[3] + 2)) return; placed.push(rc);
@@ -184,7 +194,7 @@
     function start() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(draw); }
 
     /* ---------- interaction: rotate, zoom, hover, drag neurons, select ---------- */
-    const pick = (x, y) => { let best = -1, bd = 22 * 22; N.forEach((n, i) => { const s = proj(n.p), d = (s[0] - x) ** 2 + (s[1] - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best; };
+    const pick = (x, y) => { let best = -1, bd = Infinity; N.forEach((n, i) => { const s = proj(n.p), d = (s[0] - x) ** 2 + (s[1] - y) ** 2, lim = (o.nodes[i].hub ? 30 : 20) ** 2; if (d < lim && d < bd) { bd = d; best = i; } }); return best; };
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, moved = 0;
     if (!mini) {

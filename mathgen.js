@@ -196,6 +196,110 @@
     },
   };
 
+  /* ---------- Level 4 (Challenge) and Level 5 (Elite): Year 10–12 standard ---------- */
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const deg = (r) => (r * 180) / Math.PI;
+  const EXT = {
+    pct: [
+      (c) => { const p = P([10, 15, 20, 25, 30]), q = P([10, 15, 20, 25]); const ch = r1(((1 + p / 100) * (1 - q / 100) - 1) * 100);
+        return { type: "num", a: ch, dp: 1, unit: "%", q: `The price of a ${c.med} rises by ${p}%, then the new price falls by ${q}%. What is the overall percentage change? (1 decimal place; use − for a decrease)`,
+          hint: "Use multipliers: an increase of p% is × (1 + p/100); a decrease of q% is × (1 − q/100). Multiply them.", steps: [`Multipliers: ${N(1 + p / 100)} × ${N(1 - q / 100)} = ${N((1 + p / 100) * (1 - q / 100))}`, `Overall change = (${N((1 + p / 100) * (1 - q / 100))} − 1) × 100 = ${N(ch)}%`, "The two percentages don’t simply add, because the second one is taken from the new price."] }; },
+      (c) => { const o = P([200, 400, 500, 800, 1000, 1200]), p = P([10, 20, 25, 50]), q = P([10, 20, 40]); const now = r2(o * (1 + p / 100) * (1 - q / 100));
+        return { type: "num", a: o, unit: "mg", q: `A ${c.who}’s dose was increased by ${p}%, and later the new dose was reduced by ${q}%. The dose is now ${N(now)} mg. What was the original dose?`,
+          hint: "Write the whole change as one multiplier, then divide.", steps: [`Overall multiplier = ${N(1 + p / 100)} × ${N(1 - q / 100)} = ${N((1 + p / 100) * (1 - q / 100))}`, `Original = ${N(now)} ÷ ${N((1 + p / 100) * (1 - q / 100))} = ${N(o)} mg`] }; },
+    ],
+    rate: [
+      () => { let V, T, D, a; do { V = P([500, 1000, 250, 750]); T = P([2, 4, 5, 6, 8]); D = P([10, 15, 20, 60]); a = (V * D) / (T * 60); } while (!Number.isInteger(a));
+        return { type: "num", a, unit: "drops/min", q: `An IV bag of ${V} mL must run over ${T} hours. The giving set has a drop factor of ${D} drops per mL. What drip rate is needed, in drops per minute?`,
+          hint: "Drops per minute = total drops ÷ total minutes.", steps: [`Total drops = ${V} × ${D} = ${V * D}`, `Total minutes = ${T} × 60 = ${T * 60}`, `${V * D} ÷ ${T * 60} = ${a} drops per minute`] }; },
+      () => { let C1, C2, V2, a; do { C1 = P([10, 20, 25, 50, 100]); C2 = P([1, 2, 4, 5, 8]); V2 = P([50, 100, 200, 250, 500]); a = (C2 * V2) / C1; } while (C2 >= C1 || !Number.isInteger(a * 10));
+        return { type: "num", a, unit: "mL", q: `A stock solution is ${C1} mg/mL. You need ${V2} mL of a ${C2} mg/mL solution. How many mL of stock do you need? (Then top up with water.)`,
+          hint: "The amount of drug stays the same: C₁ × V₁ = C₂ × V₂.", steps: [`Drug needed = ${C2} × ${V2} = ${C2 * V2} mg`, `Stock volume = ${C2 * V2} ÷ ${C1} = ${N(a)} mL`] }; },
+    ],
+    index: [
+      () => { const r = P([2, 3, 4, 5]), qd = P([2, 3]), p = P([1, 2, 3]), neg = Math.random() < 0.45, base = r ** qd; if (base > 125 && qd === 3) return EXT.index[0]();
+        const val = r ** p, a = neg ? 1 / val : val;
+        return { type: "num", a, q: `Evaluate ${base}${sup((neg ? "−" : "") + p + "/" + qd)}.${neg ? " (A fraction like 1/8 is fine.)" : ""}`,
+          hint: `The bottom of the fraction is a root, the top is a power${neg ? ", and a negative index means ‘one over’" : ""}.`, steps: [`${qd === 2 ? "√" : "∛"}${base} = ${r}`, `${r}${sup(p)} = ${val}`].concat(neg ? [`Negative index: 1/${val}`] : []) }; },
+      () => { const b = P([2, 3, 5]); let x, m, k, n; do { x = R(1, 5); m = P([1, 2, 3]); k = R(-3, 3); n = m * x + k; } while (n < 1 || b ** n > 1e6);
+        const lhs = m === 1 ? `x ${k ? sgn(k) : ""}`.trim() : `${m}x ${k ? sgn(k) : ""}`.trim();
+        return { type: "num", a: x, q: `Solve ${b}<sup>${lhs}</sup> = ${N(b ** n)}.`, hint: `Write ${N(b ** n)} as a power of ${b}, then make the indices equal.`,
+          steps: [`${N(b ** n)} = ${b}${sup(n)}`, `So ${lhs} = ${n}`, `x = ${x}`] }; },
+    ],
+    alg: [
+      () => { const g = (a, b) => (b ? g(b, a % b) : Math.abs(a)); let p, q, r, s; do { p = P([2, 3]); r = P([1, 2, 3]); q = nz(-6, 6); s = nz(-6, 6); } while (p * s + q * r === 0 || g(p, q) !== 1 || g(r, s) !== 1);
+        const e = poly(p * r, p * s + q * r, q * s), f = (a1, b1) => `(${a1 === 1 ? "" : a1}x ${b1 < 0 ? "− " + -b1 : "+ " + b1})`, right = f(p, q) + f(r, s);
+        const same = (a1, b1, a2, b2) => a1 * a2 === p * r && a1 * b2 + b1 * a2 === p * s + q * r && b1 * b2 === q * s; // a distractor must not expand to the same thing
+        const wrong = [[p, -q, r, -s], [p, s, r, q], [p * r, q, 1, s], [p, q, r, -s], [r, q, p, s], [p, -s, r, -q]].filter((w) => !same(...w)).map((w) => f(w[0], w[1]) + f(w[2], w[3]));
+        return { type: "mc", ...mc(right, wrong), q: `Factorise ${e}.`, hint: "Find two numbers that multiply to a × c and add to b, then split the middle term.",
+          steps: [`Check by expanding ${right}: ${poly(p * r, p * s + q * r, q * s)} ✓`] }; },
+      () => { const a = P([2, 3, 4]), b = nz(-5, 5), cc = P([1, 2, 3]), d = R(1, 6);
+        const res = poly(a * a - cc * cc, 2 * a * b, b * b + d * d), sq = `(${a}x ${b < 0 ? "− " + -b : "+ " + b})²`, df = `(${cc === 1 ? "" : cc}x + ${d})(${cc === 1 ? "" : cc}x − ${d})`;
+        const wrong = [poly(a * a - cc * cc, 2 * a * b, b * b - d * d), poly(a * a + cc * cc, 2 * a * b, b * b + d * d), poly(a * a - cc * cc, a * b, b * b + d * d), poly(a * a - cc * cc, 2 * a * b, b * b)];
+        return { type: "mc", ...mc(res, wrong), q: `Expand and simplify ${sq} − ${df}.`, hint: "Expand the square fully; the second bracket pair is a difference of two squares. Watch the minus sign.",
+          steps: [`${sq} = ${poly(a * a, 2 * a * b, b * b)}`, `${df} = ${poly(cc * cc, 0, -d * d)}`, `Subtract: ${res}`] }; },
+    ],
+    eq: [
+      () => { let a, b, c2, d, x, y, det; do { a = R(1, 5); b = nz(-4, 4); c2 = R(1, 5); d = nz(-4, 4); x = nz(-6, 6); y = nz(-6, 6); det = a * d - b * c2; } while (det === 0);
+        const e1 = `${poly(0, a, 0).replace("x", "x")} ${b < 0 ? "− " + (b === -1 ? "" : -b) + "y" : "+ " + (b === 1 ? "" : b) + "y"} = ${N(a * x + b * y)}`, e2 = `${poly(0, c2, 0)} ${d < 0 ? "− " + (d === -1 ? "" : -d) + "y" : "+ " + (d === 1 ? "" : d) + "y"} = ${N(c2 * x + d * y)}`;
+        return { type: "num", a: x, q: `Solve the simultaneous equations and give x:<br>${e1}<br>${e2}`, hint: "Multiply one equation so the y terms match, then add or subtract to eliminate y.",
+          steps: [`Eliminating y gives (${a}×${d} − ${b}×${c2})x = ${N(a * x * d - c2 * x * b)}`, `x = ${x} (and y = ${y})`, `Check in both equations ✓`] }; },
+      () => { const B = P([18.5, 20, 22, 24, 25, 27.5, 30]), h = P([1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8]), m = r1(B * h * h), a = r2(Math.sqrt(m / B));
+        return { type: "num", a, dp: 2, unit: "m", q: `BMI = mass ÷ height², with mass in kg and height in metres. A person has a BMI of ${N(B)} and a mass of ${N(m)} kg. How tall are they? (2 decimal places)`,
+          hint: "Rearrange: height² = mass ÷ BMI, then square-root.", steps: [`height² = ${N(m)} ÷ ${N(B)} = ${N(r2(m / B * 100) / 100)}`, `height = √${N(r2(m / B * 100) / 100)} ≈ ${N(a)} m`] }; },
+    ],
+    grad: [
+      () => { const m = P([2, -2, 4, -4]), x0 = m * R(-2, 2) || m, y0 = R(-5, 5), pm = -1 / m, c0 = y0 - pm * x0;
+        const right = lin(pm, c0), wrong = [lin(m, y0 - m * x0), lin(-pm, y0 + pm * x0), lin(pm, y0), lin(-m, y0 + m * x0)];
+        return { type: "mc", ...mc(right, wrong), q: `Which line is perpendicular to y = ${N(m)}x + 1 and passes through (${N(x0)}, ${N(y0)})?`,
+          hint: "Perpendicular gradients multiply to −1. Then use the point to find c.", steps: [`Perpendicular gradient = −1 ÷ ${N(m)} = ${N(pm)}`, `${N(y0)} = ${N(pm)} × ${N(x0)} + c, so c = ${N(c0)}`, `${right}`] }; },
+      () => { let a, b, c2, d, x; do { a = nz(-4, 4); c2 = nz(-4, 4); x = nz(-6, 6); b = R(-8, 8); } while (a === c2); d = (a - c2) * x + b; const y = a * x + b;
+        const ask = Math.random() < 0.5;
+        return { type: "num", a: ask ? x : y, q: `The lines ${lin(a, b)} and ${lin(c2, d)} cross at one point. What is the ${ask ? "x" : "y"}-coordinate of that point?`,
+          hint: "At the crossing point the y values are equal: set the right-hand sides equal and solve for x.", steps: [`${poly(0, a, b)} = ${poly(0, c2, d)}`, `x = ${x}`, `y = ${N(a)} × ${x} ${sgn(b)} = ${y}`] }; },
+    ],
+    trig: [
+      () => { const h = P([10, 12, 15, 20, 25]), o = R(3, h - 2), a = Math.round(deg(Math.asin(o / h)));
+        if (Math.abs(deg(Math.asin(o / h)) % 1 - 0.5) < 0.02) return EXT.trig[0]();
+        return { type: "num", a, unit: "°", q: `A ramp is ${h} m long and rises ${o} m. What angle does it make with the ground, to the nearest degree?`,
+          hint: "You know the opposite side and the hypotenuse: use sin.", steps: [`sin θ = ${o} ÷ ${h} = ${N(Math.round((o / h) * 10000) / 10000)}`, `θ = sin⁻¹(${N(Math.round((o / h) * 10000) / 10000)}) ≈ ${a}°`] }; },
+      () => { const d = P([20, 25, 30, 40, 50]), th = P([25, 30, 35, 40, 50, 55, 60]), e = P([1.5, 1.6, 1.7]), hgt = d * Math.tan((th * Math.PI) / 180) + e, a = r1(hgt);
+        if (Math.abs(hgt * 10 % 1 - 0.5) < 0.02) return EXT.trig[1]();
+        return { type: "num", a, dp: 1, unit: "m", q: `You stand ${d} m from the base of a hospital. Your eyes are ${N(e)} m above the ground, and the angle of elevation to the roof is ${th}°. How tall is the building? (1 decimal place)`,
+          hint: "Find the height above your eyes with tan, then add your eye height.", steps: [`Height above eyes = ${d} × tan ${th}° ≈ ${N(r2(d * Math.tan((th * Math.PI) / 180)))} m`, `Add ${N(e)} m: ≈ ${N(a)} m`] }; },
+    ],
+    quad: [
+      () => { let a, b, cc, D; do { a = P([1, 2, 3]); b = nz(-7, 7); cc = nz(-9, 9); D = b * b - 4 * a * cc; } while (D <= 0 || Number.isInteger(Math.sqrt(D))); const x = (-b + Math.sqrt(D)) / (2 * a), ar = r2(x);
+        if (Math.abs(x * 100 % 1 - 0.5) < 0.02) return EXT.quad[0]();
+        return { type: "num", a: ar, dp: 2, q: `Solve ${poly(a, b, cc)} = 0. Give the larger solution to 2 decimal places.`, hint: "Use the quadratic formula: x = (−b ± √(b² − 4ac)) ÷ 2a.",
+          steps: [`b² − 4ac = ${N(b * b)} − ${N(4 * a * cc)} = ${D}`, `x = (${N(-b)} + √${D}) ÷ ${2 * a}`, `≈ ${N(ar)}`] }; },
+      () => { const n = R(2, 9), a = P([1, 1, 4, 9]), k = 2 * Math.sqrt(a) * n;
+        return { type: "num", a: k, q: `For what positive value of k does ${a === 1 ? "" : a}x² + kx + ${n * n} = 0 have exactly one solution?`, hint: "Exactly one solution means the discriminant b² − 4ac is zero.",
+          steps: [`k² − 4 × ${a} × ${n * n} = 0`, `k² = ${4 * a * n * n}`, `k = ${k}`] }; },
+    ],
+    exp: [
+      () => { const N0 = P([100, 200, 500, 1000]), p = P([5, 8, 10, 12, 15, 20]), T = N0 * P([3, 4, 5, 8, 10]); const t = Math.log(T / N0) / Math.log(1 + p / 100), a = Math.ceil(t - 1e-9);
+        if (Math.abs(t - Math.round(t)) < 1e-6) return EXT.exp[0]();
+        return { type: "num", a, unit: "hours", q: `A bacterial culture starts with ${N0} cells and grows by ${p}% every hour. After how many whole hours does it first go over ${N(T)} cells?`,
+          hint: `Solve ${N0} × ${N(1 + p / 100)}ᵗ > ${N(T)} using logarithms, then round up.`, steps: [`${N(1 + p / 100)}ᵗ > ${N(T / N0)}`, `t > log(${N(T / N0)}) ÷ log(${N(1 + p / 100)}) ≈ ${N(r2(t))}`, `First whole hour: ${a}`] }; },
+      () => { const A = P([2, 3, 5, 10]), k = P([1.05, 1.06, 1.08, 1.1, 1.12, 1.15]), B = A * P([2, 3, 4, 5]); const t = Math.log(B / A) / Math.log(k), a = r2(t);
+        if (Math.abs(t * 100 % 1 - 0.5) < 0.02) return EXT.exp[1]();
+        return { type: "num", a, dp: 2, q: `Solve ${A} × ${N(k)}ᵗ = ${B}. Give t to 2 decimal places.`, hint: "Divide both sides first, then take logs of both sides.",
+          steps: [`${N(k)}ᵗ = ${N(B / A)}`, `t = log(${N(B / A)}) ÷ log(${N(k)})`, `t ≈ ${N(a)}`] }; },
+    ],
+    stats: [
+      () => { const T = P([120, 150, 200, 240]), s = Math.round(T * P([0.4, 0.5, 0.6])), both = R(10, Math.min(60, s - 5)), other = R(10, Math.min(60, T - s - 5)), a = r2(both / (both + other));
+        if (Math.abs((both / (both + other)) * 100 % 1 - 0.5) < 0.02) return EXT.stats[0]();
+        return { type: "num", a, dp: 2, q: `Of ${T} students, ${s} play sport. ${both} of the sport players also play music, and ${other} students who don’t play sport play music. A student is picked who plays music. What is the probability they also play sport? (2 decimal places, or a fraction)`,
+          hint: "‘Given they play music’ means the music players are now the whole group.", steps: [`Music players = ${both} + ${other} = ${both + other}`, `P(sport | music) = ${both} ÷ ${both + other} ≈ ${N(a)}`] }; },
+      () => { const p = P([0.6, 0.7, 0.75, 0.8, 0.85, 0.9]), n = P([2, 3, 4]), v = (1 - (1 - p) ** n) * 100, a = r1(v);
+        if (Math.abs(v * 10 % 1 - 0.5) < 0.02) return EXT.stats[1]();
+        return { type: "num", a, dp: 1, unit: "%", q: `A rapid test picks up an infection ${N(p * 100)}% of the time. If a person with the infection takes ${n} independent tests, what is the chance at least one is positive? (as a %, 1 decimal place)`,
+          hint: "‘At least one’ = 1 − P(none). Multiply the chances of each test missing it.", steps: [`P(one test misses) = ${N(r2(1 - p))}`, `P(all ${n} miss) = ${N(r2(1 - p))}${sup(n)} = ${N(Math.round((1 - p) ** n * 1e6) / 1e6)}`, `At least one = 1 − that ≈ ${N(a)}%`] }; },
+    ],
+  };
+  Object.keys(EXT).forEach((k) => { const base = G[k]; G[k] = (l, c) => (l >= 4 ? EXT[k][Math.min(l, 5) - 4](c) : base(l, c)); });
+
   function check(q, input) {
     if (q.type === "mc") return input === q.a;
     const s = String(input || "").replace(/[−–]/g, "-").replace(/[^0-9.\-\/]/g, "");
@@ -204,6 +308,7 @@
     else if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) v = Number(s);
     else return false;
     if (q.dp === 1) return Math.abs(v - q.a) <= 0.051;
+    if (q.dp === 2) return Math.abs(v - q.a) <= 0.0051;
     return Math.abs(v - q.a) <= 1e-6 * Math.max(1, Math.abs(q.a));
   }
 

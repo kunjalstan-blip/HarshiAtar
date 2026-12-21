@@ -8,6 +8,7 @@
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   const frac = (n, d) => { const g = gcd(n, d) || 1; return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
   const fmtN = (n, dp = 2) => { const v = Math.round(n * 10 ** dp) / 10 ** dp; return v.toLocaleString("en-AU", { maximumFractionDigits: dp }); };
+  const N2 = (n) => String(Math.round(n * 1000) / 1000);
   const mcFrom = (right, wrong, extra = {}) => { const o = shuffle([right, ...[...new Set(wrong.map(String))].filter((w) => w !== String(right)).slice(0, extra.n ? extra.n - 1 : 3)]); return { type: "mc", opts: o, a: o.indexOf(right), ...extra }; };
 
   /* ---------------- exam tags ---------------- */
@@ -107,6 +108,10 @@
       ["A person with two identical alleles (BB or bb) is…", ["Homozygous", "Heterozygous", "Always recessive", "A carrier"], "Homo = same. Heterozygous means two different alleles (Bb).", 2],
       ["Two Bb parents have a child. What is the chance the child is bb?", ["1 in 4", "1 in 2", "3 in 4", "No chance"], "Punnett square: BB, Bb, Bb, bb — one of four.", 3],
       ["Bb × bb. What fraction of the offspring are expected to show the recessive trait?", ["1/2", "1/4", "3/4", "All of them"], "Square: Bb, Bb, bb, bb — two of four are bb.", 3],
+      ["Cystic fibrosis is caused by a recessive allele. Two carrier parents (Ff × Ff) have a child. What is the chance the child is a carrier (Ff)?", ["1/2", "1/4", "3/4", "0"], "Square: FF, Ff, fF, ff — two of four boxes are carriers.", 4],
+      ["A parent with a dominant condition (Aa) and an unaffected parent (aa) have a child. What is the chance the child has the condition?", ["1/2", "1/4", "3/4", "1"], "Square: Aa, Aa, aa, aa — half the boxes carry A.", 4],
+      ["Why are X-linked recessive conditions, such as red–green colour blindness, more common in males?", ["Males have only one X chromosome, so one recessive allele is enough", "Males have two X chromosomes", "The Y chromosome carries the allele", "Females cannot inherit X chromosomes"], "Females (XX) usually have a second X that can carry a working allele; males (XY) don’t.", 5],
+      ["Which type of cell division makes egg and sperm cells with half the usual number of chromosomes?", ["Meiosis", "Mitosis", "Fertilisation", "Osmosis"], "Meiosis halves the chromosome number (46 → 23), so fertilisation restores 46.", 5],
     ],
     sci_method: [
       ["Testing whether temperature changes how fast sugar dissolves: what is the independent variable?", ["The temperature of the water", "The time for the sugar to dissolve", "The type of cup", "The amount of stirring"], "The independent variable is the one you change on purpose.", 1],
@@ -118,6 +123,36 @@
       ["What is the mean of 4, 6, 8 and 10?", ["7", "6", "8", "28"], "Total 28 ÷ 4 readings = 7.", 2],
       ["A graph shows heart rate going up as exercise time goes up. This is a…", ["Positive relationship", "Negative relationship", "No relationship", "Controlled variable"], "Both increase together: a positive trend.", 2],
       ["Why do medicine trials include a control group?", ["To compare with people who don’t get the treatment", "To give everyone a bigger dose", "To make the trial cheaper", "So the results come out faster"], "Without a comparison you can’t tell whether the treatment made the difference.", 3],
+      ["A student’s repeat readings are very close to each other but all far from the true value. Her results are…", ["Precise but not accurate", "Accurate but not precise", "Both accurate and precise", "Neither — they are outliers"], "Precision = close together; accuracy = close to the true value.", 4],
+      ["Volunteers in a trial know they are getting the new drug. What is the main problem?", ["Expectations (the placebo effect) can bias the results — it isn’t blinded", "The sample is too large", "The drug will stop working", "There is no dependent variable"], "Blinding stops beliefs about the treatment from affecting results.", 4],
+      ["Ice-cream sales and sunburn cases rise and fall together. What is the best explanation?", ["A third factor — hot, sunny weather — drives both", "Ice-cream causes sunburn", "Sunburn makes people buy ice-cream", "It must be a coincidence"], "Correlation isn’t causation: look for a shared cause.", 5],
+      ["Why is measuring 5 mL with a 100 mL measuring cylinder a poor choice?", ["The scale is too coarse for such a small volume, so the reading is imprecise", "The cylinder will break", "It makes the result more accurate", "5 mL is too much for a cylinder"], "Choose equipment whose scale suits the size of the measurement.", 5],
+    ],
+  };
+  const SCI_HARD = {
+    sci_cell: [
+      ["Pancreas cells make and export lots of enzymes. Which feature would you expect them to have plenty of?", ["Rough endoplasmic reticulum and ribosomes", "Chloroplasts", "A cell wall", "A large central vacuole"], "Ribosomes on the rough ER build proteins (like enzymes) for export.", 4],
+      ["A red blood cell is put in very salty water. What happens?", ["Water leaves by osmosis and the cell shrinks", "Salt moves in and the cell bursts", "Nothing — membranes block water", "The cell divides"], "Water moves from where it is more concentrated (inside) to the saltier outside.", 4],
+      ["What makes the alveoli so good at gas exchange?", ["A huge surface area, very thin walls and a rich blood supply", "Thick walls that trap oxygen", "Being filled with blood", "Having no blood vessels"], "All three keep diffusion fast and the concentration gradient steep.", 5],
+      ["Mature red blood cells have no nucleus. What is the main advantage?", ["More room for haemoglobin, so they carry more oxygen", "They can divide faster", "They live for longer", "They can fight bacteria"], "The extra space is filled with haemoglobin.", 5],
+    ],
+    sci_nerve: [
+      ["How does a nerve signal cross the gap (synapse) between two neurons?", ["Chemicals called neurotransmitters diffuse across and bind to receptors", "The electrical signal jumps the gap", "Blood carries it across", "The neurons touch and fuse"], "The electrical signal is turned into a chemical one at the synapse.", 4],
+      ["During exercise your body temperature rises. Which response helps cool you down?", ["Blood vessels near the skin widen and you sweat more", "Blood vessels near the skin narrow", "You start shivering", "Your heart rate slows"], "Vasodilation brings blood to the surface to lose heat; sweat evaporates and cools.", 4],
+      ["Blood glucose falls between meals. What does the pancreas release to raise it?", ["Glucagon, which makes the liver release glucose", "Insulin, which stores glucose", "Adrenaline, which digests food", "Thyroxine, which builds muscle"], "Insulin lowers blood glucose; glucagon raises it.", 5],
+      ["Why does damage to the myelin sheath (as in multiple sclerosis) slow nerve signals?", ["Myelin insulates the axon so the signal can jump quickly between gaps", "Myelin makes neurotransmitters", "Myelin stores glucose for the neuron", "Myelin connects neurons to muscles"], "Without insulation the signal travels slowly or leaks.", 5],
+    ],
+    sci_atom: [
+      ["Sodium’s electrons are arranged 2, 8, 1. How many electrons are in its outer shell?", ["1", "2", "8", "11"], "The last number is the outer shell.", 4],
+      ["Magnesium has the arrangement 2, 8, 2. What charge does a magnesium ion have?", ["2+", "2−", "1+", "6−"], "It loses its 2 outer electrons, leaving 2 more protons than electrons.", 4],
+      ["Chlorine is 75% chlorine-35 and 25% chlorine-37. What is its relative atomic mass?", ["35.5", "36", "35", "37"], "0.75 × 35 + 0.25 × 37 = 26.25 + 9.25 = 35.5.", 5],
+      ["Why do group 1 metals become more reactive further down the group?", ["The outer electron is further from the nucleus, so it is lost more easily", "They have more outer electrons", "They have fewer protons", "Their atoms get smaller"], "Weaker attraction to a distant outer electron means it is given up more easily.", 5],
+    ],
+    sci_react: [
+      ["Balance the equation: __H₂ + O₂ → __H₂O. What numbers go in the blanks?", ["2 and 2", "1 and 1", "2 and 1", "1 and 2"], "2H₂ + O₂ → 2H₂O has 4 H and 2 O on each side.", 4],
+      ["Why does heating speed up most reactions?", ["Particles move faster, so they collide more often and with more energy", "Heat adds more reactants", "Heat makes particles bigger", "Heat removes the products"], "More collisions have enough energy to react.", 4],
+      ["A solution changes from pH 3 to pH 1. How has the concentration of H⁺ ions changed?", ["It is 100 times higher", "It is 2 times higher", "It is 100 times lower", "It has not changed"], "Each pH unit is a factor of 10, so two units = 10 × 10.", 5],
+      ["What does a catalyst do?", ["Speeds up a reaction by lowering the activation energy, without being used up", "Is used up to make more product", "Slows a reaction down", "Changes which products form"], "Enzymes are biological catalysts.", 5],
     ],
   };
   const SCI_EX = {
@@ -137,6 +172,9 @@
     { p: "Dr Okafor’s email to the ward team was short: ‘Thank you for staying late on Friday. Because of you, every patient was seen before midnight. Pizza is on me next week.’",
       Q: [["What is the tone of the email?", ["Grateful", "Annoyed", "Worried", "Cold and formal"], "‘Thank you’, ‘because of you’ and the pizza offer show appreciation.", 1],
         ["Why does Dr Okafor mention midnight?", ["To show what the team’s extra effort achieved", "To complain that the shift ran late", "To set a new rule for Fridays", "To explain why the email is short"], "It names the result of the team staying late.", 2]] },
+    { p: "When the clinic switched to text-message reminders, missed appointments dropped from about one in five to one in twelve. Dr Rahman noted that the clinic had also started opening on Saturday mornings that same month, and suggested waiting six months before deciding whether the reminders deserved the credit.",
+      Q: [["Why does Dr Rahman want to wait before giving the reminders credit?", ["Another change at the same time could explain the drop", "She thinks text messages annoy patients", "Missed appointments actually went up", "Saturday mornings are unpopular"], "Two changes happened together, so the cause isn’t clear yet.", 4],
+        ["Which finding would best support crediting the reminders?", ["A similar clinic added reminders without changing its hours and saw the same drop", "Patients said they liked Saturday mornings", "The clinic hired more doctors", "Missed appointments rose in winter"], "It isolates the reminders by removing the other change.", 5]] },
     { p: "Cramming the night before a test can work for the next morning, but most of what you learn fades within days. Spreading the same study time across several short sessions — and testing yourself in each one — builds memories that last for weeks or months. That is why many top students start revising early, even if each session is short.",
       Q: [["What is the main idea of the passage?", ["Spacing out study and testing yourself helps you remember for longer", "Cramming is the best way to pass a test", "Top students study for longer each night", "Tests should be held in the morning"], "Every sentence builds towards spacing and self-testing.", 1],
         ["According to the passage, why do many top students start revising early?", ["So they can spread study across several short sessions", "Because they have more free time", "Because cramming doesn’t work at all", "So they can study for longer each day"], "Starting early lets them space out short sessions. The passage says cramming works briefly, so ‘doesn’t work at all’ is too strong.", 3]] },
@@ -154,6 +192,12 @@
     ["The policy had an <b>unintended</b> consequence: longer waiting times.", ["Not planned", "Deliberate", "Welcome", "Temporary"], 3],
     ["His symptoms were <b>intermittent</b>, coming and going over several weeks.", ["Stopping and starting", "Constant", "Getting steadily worse", "Imagined"], 3],
     ["The scientist was <b>sceptical</b> of the dramatic claim until she saw the data.", ["Doubtful", "Excited", "Certain", "Angry"], 3],
+    ["The scan results were <b>equivocal</b>, so the doctor ordered another test.", ["Unclear and open to more than one reading", "Clearly normal", "Very serious", "Expensive"], 4],
+    ["Rest and fluids should <b>ameliorate</b> the symptoms.", ["Make better", "Make worse", "Hide", "Measure"], 4],
+    ["Smoking can <b>exacerbate</b> asthma.", ["Make worse", "Cure", "Prevent", "Explain"], 4],
+    ["This medicine is <b>contraindicated</b> for people with kidney disease.", ["Should not be used", "Strongly recommended", "Free of charge", "Only tested on"], 5],
+    ["Misinformation can be <b>pernicious</b>, doing harm slowly and quietly.", ["Harmful in a gradual, hidden way", "Helpful", "Short-lived", "Obvious"], 5],
+    ["The surgeon gave a guarded <b>prognosis</b>.", ["Forecast of how the illness will go", "Description of the operation", "Bill for the treatment", "Name of the disease"], 5],
   ];
   const ARG = [
     ["Which of these is a fact rather than an opinion?", ["The school day starts at 8:30 am.", "School starts far too early.", "Maths is the most interesting subject.", "Blue uniforms look best."], "A fact can be checked. The others are judgements.", 1],
@@ -166,6 +210,12 @@
     ["‘Cities with more hospitals have more deaths each year, so hospitals must be dangerous.’ What is the main flaw?", ["Bigger cities have more people, so they have both more hospitals and more deaths", "Hospitals are expensive to build", "Some deaths happen at home", "The writer doesn’t name a city"], "A third factor (population) explains the link. Correlation isn’t causation.", 3],
     ["‘Every Year 9 student at the camp did the night hike. Lena didn’t do the night hike.’ What must be true?", ["Lena was not a Year 9 student at the camp", "Lena was sick", "Lena is in Year 10", "Nobody else missed the hike"], "If she had been a Year 9 student at the camp, she would have done the hike.", 3],
     ["An advert says ‘9 out of 10 athletes prefer our sports drink.’ Which question best tests this claim?", ["How many athletes were asked, and how were they chosen?", "What colour is the drink?", "Is the drink cold?", "Which sport is the most popular?"], "Ten hand-picked athletes would tell you very little.", 3],
+    ["‘You need a ticket to get into the concert. Sam got in.’ What must be true?", ["Sam had a ticket", "Sam bought the ticket himself", "Everyone with a ticket got in", "Sam enjoyed the concert"], "A ticket is necessary, so anyone who got in had one.", 4],
+    ["‘This website is trustworthy because it says it is trustworthy.’ What is the flaw?", ["It uses its own claim as the proof (circular reasoning)", "It is too long", "It names a website", "It uses statistics"], "The conclusion is just repeated as the reason.", 4],
+    ["A survey of gym members finds 90% exercise weekly, so ‘90% of Australians exercise weekly’. What is the flaw?", ["The sample isn’t representative of all Australians", "90% is too high to be real", "Gyms are expensive", "It doesn’t name the gym"], "Gym members are far more likely to exercise than people in general.", 4],
+    ["‘Dr Lee’s plan for the hospital must be wrong — she isn’t even from this city.’ What is the flaw?", ["It attacks the person instead of the argument", "It uses too much evidence", "It is a fact, not an opinion", "It assumes hospitals are expensive"], "Where she lives says nothing about whether her plan is good.", 4],
+    ["‘Having a ticket is enough to get in. Mia didn’t get in.’ What follows?", ["Mia didn’t have a ticket", "Mia had a ticket", "Mia arrived late", "Nothing follows about Mia"], "If a ticket guarantees entry and she wasn’t let in, she can’t have had one.", 5],
+    ["A test for a rare condition is 99% accurate, and 1 in 10,000 people have the condition. A random person tests positive. What is most likely?", ["They probably don’t have it — false positives far outnumber true cases", "They almost certainly have it", "There is exactly a 99% chance they have it", "The test must be broken"], "Of 10,000 people, about 1 has it, but about 100 healthy people test positive by mistake.", 5],
   ];
   const VR = [
     { p: "Teenagers’ body clocks shift later during puberty, so many do not feel sleepy until around 11 pm. Health guidelines recommend that 14- to 17-year-olds sleep for eight to ten hours a night. In a study of 500 students at one school, those who slept fewer than seven hours on school nights reported lower average marks than those who slept eight hours or more. The researchers noted that the study showed a link but could not prove that short sleep caused the lower marks.",
@@ -177,6 +227,12 @@
     { p: "Honeybees are not native to Australia; they were brought here by European settlers in the 1800s. Australia has around 2,000 native bee species. Some, such as the blue-banded bee, can ‘buzz pollinate’ tomato flowers by vibrating them — something honeybees cannot do. Tomato growers in greenhouses often pollinate their flowers with hand-held vibrating tools.",
       S: [["The blue-banded bee is native to Australia.", 0, "It is given as an example of Australia’s native bees.", 1], ["Honeybees cannot pollinate tomato flowers by vibrating them.", 0, "The passage says buzz pollination is something honeybees cannot do.", 2], ["Most Australian tomatoes are grown in greenhouses.", 2, "The passage mentions greenhouse growers but not what share of tomatoes they grow.", 2], ["Honeybees were in Australia before European settlers arrived.", 1, "They were brought by European settlers.", 3]] },
   ];
+  VR.push(
+    { p: "A hospital trialled a hand-hygiene reminder system on three of its six wards for six months. Infection rates on the trial wards fell by 18%, compared with 4% on the other wards over the same period. Staff on the trial wards also received extra training at the start of the trial. The hospital board has not yet decided whether to install the system on every ward.",
+      S: [["Half of the hospital’s wards were in the trial.", 0, "Three of six wards.", 4], ["Infection rates rose on the wards without the system.", 1, "They fell by 4%.", 4], ["The reminder system caused the bigger fall in infections.", 2, "The trial wards also got extra training, so the cause can’t be separated.", 5], ["The board has decided not to install the system on every ward.", 1, "The passage says the board has not yet decided — so it hasn’t decided not to.", 5]] },
+    { p: "Most of the students who sat the optional maths competition were in Year 10. Every student who scored above 80 received a certificate. Priya, who is in Year 9, received a certificate. No student who received a certificate scored below 60.",
+      S: [["Priya scored at least 60.", 0, "No certificate holder scored below 60.", 4], ["Every Year 10 student who sat the competition received a certificate.", 2, "Nothing tells us how the Year 10 students scored.", 4], ["Priya scored above 80.", 2, "Scoring above 80 guarantees a certificate, but certificates may have gone to others too.", 5], ["Fewer than half of the students who sat the competition were in Year 9.", 0, "Most were in Year 10, so Year 9 students must be fewer than half.", 5]] },
+  );
   const TFC = ["True", "False", "Can’t tell"];
   const SYL = [
     ["All nurses at the clinic wear blue scrubs. Ana is a nurse at the clinic.", "Ana wears blue scrubs.", true, 1],
@@ -189,6 +245,12 @@
     ["All doctors at the hospital have done first-aid training. Some people who have done first-aid training are teachers.", "Some doctors at the hospital are teachers.", false, 3],
     ["Everyone who passed the test studied. Mia did not study.", "Mia did not pass the test.", true, 3],
     ["Everyone who passed the test studied. Jai studied.", "Jai passed the test.", false, 3],
+    ["No reptiles are mammals. All snakes are reptiles.", "No snakes are mammals.", true, 4],
+    ["Some nurses are not runners. All runners are early risers.", "Some nurses are not early risers.", false, 4],
+    ["All the doctors on shift are vaccinated. No one who is vaccinated was sent home. Some staff were sent home.", "Some staff who were sent home are not doctors on shift.", true, 5],
+    ["If the alarm sounds, the ward is evacuated. If the ward is evacuated, the lifts stop. The lifts did not stop.", "The alarm did not sound.", true, 5],
+    ["Only students who finished the course received a badge. Lena received a badge.", "Lena finished the course.", true, 4],
+    ["At least 70% of the team trained on Monday and at least 40% trained on Tuesday.", "At least one person trained on both days.", true, 5],
     ["More than half the students at camp went kayaking. More than half the students at camp went hiking.", "At least one student went both kayaking and hiking.", true, 3],
   ];
   const AP = ["Very appropriate", "Appropriate, but not ideal", "Inappropriate, but not awful", "Very inappropriate"];
@@ -200,6 +262,8 @@
     photo: "Zoe, a medical student, sees another student photograph a patient’s X-ray with the patient’s name visible, saying he’ll post it online.",
     bp: "During a busy shift, a nurse asks Ben, a medical student, to take a patient’s blood pressure. Ben has learned how in class but has never done it on a real patient.",
     ref: "Mia realises that part of the assignment she handed in yesterday was copied from a website and she forgot to reference it.",
+    hands: "Maya, a medical student, notices that a senior doctor she admires didn’t clean their hands between two patients.",
+    dose: "Leo, a medical student, notices that his friend — a junior doctor — has written a medicine dose in a patient’s notes that is ten times too high.",
   };
   const SJT = [
     ["lab", "AP", "Lily quietly points out the mistake to Tom and suggests they measure it again together.", 0, "Fixes the results straight away and respects Tom as a teammate.", 1],
@@ -217,6 +281,11 @@
     ["ref", "IM", "Whether the teacher is likely to notice.", 3, "Doing the right thing shouldn’t depend on being caught.", 2],
     ["late", "IM", "That the team may be waiting for him before they start.", 0, "His lateness affects other people’s time and the patients.", 2],
     ["bp", "IM", "The patient’s safety.", 0, "Patient safety always comes first.", 1],
+    ["hands", "IM", "The risk of infection to the next patient.", 0, "Hand hygiene exists to protect patients from infection.", 4],
+    ["hands", "IM", "That the doctor is very senior.", 2, "Seniority affects how tactfully she raises it, not whether she raises it.", 5],
+    ["hands", "AP", "Maya politely offers the doctor the hand gel and mentions the next patient.", 0, "Tactful, immediate and protects the patient.", 4],
+    ["dose", "AP", "Leo tells his friend straight away so the dose can be corrected before it is given.", 0, "Fast, honest and protects the patient.", 4],
+    ["dose", "AP", "Leo changes the dose in the notes himself without telling anyone.", 3, "A student must not alter prescriptions, and nobody would know it changed — unsafe and dishonest.", 5],
   ];
 
   /* ---------------- generators ---------------- */
@@ -237,7 +306,12 @@
   }
   const NAMES = ["Ari", "Bea", "Cal", "Dev", "Eli", "Fay", "Gus", "Hana", "Isla", "Jai", "Kim", "Leo"];
   function gDM(l) {
-    const k = P(l === 1 ? ["syl", "venn", "prob"] : l === 2 ? ["syl", "venn", "prob", "order"] : ["syl", "venn3", "prob", "order"]);
+    const k = P(l === 1 ? ["syl", "venn", "prob"] : l === 2 ? ["syl", "venn", "prob", "order"] : l === 3 ? ["syl", "venn3", "prob", "order"] : l === 4 ? ["syl", "venn3", "cond", "order"] : ["syl", "cond", "order", "venn3"]);
+    if (k === "cond") {
+      const r = R(3, 6), o = R(3, 7), T = r + o, num = r * (r - 1), den = T * (T - 1) - o * (o - 1), right = frac(num, den);
+      return { ...mcFrom(right, [frac(r * (r - 1), T * (T - 1)), frac(r, T), frac(r - 1, T - 1), frac(num, den + r), frac(r * r, T * T)]), q: `A box has ${r} red and ${o} blue counters. Two are taken without replacement. Given that at least one is red, what is the probability both are red?`,
+        hint: "Count ordered pairs: both red ÷ (all pairs − pairs with no red).", steps: [`Both red: ${r} × ${r - 1} = ${num}`, `At least one red: ${T} × ${T - 1} − ${o} × ${o - 1} = ${den}`, `P = ${num}/${den} = ${right}`], d: l };
+    }
     if (k === "syl") { const [pr, c, yes] = P(atLevel(SYL, l, (x) => x[3])); return { type: "mc", passage: pr, q: `<span class="qlabel">Does this conclusion follow?</span>${c}`, opts: ["Yes", "No"], a: yes ? 0 : 1, hint: "It only follows if it MUST be true from the facts given.", steps: [yes ? "Yes — given the facts, it has to be true." : "No — it could be true, but the facts don’t force it."], d: l, keep: true }; }
     if (k === "venn" || k === "venn3") {
       const N = R(24, 40), both = R(2, 8), a = R(both + 3, Math.floor(N / 2) + 2), b = R(both + 2, N - a + both - 2), neither = N - (a + b - both);
@@ -252,9 +326,9 @@
       if (l === 2) { const right = frac(r * r, T * T); return { ...mcFrom(right, [frac(2 * r, T * 2 + 1), frac(r * (r - 1), T * (T - 1)), frac(r, T), frac(r * r, T * T + 1), frac(r, T * T), frac(r + r, T * T)]), q: `A bag holds ${r} red, ${bl} blue and ${g} green counters. One is taken, put back, then another is taken. What is the probability both are red?`, hint: "Put back means the second draw is the same as the first. Multiply.", steps: [`P(red) = ${r}/${T} each time.`, `Both = ${r}/${T} × ${r}/${T} = ${right}.`], d: 2 }; }
       const right = frac(r * (r - 1), T * (T - 1)); return { ...mcFrom(right, [frac(r * r, T * T), frac(r * (r - 1), T * T), frac(r - 1, T - 1), frac(r, T), frac(r - 1, T * (T - 1)), frac(r * r, T * (T - 1))]), q: `A bag holds ${r} red, ${bl} blue and ${g} green counters. Two are taken without putting the first back. What is the probability both are red?`, hint: "After the first red, there is one less red and one less counter.", steps: [`First red: ${r}/${T}. Second red: ${r - 1}/${T - 1}.`, `Both = ${r}/${T} × ${r - 1}/${T - 1} = ${right}.`], d: 3 };
     }
-    const n = l >= 3 ? 5 : 4, ppl = shuffle(NAMES).slice(0, n), clues = [];
+    const n = l >= 5 ? 6 : l >= 3 ? 5 : 4, ppl = shuffle(NAMES).slice(0, n), clues = [];
     for (let i = 0; i < n - 1; i++) clues.push(Math.random() < 0.5 ? `${ppl[i]} is taller than ${ppl[i + 1]}.` : `${ppl[i + 1]} is shorter than ${ppl[i]}.`);
-    const pos = R(1, n - 2), word = ["", "second tallest", "third tallest", "fourth tallest"][pos];
+    const pos = R(1, n - 2), word = ["", "second tallest", "third tallest", "fourth tallest", "fifth tallest"][pos];
     const opts = shuffle(ppl);
     return { type: "mc", passage: shuffle(clues).join(" "), q: `Who is the ${word}?`, opts, a: opts.indexOf(ppl[pos]), hint: "Write the names in a line from tallest to shortest and place each clue.", steps: [`Tallest to shortest: ${ppl.join(" → ")}.`, `The ${word} is ${ppl[pos]}.`], d: l, keep: true };
   }
@@ -268,6 +342,12 @@
       while (Math.abs(Math.abs(((A[j] - A[i]) / A[i]) * 1000) % 1 - 0.5) < 1e-6) A[j]++;
       const table = { cap: "Patients seen at two clinics in one week", head: ["", ...DAYS], rows: [["Northside", ...A], ["Riverside", ...B]] };
       const opts = [];
+      if (l === 4) { const tot = A.reduce((x, y) => x + y, 0), d0 = R(0, 4), v = (A[d0] / tot) * 100, right = fmtN(v, 1) + "%"; if (Math.abs(v * 10 % 1 - 0.5) < 1e-6) return gQR(l);
+        return { ...mcFrom(right, [fmtN((B[d0] / tot) * 100, 1) + "%", fmtN((A[d0] / (tot + B.reduce((x, y) => x + y, 0))) * 100, 1) + "%", fmtN(v + 5, 1) + "%", fmtN(100 / 5, 1) + "%"], { n: 5 }), q: `What percentage of Northside’s patients for the week came on ${DAYS[d0]}? (1 decimal place)`, table, calc: true, hint: "That day ÷ the week’s total × 100.", steps: [`Week total = ${tot}`, `${A[d0]} ÷ ${tot} × 100 = ${right}`], d: 4 }; }
+      if (l === 5) { const tA = A.reduce((x, y) => x + y, 0), tB = B.reduce((x, y) => x + y, 0), up = P([8, 10, 12, 15]), dn = P([5, 10, 20]), nA = tA * (1 + up / 100), nB = tB * (1 - dn / 100), diff = nA - nB;
+        if (Math.abs(Math.abs(diff) % 1 - 0.5) < 1e-6) return gQR(l); const right = String(Math.round(diff));
+        return { ...mcFrom(right, [String(Math.round(tA - tB)), String(Math.round(tA * (1 + up / 100) - tB)), String(Math.round(nA + nB)), String(Math.round(diff) + 10)], { n: 5 }), q: `Next week Northside expects ${up}% more patients than this week and Riverside ${dn}% fewer. How many more patients will Northside see than Riverside next week? (nearest whole number; negative if fewer)`, table, calc: true,
+          hint: "Find each clinic’s weekly total, apply its change, then subtract.", steps: [`Northside: ${tA} × ${N2(1 + up / 100)} = ${fmtN(nA, 2)}`, `Riverside: ${tB} × ${N2(1 - dn / 100)} = ${fmtN(nB, 2)}`, `Difference ≈ ${right}`], d: 5 }; }
       if (l === 1) { const tot = A.reduce((x, y) => x + y, 0); return { ...mcFrom(String(tot), [tot + 10, tot - A[0], tot + B[0], tot - 5].map(String), { n: 5 }), q: "How many patients did Northside see in the whole week?", table, calc: true, hint: "Add the five Northside numbers.", steps: [`${A.join(" + ")} = ${tot}.`], d: 1 }; }
       if (l === 2) { const ch = ((A[j] - A[i]) / A[i]) * 100, right = fmtN(ch, 1) + "%"; return { ...mcFrom(right, [fmtN(((A[j] - A[i]) / A[j]) * 100, 1) + "%", fmtN(Math.abs(ch) + 5, 1) + "%", fmtN(-ch, 1) + "%", fmtN(A[j] - A[i], 1) + "%"], { n: 5 }), q: `What was the percentage change in Northside patients from ${DAYS[i]} to ${DAYS[j]}? (1 decimal place)`, table, calc: true, hint: "(new − old) ÷ old × 100.", steps: [`(${A[j]} − ${A[i]}) ÷ ${A[i]} × 100 = ${right}.`], d: 2 }; }
       const tA = A.reduce((x, y) => x + y, 0), tB = B.reduce((x, y) => x + y, 0), avg = (tA + tB) / 10, right = fmtN(avg, 1);
@@ -278,13 +358,19 @@
     const m = P(meds);
     if (l === 1) { const k = R(2, 4), right = "$" + (m[1] * k).toFixed(2); return { ...mcFrom(right, ["$" + (m[1] * (k + 1)).toFixed(2), "$" + (m[1] + k).toFixed(2), "$" + (m[1] * k + 1).toFixed(2), "$" + (m[1] * (k - 1)).toFixed(2)], { n: 5 }), q: `How much do ${k} packs of ${m[0]} cost?`, table, calc: true, hint: "Price per pack × number of packs.", steps: [`$${m[1].toFixed(2)} × ${k} = ${right}.`], d: 1 }; }
     if (l === 2) { const right = "$" + (m[1] / m[2]).toFixed(2); return { ...mcFrom(right, ["$" + (m[2] / m[1]).toFixed(2), "$" + (m[1] / m[2] + 0.05).toFixed(2), "$" + (m[1] / (m[2] / 2)).toFixed(2), "$" + (m[1] / m[2] - 0.03).toFixed(2)], { n: 5 }), q: `What is the cost per tablet of ${m[0]}, to the nearest cent?`, table, calc: true, hint: "Price ÷ number of tablets.", steps: [`$${m[1].toFixed(2)} ÷ ${m[2]} = ${right}.`], d: 2 }; }
+    if (l === 4) { const bud = P([30, 40, 50, 60]), packs = Math.floor(bud / m[1]), right = String(packs * m[2]);
+      return { ...mcFrom(right, [String((packs + 1) * m[2]), String(packs), String(Math.round((bud / m[1]) * m[2])), String((packs - 1) * m[2])], { n: 5 }), q: `With $${bud}, what is the greatest number of ${m[0]} tablets you can buy (whole packs only)?`, table, calc: true, hint: "Whole packs: divide and round down, then multiply by tablets per pack.", steps: [`$${bud} ÷ $${m[1].toFixed(2)} = ${(bud / m[1]).toFixed(2)} → ${packs} packs`, `${packs} × ${m[2]} = ${right} tablets`], d: 4 }; }
+    if (l === 5) { const mg = P([500, 250]), perDay = P([1, 1.5, 2, 3]), tabs = (perDay * 1000) / mg, days = Math.floor(m[2] / tabs), right = String(days); if (!Number.isInteger(tabs) || days < 1) return gQR(l);
+      return { ...mcFrom(right, [String(Math.ceil(m[2] / tabs)), String(m[2]), String(Math.round(m[2] / perDay)), String(days + 2)], { n: 5 }), q: `Each ${m[0]} tablet contains ${mg} mg. A patient takes ${N2(perDay)} g a day. How many full days will one pack last?`, table, calc: true, hint: "Convert grams to milligrams first: 1 g = 1000 mg.", steps: [`${N2(perDay)} g = ${perDay * 1000} mg = ${tabs} tablets a day`, `${m[2]} ÷ ${tabs} = ${(m[2] / tabs).toFixed(2)} → ${right} full days`], d: 5 }; }
     const disc = P([10, 15, 20, 25]), k = R(2, 5), right = "$" + (m[1] * k * (1 - disc / 100)).toFixed(2);
     return { ...mcFrom(right, ["$" + (m[1] * k - disc).toFixed(2), "$" + (m[1] * k * (disc / 100)).toFixed(2), "$" + (m[1] * (1 - disc / 100)).toFixed(2), "$" + (m[1] * k).toFixed(2)], { n: 5 }), q: `A customer buys ${k} packs of ${m[0]} with a ${disc}% discount. What does she pay?`, table, calc: true, hint: "Total first, then multiply by (1 − discount).", steps: [`Total = $${m[1].toFixed(2)} × ${k} = $${(m[1] * k).toFixed(2)}.`, `After ${disc}% off: × ${(1 - disc / 100).toFixed(2)} = ${right}.`], d: 3 };
   }
   const GEN = { en_infer: gInfer, en_vocab: gVocab, en_arg: gArg, ucat_vr: gVR, ucat_dm: gDM, ucat_qr: gQR, ucat_sjt: gSJT, sci_gene: (l) => gSci("sci_gene", l), sci_method: (l) => gSci("sci_method", l) };
-  function gen(id, l) { return GEN[id](Math.max(1, Math.min(3, l || 1))); }
+  function gen(id, l) { return GEN[id](Math.max(1, Math.min(5, l || 1))); }
+  const hasHard = (id) => !!SCI_HARD[id];
+  function genHard(id, l) { return { ...fromBank(P(atLevel(SCI_HARD[id], Math.max(4, Math.min(5, l)), (x) => x[3]))), hint: "Think about what is happening to particles, cells or signals — not just the name." }; }
 
   /* Banks of how many distinct items each skill has (for tests). */
   const SIZE = { en_infer: INFER.reduce((a, p) => a + p.Q.length, 0), en_vocab: VOCAB.length, en_arg: ARG.length, ucat_vr: VR.reduce((a, p) => a + p.S.length, 0), ucat_sjt: SJT.length, sci_gene: SCI_EXTRA.sci_gene.length, sci_method: SCI_EXTRA.sci_method.length };
-  window.Content = { TAGS, SKILL_TAGS, PACE, TARGETS, COURSES, SKILLS, SCI_EX, MIN, gen, has: (id) => !!GEN[id], SIZE, _banks: { INFER, VOCAB, ARG, VR, SYL, SJT, SCI_EXTRA } };
+  window.Content = { TAGS, SKILL_TAGS, PACE, TARGETS, COURSES, SKILLS, SCI_EX, MIN, gen, has: (id) => !!GEN[id], hasHard, genHard, SIZE, _banks: { INFER, VOCAB, ARG, VR, SYL, SJT, SCI_EXTRA } };
 })();
