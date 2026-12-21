@@ -103,6 +103,19 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .bmini{background:#0d1033;border-radius:12px;padding:6px}.lnk{color:var(--acc);font-weight:800}b.up{color:var(--ok)}
 @media(max-width:520px){.bcard{grid-template-columns:110px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.brainsvg .pulse{display:none}.brainsvg .spark{animation:none}}
+
+.stage{position:relative;margin:14px -4px 6px;border-radius:18px;overflow:hidden;background:#05071a}
+#bCanvas{display:block;width:100%;height:620px}
+@media(max-width:700px){#bCanvas{height:440px}}
+.ctrls{position:absolute;bottom:12px;right:12px;display:grid;gap:6px}.ctrls button{width:38px;height:38px;min-height:38px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe3ff;font-size:20px;font-weight:700;border:1px solid rgba(255,255,255,.12)}.ctrls button:hover{background:rgba(255,255,255,.16)}
+.hint{position:absolute;left:14px;bottom:12px;right:70px;margin:0!important;font-size:12.5px;color:#8189c4!important;pointer-events:none}
+.ninfo{position:absolute;top:12px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 50px);overflow:auto;background:rgba(10,13,42,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;color:#e8eaff}
+.ninfo h3{color:#fff;font-size:19px;margin:2px 0 8px}.ninfo .rg{font-weight:800;font-size:13px;margin:0!important}.ninfo p{color:#c3c8ef!important;margin:6px 0!important}.ninfo ul{margin:6px 0;padding-left:18px;font-size:14px;color:#8a91c8}.ninfo li.on{color:#dfe5ff}.ninfo li.on::marker{color:#5ef0b4}
+.ninfo .x{position:absolute;top:6px;right:8px;min-height:30px;width:30px;color:#aab0e0;font-size:20px}
+.legend .lv{width:12px;height:12px;border-radius:50%}.lv0{border:1.5px solid #7882d2}.lv1{background:#5a6dff;box-shadow:0 0 6px #5a6dff}.lv2{background:#7f9bff;box-shadow:0 0 8px #7f9bff}.lv3{background:#a9c8ff;box-shadow:0 0 10px #a9c8ff}.lv4{background:#fff;box-shadow:0 0 12px #c9dcff}
+.thennow canvas{display:block;width:100%;height:280px;border-radius:12px}
+@media(max-width:700px){.thennow canvas{height:170px}}
+canvas.bmini{display:block;width:100%;height:150px;border-radius:12px;background:#05071a;padding:0}
 @media print{.side,.noprint{display:none!important}.shell{display:block}main{padding:0}.panel{break-inside:avoid}}
 @media(prefers-reduced-motion:no-preference){.bar i,.seg i{transition:width .5s}}
 </style>
@@ -114,6 +127,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="brain3d.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -213,21 +227,6 @@ function brainLevels(X,t){
 }
 function brainStats(lv){const G=brainGraph(),act=lv.filter(v=>v>0).length,strong=lv.filter(v=>v>=3).length;let formed=0,firm=0;G.edges.forEach(e=>{const a=lv[e.a],b=lv[e.b];if(a>0&&b>0)formed++;if(a>=3&&b>=3)firm++});return{act,strong,formed,firm,total:G.nodes.length,edges:G.edges.length}}
 const NCOL=["#323a74","#4f67ff","#6f9bff","#8fd8ff","#ffffff"];
-function brainSVG(lv,opts={}){
- const G=brainGraph(),mini=!!opts.mini,id=opts.id||"bm";
- const hemi=h=>`<ellipse cx="${h.x}" cy="${h.y}" rx="${h.rx}" ry="${h.ry}" fill="url(#${id}g)" stroke="#2d3570" stroke-width="2"/>`;
- // gyri: soft curved folds inside each hemisphere, drawn once
- const folds=[[-1,1],[1,1]].map(([s])=>{const h=s<0?BR.L:BR.R,out=[];for(let i=0;i<7;i++){const y=h.y-h.ry*0.78+i*h.ry*0.26,w=h.rx*(0.55+0.3*Math.sin(i*1.3));const x0=h.x-w*0.9*s,x1=h.x+w*0.6*s;out.push(`<path d="M${x0},${y} C${x0+(x1-x0)*0.3},${y-26} ${x0+(x1-x0)*0.7},${y+26} ${x1},${y}" fill="none" stroke="#252c5e" stroke-width="3" stroke-linecap="round"/>`)}return out.join("")}).join("");
- const ed=G.edges.map((e,i)=>{const A=G.nodes[e.a],B=G.nodes[e.b],a=lv[e.a],b=lv[e.b],mx=(A.x+B.x)/2+(A.y-B.y)*0.12,my=(A.y+B.y)/2+(B.x-A.x)*0.12,d=`M${A.x.toFixed(1)},${A.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)}`;
-  if(!(a>0&&b>0))return`<path d="${d}" class="e0" />`;
-  const s=Math.min(a,b),w=(1+s*0.9).toFixed(1),op=(0.28+s*0.17).toFixed(2);
-  return`<path d="${d}" class="e1${e.kind==="x"?" ex":""}" stroke-width="${w}" opacity="${op}"/>${s>=3&&!mini?`<path d="${d}" class="pulse" style="animation-delay:${(i*0.37)%3}s;animation-duration:${2.2+(i%5)*0.35}s"/>`:""}`}).join("");
- const nd=G.nodes.map((n,i)=>{const v=lv[i],r=(mini?4:6)+v*(mini?1.6:2.6),c=NCOL[v];return`<g class="nd" data-i="${i}">${v>=2?`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(r*2.4).toFixed(1)}" fill="${CLUSTER[n.cl].col}" opacity="${0.1+v*0.05}" filter="url(#${id}b)"/>`:""}<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" stroke="${v?CLUSTER[n.cl].col:"#3e4785"}" stroke-width="${v?2:1.5}"${v===4&&!mini?` class="spark"`:""}><title>${esc(n.label)} — ${esc(n.cl==="brain"?(v?"playing, level "+Math.max(1,v-1):"not played yet"):MN[v])}</title></circle></g>`}).join("");
- const lab=mini?"":Object.entries(CLUSTER).map(([k,C])=>`<text x="${C.x}" y="${k==="ucat"?C.y-C.r-16:k==="maths"||k==="science"?C.y-C.r-14:C.y+C.r+28}" class="cl" fill="${C.col}">${esc(C.t)}</text>`).join("");
- return`<svg viewBox="0 0 ${BR.W} ${BR.H}" class="brainsvg${mini?" mini":""}" role="img" aria-label="${esc(opts.label||"Brain map of her learning")}"><defs><radialGradient id="${id}g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2150"/><stop offset="1" stop-color="#11153a"/></radialGradient><filter id="${id}b" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-  ${hemi(BR.L)}${hemi(BR.R)}${folds}<path d="M360,58 C352,200 368,440 360,600" stroke="#0b0e2a" stroke-width="6" fill="none"/>
-  <g class="edges">${ed}</g><g class="nodes">${nd}</g>${lab}<text x="360" y="30" class="front">front</text></svg>`;
-}
 function brainPrep(X){
  const G=brainGraph(),byNode={};let trackMs=Infinity;
  X.ev.forEach(e=>{if(e.kind==="day_summary")return;const t=new Date(e.at).getTime();trackMs=Math.min(trackMs,t);if((e.kind==="answer"||e.kind==="game")&&e.skill&&G.idx[e.skill]!=null)(byNode[e.skill]=byNode[e.skill]||[]).push(t)});
@@ -237,33 +236,59 @@ function brainPrep(X){
  X.byNode=byNode;X.trackMs=isFinite(trackMs)?trackMs:Date.now();X.firstMs=Math.min(firstMs,X.trackMs);X.firstDay=new Date(X.firstMs);
  return X;
 }
+/* ---------- 3D brain views (brain3d.js) ---------- */
+const B3={colors:{maths:"#6d8dff",science:"#34e0b8",english:"#ffa261",brain:"#ff6fa5",ucat:"#b78cff"},
+ anchors:{maths:[-0.34,0.32,0.42,0.27],science:[0.34,0.3,0.4,0.24],english:[-0.42,-0.14,0.1,0.2],brain:[0.32,0.18,-0.46,0.24],ucat:[0,0.26,-0.04,0.16]},
+ regionName:{maths:"Maths",science:"Science",english:"English & Reasoning",brain:"Brain games",ucat:"UCAT"}};
+let BUI=null,MINIS=[];
+function killBrains(){if(BUI&&BUI.inst)BUI.inst.destroy();MINIS.forEach(m=>m.destroy());MINIS=[];BUI=null}
+function mountMini(id,lv){const cv=$(id);if(!cv||!window.Brain3D)return;const G=brainGraph();MINIS.push(Brain3D.mount(cv,{nodes:G.nodes,edges:G.edges,levels:lv,...B3,mini:true}))}
 function brainCard(X){brainPrep(X);const lv=brainLevels(X,Date.now()),s=brainStats(lv),wk=brainStats(brainLevels(X,Date.now()-7*864e5));
- return`<button class="panel bcard" data-go="brain"><div class="bmini">${brainSVG(lv,{mini:true,id:"bc",label:"Brain map preview"})}</div><div><h2>Brain map</h2><p class="muted">${s.formed} learning pathways formed${s.formed>wk.formed?`, <b class="up">+${s.formed-wk.formed} this week</b>`:""}. ${s.act} of ${s.total} skills switched on.</p><span class="lnk">Open the brain map ›</span></div></button>`}
+ return`<button class="panel bcard" data-go="brain"><canvas class="bmini" id="bcMini" aria-label="Brain map preview"></canvas><div><h2>Brain map</h2><p class="muted">${s.formed} learning pathways formed${s.formed>wk.formed?`, <b class="up">+${s.formed-wk.formed} this week</b>`:""}. ${s.act} of ${s.total} skills switched on.</p><span class="lnk">Explore her brain in 3D ›</span></div></button>`}
+function statsHTML(sN,wk){return`<div><b>${sN.formed}</b><span>pathways formed</span></div><div><b>${sN.firm}</b><span>strong pathways</span></div><div><b>${sN.act}/${sN.total}</b><span>skills switched on</span></div><div><b class="${sN.formed>wk.formed?"up":""}">${sN.formed>wk.formed?"+"+(sN.formed-wk.formed):"0"}</b><span>new this week</span></div>`}
 function brainV(X){
  brainPrep(X);const now=Date.now(),lvNow=brainLevels(X,now),lv0=brainLevels(X,X.firstMs),sN=brainStats(lvNow),s0=brainStats(lv0),wk=brainStats(brainLevels(X,now-7*864e5));
  const ans=X.answers.length,legacyQ=Object.values(X.S.log||{}).reduce((a,d)=>a+(+d.q||0)+(+d.m||0),0),qTotal=Math.max(ans,legacyQ),bs=GM.stats(X.S.games||{}),bscore=Math.round(Object.values(bs).reduce((a,b)=>a+b,0)/GM.LIST.length);
  const fmtDay=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),days=Math.max(1,Math.round((now-X.firstMs)/864e5));
  const row=(l,a,b)=>`<div class="cmp"><span>${l}</span><b>${a}</b><i>→</i><b class="now">${b}</b></div>`;
- return`<section class="bhero panel dark"><div class="bhead"><div><h2>Her learning, mapped like a brain</h2><p>Each dot is a skill. Lines are pathways between related skills — they switch on when she has started both, and glow and pulse once both are strong.</p></div>
-  <div class="bstats"><div><b>${sN.formed}</b><span>pathways formed</span></div><div><b>${sN.firm}</b><span>strong pathways</span></div><div><b>${sN.act}/${sN.total}</b><span>skills switched on</span></div><div><b class="${sN.formed>wk.formed?"up":""}">${sN.formed>wk.formed?"+"+(sN.formed-wk.formed):"0"}</b><span>new this week</span></div></div></div>
-  <div class="bwrap" id="bWrap">${brainSVG(lvNow,{id:"bm"})}</div>
-  <div class="replay"><button class="btn" id="bPlay" aria-label="Replay her growth">▶ Replay her growth</button><input type="range" id="bT" min="0" max="100" value="100" aria-label="Point in time"><span id="bWhen" class="when">Today</span></div>
-  <div class="legend dk">${MN.map((m,i)=>`<span><i style="background:${NCOL[i]};border:1.5px solid #5b6cff"></i>${m}</span>`).join("")}<span><i class="pl"></i>Strong, active pathway</span></div>
-  <p class="note">This is a picture of the skills she has built in the app, not a brain scan. Practising a skill really does strengthen the brain’s connections for it — that’s why spaced, regular practice works.</p></section>
+ return`<section class="bhero panel dark"><div class="bhead"><div><h2>Her learning, mapped like a brain</h2><p>Every glowing neuron is a skill. Pathways connect related skills — they switch on when she has started both, then thicken and fire signals as both get strong. Connected skills drift closer as their pathway grows.</p></div><div class="bstats" id="bStats">${statsHTML(sN,wk)}</div></div>
+  <div class="stage"><canvas id="bCanvas" aria-label="Interactive 3D brain map. ${sN.act} of ${sN.total} skills switched on and ${sN.formed} pathways formed."></canvas>
+   <div class="ctrls"><button id="bZin" aria-label="Zoom in">+</button><button id="bZout" aria-label="Zoom out">−</button><button id="bReset" aria-label="Reset view">⟲</button></div>
+   <p class="hint">Drag to rotate · scroll or pinch to zoom · drag a neuron · tap one for details</p>
+   <aside class="ninfo" id="bInfo" hidden></aside></div>
+  <div class="replay"><button class="btn" id="bPlay">▶ Replay her growth</button><input type="range" id="bT" min="0" max="100" value="100" step="0.5" aria-label="Point in time"><span id="bWhen" class="when">Today</span></div>
+  <div class="legend dk">${MN.map((m,i)=>`<span><i class="lv lv${i}"></i>${m}</span>`).join("")}<span><i class="pl"></i>Pathway firing</span></div>
+  <p class="note">A picture of the skills she has built in the app, not a brain scan. Practising a skill really does strengthen the brain’s connections for it, which is why short, regular practice works.</p></section>
  <section class="panel"><h2>Where she started → where she is now</h2><p class="muted">Her first day in the app (${fmtDay(X.firstDay)}) compared with today, ${days} day${days===1?"":"s"} later.</p>
-  <div class="thennow"><figure><figcaption>Day one</figcaption>${brainSVG(lv0,{mini:true,id:"b0",label:"Her brain map on day one"})}</figure><div class="arrow" aria-hidden="true">→</div><figure><figcaption>Today</figcaption>${brainSVG(lvNow,{mini:true,id:"b1",label:"Her brain map today"})}</figure></div>
+  <div class="thennow"><figure><figcaption>Day one</figcaption><canvas id="bThen" aria-label="Her brain map on day one"></canvas></figure><div class="arrow" aria-hidden="true">→</div><figure><figcaption>Today</figcaption><canvas id="bNow" aria-label="Her brain map today"></canvas></figure></div>
   <div class="cmps">${row("Skills switched on",s0.act,sN.act)}${row("Pathways formed",s0.formed,sN.formed)}${row("Skills at Proficient or better",s0.strong,sN.strong)}${row("Questions answered",0,qTotal)}${row("XP earned",0,X.S.xp||0)}${row("Brain-game score",0,bscore+"/100")}</div>
   <p class="small muted">Detailed history is recorded from ${fmtDay(new Date(X.trackMs))}; anything she learned before that shows from that date.</p></section>`;
 }
-function bindBrain(X){
- const sl=$("bT"),wrap=$("bWrap"),when=$("bWhen"),play=$("bPlay");if(!sl)return;
- const span=Date.now()-X.firstMs,at=v=>X.firstMs+span*v/100;let last=-1;
- const draw=v=>{const t=at(v),lv=brainLevels(X,t),k=lv.join("");if(k!==last){wrap.innerHTML=brainSVG(lv,{id:"bm"});last=k}when.textContent=v>=100?"Today":v<=0?"Day one":new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"})};
- sl.oninput=()=>draw(+sl.value);
- let raf=null;play.onclick=()=>{if(raf){cancelAnimationFrame(raf);raf=null;play.textContent="▶ Replay her growth";return}
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),dur=reduce?0:6000;play.textContent="❚❚ Pause";
-  const step=ts=>{const v=dur?Math.min(100,(ts-t0)/dur*100):100;sl.value=v;draw(v);if(v<100)raf=requestAnimationFrame(step);else{raf=null;play.textContent="▶ Replay her growth"}};raf=requestAnimationFrame(step)};
+function nodeInfo(X,i){
+ const G=brainGraph(),n=G.nodes[i],lv=brainLevels(X,Date.now()),m=X.mast[n.id],g=(D.games||[]).find(x=>x.game===n.id),course=(CT.COURSES.find(c=>c.id===n.cl)||{t:B3.regionName[n.cl]}).t;
+ const nb=G.edges.filter(e=>e.a===i||e.b===i).map(e=>e.a===i?e.b:e.a),on=nb.filter(j=>lv[j]>0&&lv[i]>0);
+ const tags=(CT.SKILL_TAGS[n.id]||[]).map(t=>CT.TAGS[t]&&CT.TAGS[t].t).filter((t,k,a)=>t&&a.indexOf(t)===k);
+ return`<button class="x" id="bX" aria-label="Close">×</button><p class="rg" style="color:${B3.colors[n.cl]}">${esc(course)}</p><h3>${esc(n.label)}</h3>
+ <p><span class="chip m${lv[i]}">${n.cl==="brain"?(g&&g.plays?"Level "+g.level:"Not played yet"):MN[lv[i]]}</span></p>
+ ${m&&m.total?`<p class="small">${m.correct} of ${m.total} right (${Math.round(m.correct/m.total*100)}%)${m.last_practised?" · last practised "+new Date(m.last_practised).toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""}</p>`:g&&g.plays?`<p class="small">Best ${g.best} · ${g.plays} plays</p>`:`<p class="small muted">Not practised yet</p>`}
+ <p class="small"><b>${on.length} of ${nb.length} pathways formed</b></p><ul>${nb.map(j=>`<li class="${lv[j]>0&&lv[i]>0?"on":""}">${esc(G.nodes[j].label)}</li>`).join("")}</ul>
+ ${tags.length?`<p class="small muted">Feeds: ${tags.map(esc).join(", ")}</p>`:""}`;
 }
+function bindBrain(X){
+ const G=brainGraph(),cv=$("bCanvas");if(!cv||!window.Brain3D)return;
+ const info=$("bInfo"),show=i=>{if(i<0){info.hidden=true;return}info.innerHTML=nodeInfo(X,i);info.hidden=false;$("bX").onclick=()=>{BUI.inst.select(-1);info.hidden=true}};
+ const inst=Brain3D.mount(cv,{nodes:G.nodes,edges:G.edges,levels:brainLevels(X,Date.now()),...B3,onSelect:show});
+ BUI={inst,kid:kid.id,X};
+ $("bZin").onclick=()=>inst.zoomBy(1.2);$("bZout").onclick=()=>inst.zoomBy(1/1.2);$("bReset").onclick=()=>{inst.reset();info.hidden=true};
+ mountMini("bThen",brainLevels(X,X.firstMs));mountMini("bNow",brainLevels(X,Date.now()));
+ const sl=$("bT"),when=$("bWhen"),play=$("bPlay"),span=Date.now()-X.firstMs,at=v=>X.firstMs+span*v/100;
+ const drawAt=v=>{const lv=brainLevels(BUI.X,at(v));inst.setLevels(lv);$("bStats").innerHTML=statsHTML(brainStats(lv),brainStats(brainLevels(BUI.X,at(v)-7*864e5)));when.textContent=v>=100?"Today":v<=0?"Day one":new Date(at(v)).toLocaleDateString("en-AU",{day:"numeric",month:"short"})};
+ sl.oninput=()=>drawAt(+sl.value);
+ let raf=null;play.onclick=()=>{if(raf){cancelAnimationFrame(raf);raf=null;play.textContent="▶ Replay her growth";return}
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),dur=reduce?0:9000;play.textContent="❚❚ Pause";
+  const step=ts=>{const v=dur?Math.min(100,(ts-t0)/dur*100):100;sl.value=v;drawAt(v);if(v<100)raf=requestAnimationFrame(step);else{raf=null;play.textContent="▶ Replay her growth"}};raf=requestAnimationFrame(step)};
+}
+function updateBrain(X){brainPrep(X);BUI.X=X;if(+$("bT").value>=100){const lv=brainLevels(X,Date.now());BUI.inst.setLevels(lv);$("bStats").innerHTML=statsHTML(brainStats(lv),brainStats(brainLevels(X,Date.now()-7*864e5)))}const l=$("live");if(l)l.innerHTML=`<i></i>Updated ${ago(loadedAt)}`}
 
 /* ---------- views ---------- */
 function kpi(v,l,delta){return`<div class="panel kpi"><b>${v}</b><span>${l}</span>${delta?`<div class="d${/^−|^-/.test(delta)?" neg":""}">${esc(delta)}</div>`:""}</div>`}
@@ -359,11 +384,14 @@ function render(){
  if(!kid){frame(`<div class="empty"><h2>Waiting for Harshi to join</h2><p>Go to <b>Settings</b> for the family code and the link that sets up her phone.</p></div>`+(tab==="set"?setV():""));bindSet();return}
  if(!D){frame(`<p class="muted">Loading her progress…</p>`);return}
  const X=derive();
+ if(tab==="brain"&&BUI&&BUI.kid===kid.id&&$("bCanvas")){updateBrain(X);return}
+ killBrains();
  frame(({over:overview,brain:brainV,courses:coursesV,ready:readyV,skills:skillsV,act:actV,chat:chatV,road:roadV,set:setV})[tab](X));
  if($("copyC"))$("copyC").onclick=async()=>{const t=summaryText(X);try{await navigator.clipboard.writeText(t);$("copyC").textContent="Copied — paste it to Claude"}catch(e){prompt("Copy this:",t)}};
  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{skFilter=b.dataset.f;render()});
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;history.replaceState(null,"","#"+tab);render();window.scrollTo({top:0})});
  if(tab==="brain")bindBrain(X);
+ if(tab==="over"&&$("bcMini"))mountMini("bcMini",brainLevels(X,Date.now()));
  bindSet();
 }
 function bindSet(){
