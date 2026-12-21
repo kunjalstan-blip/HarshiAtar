@@ -79,6 +79,30 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .msgline{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14.5px}.msgline.err{background:var(--warnbg);color:var(--warn)}
 .code{font-family:Outfit,sans-serif;font-size:30px;letter-spacing:.12em;font-weight:800}
 .empty{padding:28px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:16px}
+.panel.dark{background:#0d1033;color:#e8eaff;border-color:#0d1033}
+.dark h2{color:#fff}.dark p{color:#b8bde6;margin:6px 0 0;max-width:62ch}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:flex-start}
+.bstats{display:grid;grid-template-columns:repeat(4,auto);gap:22px}.bstats b{display:block;font-family:Outfit,sans-serif;font-size:30px;color:#fff;line-height:1.1}.bstats span{font-size:13px;color:#9aa1d6;font-weight:700}.bstats b.up{color:#5ef0b4}
+@media(max-width:620px){.bstats{grid-template-columns:repeat(2,auto)}}
+.bwrap svg{width:100%;max-height:660px;display:block;margin:8px auto 4px}
+.brainsvg .e0{stroke:#3a4380;stroke-width:1;stroke-dasharray:3 5;fill:none;opacity:.5}
+.brainsvg .e1{stroke:#7fa2ff;fill:none;stroke-linecap:round}.brainsvg .ex{stroke:#c3a6ff}
+.brainsvg .pulse{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:7 600;animation:fire 2.6s linear infinite}
+@keyframes fire{from{stroke-dashoffset:607}to{stroke-dashoffset:0}}
+.brainsvg .spark{animation:twinkle 2.4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.7}}
+.brainsvg .cl{font:800 16px Outfit,sans-serif;text-anchor:middle}.brainsvg .front{fill:#5c64a3;font:700 12px "Nunito Sans",sans-serif;text-anchor:middle}
+.replay{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}.replay input[type=range]{flex:1;min-width:160px;accent-color:#7f9bff}.when{font-weight:800;color:#fff;min-width:92px}
+.legend.dk{color:#aab0e0;margin-top:14px}.legend .pl{background:linear-gradient(90deg,#7fa2ff,#fff);height:4px;width:22px;border-radius:2px}
+.note{font-size:13.5px;color:#9aa1d6!important;margin-top:14px!important}
+.thennow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px;background:#0d1033;border-radius:16px;padding:14px;margin-top:12px}
+.thennow figure{margin:0}.thennow figcaption{color:#fff;font-weight:800;text-align:center;font-family:Outfit,sans-serif;font-size:17px}.thennow .arrow{color:#7f9bff;font-size:32px;text-align:center}
+.brainsvg.mini{width:100%;display:block}
+.cmps{margin-top:14px}.cmp{display:grid;grid-template-columns:minmax(0,1fr) 70px 24px 90px;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.cmp b{font-family:Outfit,sans-serif;font-size:20px;text-align:right;color:var(--mut)}.cmp b.now{color:var(--acc)}.cmp i{color:var(--mut);text-align:center;font-style:normal}
+.bcard{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:center;width:100%;text-align:left;background:#fff;margin-top:16px;cursor:pointer}.bcard:hover{border-color:var(--acc)}
+.bmini{background:#0d1033;border-radius:12px;padding:6px}.lnk{color:var(--acc);font-weight:800}b.up{color:var(--ok)}
+@media(max-width:520px){.bcard{grid-template-columns:110px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.brainsvg .pulse{display:none}.brainsvg .spark{animation:none}}
 @media print{.side,.noprint{display:none!important}.shell{display:block}main{padding:0}.panel{break-inside:avoid}}
 @media(prefers-reduced-motion:no-preference){.bar i,.seg i{transition:width .5s}}
 </style>
@@ -97,9 +121,9 @@ const CT=window.Content,GM=window.Games,MN=["Not started","Attempted","Familiar"
 const MATHS={pct:"Percentages, doses and changes",rate:"Rates and dosage",index:"Index laws and scientific notation",alg:"Expanding and factorising",eq:"Solving equations and formulas",grad:"Gradient and straight-line graphs",trig:"Pythagoras and trigonometry",quad:"Quadratics (Year 10 preview)",exp:"Exponential growth and decay",stats:"Statistics and probability"};
 const SCIT=Object.fromEntries(GM.SCI.map(s=>[s.id,s.t]));
 const skT=id=>MATHS[id]||SCIT[id]||(CT.SKILLS[id]||{}).t||(GM.LIST.find(g=>g.id===id)||{}).t||id;
-const ICON={over:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',courses:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',ready:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',skills:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',act:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',road:'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const ICON={brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 4 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 4 3 3 0 0 1-6 1"/>',over:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',courses:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',ready:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',skills:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',act:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',road:'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
-const NAV=[["over","Overview","Home"],["courses","Courses","Courses"],["ready","Exam readiness","Ready"],["skills","Skills","Skills"],["act","Activity","Activity"],["chat","Coach chats","Chats"],["road","Road map","Road"],["set","Settings","Settings"]];
+const NAV=[["over","Overview","Home"],["brain","Brain map","Brain"],["courses","Courses","Courses"],["ready","Exam readiness","Ready"],["skills","Skills","Skills"],["act","Activity","Activity"],["chat","Coach chats","Chats"],["road","Road map","Road"],["set","Settings","Settings"]];
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const todayK=()=>dayKey(new Date());
 const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
@@ -151,6 +175,96 @@ function talkAbout(X){
  return t.slice(0,3);
 }
 
+/* ---------- Brain map: her learning laid out like a brain ---------- */
+// Top-down brain: front at the top. Left hemisphere = Maths (front) + English & Reasoning (back);
+// right hemisphere = Science (front) + Brain games (back); UCAT runs down the middle, drawing on both.
+const BR={W:720,H:640,L:{x:196,y:326,rx:166,ry:282},R:{x:524,y:326,rx:166,ry:282}};
+const CLUSTER={maths:{x:200,y:225,r:104,t:"Maths",col:"#5b8cff"},english:{x:205,y:478,r:70,t:"English & Reasoning",col:"#ff9a5c"},science:{x:518,y:228,r:92,t:"Science",col:"#3fd6b0"},brain:{x:516,y:478,r:82,t:"Brain games",col:"#ff6f9f"},ucat:{x:360,y:352,r:46,t:"UCAT",col:"#b18cff"}};
+const GAMELINK=[["words","en_vocab"],["logic","ucat_dm"],["speed","ucat_qr"],["memory","sci_cell"],["focus","ucat_vr"],["logic","stats"],["speed","pct"]];
+let BRAIN=null;
+function brainGraph(){
+ if(BRAIN)return BRAIN;
+ const nodes=[],idx={};
+ const add=(id,cl,label)=>{idx[id]=nodes.length;nodes.push({id,cl,label})};
+ CT.COURSES.forEach(c=>{const cl=c.id==="know"?null:c.id;if(!cl)return;c.units.flatMap(u=>u.l).forEach(l=>add(l,cl,skT(l)))});
+ // place each cluster's nodes on a sunflower spiral (deterministic, evenly spread)
+ Object.keys(CLUSTER).forEach(cl=>{const ns=nodes.filter(n=>n.cl===cl),C=CLUSTER[cl],g=2.39996;ns.forEach((n,i)=>{const rr=C.r*Math.sqrt((i+0.6)/ns.length);n.x=C.x+rr*Math.cos(i*g+0.7);n.y=C.y+rr*Math.sin(i*g+0.7)*0.92})});
+ const edges=[],seen=new Set(),link=(a,b,kind)=>{if(idx[a]==null||idx[b]==null||a===b)return;const k=[a,b].sort().join("|");if(seen.has(k))return;seen.add(k);edges.push({a:idx[a],b:idx[b],kind})};
+ // within a course: neighbouring lessons, plus one skip link
+ CT.COURSES.forEach(c=>{if(c.id==="know")return;const L=c.units.flatMap(u=>u.l);L.forEach((l,i)=>{if(L[i+1])link(l,L[i+1],"in");if(L[i+2]&&i%2===0)link(l,L[i+2],"in")})});
+ // across courses: skills that feed the same exam (up to 2 per skill, strongest overlap first)
+ const sk=nodes.filter(n=>n.cl!=="brain");
+ sk.forEach(n=>{const t=new Set(CT.SKILL_TAGS[n.id]||[]);sk.filter(m=>m.cl!==n.cl).map(m=>[m,(CT.SKILL_TAGS[m.id]||[]).filter(x=>t.has(x)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||(a[0].id<b[0].id?-1:1)).slice(0,2).forEach(([m])=>link(n.id,m.id,"x"))});
+ GAMELINK.forEach(([a,b])=>link(a,b,"x"));
+ return(BRAIN={nodes,edges,idx});
+}
+// Level of every node at a moment in time: final = her real mastery today; earlier frames are
+// scaled by how much of her practice on that skill had happened by then.
+function brainLevels(X,t){
+ const G=brainGraph(),now=Date.now(),first=X.firstMs,games=Object.fromEntries((D.games||[]).map(g=>[g.game,g]));
+ return G.nodes.map(n=>{
+  const actual=n.cl==="brain"?(games[n.id]&&games[n.id].plays?Math.min(4,1+games[n.id].level):0):effM(X.mast[n.id]);
+  if(t>=now-1000)return actual;if(t<=first)return 0;
+  const ev=X.byNode[n.id]||[];
+  if(!ev.length)return t>=X.trackMs?actual:0;
+  const done=ev.filter(x=>x<=t).length;if(!done)return 0;
+  return Math.max(1,Math.round(actual*done/ev.length));
+ });
+}
+function brainStats(lv){const G=brainGraph(),act=lv.filter(v=>v>0).length,strong=lv.filter(v=>v>=3).length;let formed=0,firm=0;G.edges.forEach(e=>{const a=lv[e.a],b=lv[e.b];if(a>0&&b>0)formed++;if(a>=3&&b>=3)firm++});return{act,strong,formed,firm,total:G.nodes.length,edges:G.edges.length}}
+const NCOL=["#323a74","#4f67ff","#6f9bff","#8fd8ff","#ffffff"];
+function brainSVG(lv,opts={}){
+ const G=brainGraph(),mini=!!opts.mini,id=opts.id||"bm";
+ const hemi=h=>`<ellipse cx="${h.x}" cy="${h.y}" rx="${h.rx}" ry="${h.ry}" fill="url(#${id}g)" stroke="#2d3570" stroke-width="2"/>`;
+ // gyri: soft curved folds inside each hemisphere, drawn once
+ const folds=[[-1,1],[1,1]].map(([s])=>{const h=s<0?BR.L:BR.R,out=[];for(let i=0;i<7;i++){const y=h.y-h.ry*0.78+i*h.ry*0.26,w=h.rx*(0.55+0.3*Math.sin(i*1.3));const x0=h.x-w*0.9*s,x1=h.x+w*0.6*s;out.push(`<path d="M${x0},${y} C${x0+(x1-x0)*0.3},${y-26} ${x0+(x1-x0)*0.7},${y+26} ${x1},${y}" fill="none" stroke="#252c5e" stroke-width="3" stroke-linecap="round"/>`)}return out.join("")}).join("");
+ const ed=G.edges.map((e,i)=>{const A=G.nodes[e.a],B=G.nodes[e.b],a=lv[e.a],b=lv[e.b],mx=(A.x+B.x)/2+(A.y-B.y)*0.12,my=(A.y+B.y)/2+(B.x-A.x)*0.12,d=`M${A.x.toFixed(1)},${A.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)}`;
+  if(!(a>0&&b>0))return`<path d="${d}" class="e0" />`;
+  const s=Math.min(a,b),w=(1+s*0.9).toFixed(1),op=(0.28+s*0.17).toFixed(2);
+  return`<path d="${d}" class="e1${e.kind==="x"?" ex":""}" stroke-width="${w}" opacity="${op}"/>${s>=3&&!mini?`<path d="${d}" class="pulse" style="animation-delay:${(i*0.37)%3}s;animation-duration:${2.2+(i%5)*0.35}s"/>`:""}`}).join("");
+ const nd=G.nodes.map((n,i)=>{const v=lv[i],r=(mini?4:6)+v*(mini?1.6:2.6),c=NCOL[v];return`<g class="nd" data-i="${i}">${v>=2?`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(r*2.4).toFixed(1)}" fill="${CLUSTER[n.cl].col}" opacity="${0.1+v*0.05}" filter="url(#${id}b)"/>`:""}<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" stroke="${v?CLUSTER[n.cl].col:"#3e4785"}" stroke-width="${v?2:1.5}"${v===4&&!mini?` class="spark"`:""}><title>${esc(n.label)} — ${esc(n.cl==="brain"?(v?"playing, level "+Math.max(1,v-1):"not played yet"):MN[v])}</title></circle></g>`}).join("");
+ const lab=mini?"":Object.entries(CLUSTER).map(([k,C])=>`<text x="${C.x}" y="${k==="ucat"?C.y-C.r-16:k==="maths"||k==="science"?C.y-C.r-14:C.y+C.r+28}" class="cl" fill="${C.col}">${esc(C.t)}</text>`).join("");
+ return`<svg viewBox="0 0 ${BR.W} ${BR.H}" class="brainsvg${mini?" mini":""}" role="img" aria-label="${esc(opts.label||"Brain map of her learning")}"><defs><radialGradient id="${id}g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2150"/><stop offset="1" stop-color="#11153a"/></radialGradient><filter id="${id}b" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  ${hemi(BR.L)}${hemi(BR.R)}${folds}<path d="M360,58 C352,200 368,440 360,600" stroke="#0b0e2a" stroke-width="6" fill="none"/>
+  <g class="edges">${ed}</g><g class="nodes">${nd}</g>${lab}<text x="360" y="30" class="front">front</text></svg>`;
+}
+function brainPrep(X){
+ const G=brainGraph(),byNode={};let trackMs=Infinity;
+ X.ev.forEach(e=>{if(e.kind==="day_summary")return;const t=new Date(e.at).getTime();trackMs=Math.min(trackMs,t);if((e.kind==="answer"||e.kind==="game")&&e.skill&&G.idx[e.skill]!=null)(byNode[e.skill]=byNode[e.skill]||[]).push(t)});
+ Object.values(byNode).forEach(a=>a.sort((x,y)=>x-y));
+ const logDays=Object.keys(X.S.log||{}).sort(),firstDay=[X.S.first,logDays[0]].filter(Boolean).sort()[0];
+ const firstMs=firstDay?new Date(firstDay+"T00:00").getTime():Math.min(trackMs,Date.now()-864e5);
+ X.byNode=byNode;X.trackMs=isFinite(trackMs)?trackMs:Date.now();X.firstMs=Math.min(firstMs,X.trackMs);X.firstDay=new Date(X.firstMs);
+ return X;
+}
+function brainCard(X){brainPrep(X);const lv=brainLevels(X,Date.now()),s=brainStats(lv),wk=brainStats(brainLevels(X,Date.now()-7*864e5));
+ return`<button class="panel bcard" data-go="brain"><div class="bmini">${brainSVG(lv,{mini:true,id:"bc",label:"Brain map preview"})}</div><div><h2>Brain map</h2><p class="muted">${s.formed} learning pathways formed${s.formed>wk.formed?`, <b class="up">+${s.formed-wk.formed} this week</b>`:""}. ${s.act} of ${s.total} skills switched on.</p><span class="lnk">Open the brain map ›</span></div></button>`}
+function brainV(X){
+ brainPrep(X);const now=Date.now(),lvNow=brainLevels(X,now),lv0=brainLevels(X,X.firstMs),sN=brainStats(lvNow),s0=brainStats(lv0),wk=brainStats(brainLevels(X,now-7*864e5));
+ const ans=X.answers.length,legacyQ=Object.values(X.S.log||{}).reduce((a,d)=>a+(+d.q||0)+(+d.m||0),0),qTotal=Math.max(ans,legacyQ),bs=GM.stats(X.S.games||{}),bscore=Math.round(Object.values(bs).reduce((a,b)=>a+b,0)/GM.LIST.length);
+ const fmtDay=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),days=Math.max(1,Math.round((now-X.firstMs)/864e5));
+ const row=(l,a,b)=>`<div class="cmp"><span>${l}</span><b>${a}</b><i>→</i><b class="now">${b}</b></div>`;
+ return`<section class="bhero panel dark"><div class="bhead"><div><h2>Her learning, mapped like a brain</h2><p>Each dot is a skill. Lines are pathways between related skills — they switch on when she has started both, and glow and pulse once both are strong.</p></div>
+  <div class="bstats"><div><b>${sN.formed}</b><span>pathways formed</span></div><div><b>${sN.firm}</b><span>strong pathways</span></div><div><b>${sN.act}/${sN.total}</b><span>skills switched on</span></div><div><b class="${sN.formed>wk.formed?"up":""}">${sN.formed>wk.formed?"+"+(sN.formed-wk.formed):"0"}</b><span>new this week</span></div></div></div>
+  <div class="bwrap" id="bWrap">${brainSVG(lvNow,{id:"bm"})}</div>
+  <div class="replay"><button class="btn" id="bPlay" aria-label="Replay her growth">▶ Replay her growth</button><input type="range" id="bT" min="0" max="100" value="100" aria-label="Point in time"><span id="bWhen" class="when">Today</span></div>
+  <div class="legend dk">${MN.map((m,i)=>`<span><i style="background:${NCOL[i]};border:1.5px solid #5b6cff"></i>${m}</span>`).join("")}<span><i class="pl"></i>Strong, active pathway</span></div>
+  <p class="note">This is a picture of the skills she has built in the app, not a brain scan. Practising a skill really does strengthen the brain’s connections for it — that’s why spaced, regular practice works.</p></section>
+ <section class="panel"><h2>Where she started → where she is now</h2><p class="muted">Her first day in the app (${fmtDay(X.firstDay)}) compared with today, ${days} day${days===1?"":"s"} later.</p>
+  <div class="thennow"><figure><figcaption>Day one</figcaption>${brainSVG(lv0,{mini:true,id:"b0",label:"Her brain map on day one"})}</figure><div class="arrow" aria-hidden="true">→</div><figure><figcaption>Today</figcaption>${brainSVG(lvNow,{mini:true,id:"b1",label:"Her brain map today"})}</figure></div>
+  <div class="cmps">${row("Skills switched on",s0.act,sN.act)}${row("Pathways formed",s0.formed,sN.formed)}${row("Skills at Proficient or better",s0.strong,sN.strong)}${row("Questions answered",0,qTotal)}${row("XP earned",0,X.S.xp||0)}${row("Brain-game score",0,bscore+"/100")}</div>
+  <p class="small muted">Detailed history is recorded from ${fmtDay(new Date(X.trackMs))}; anything she learned before that shows from that date.</p></section>`;
+}
+function bindBrain(X){
+ const sl=$("bT"),wrap=$("bWrap"),when=$("bWhen"),play=$("bPlay");if(!sl)return;
+ const span=Date.now()-X.firstMs,at=v=>X.firstMs+span*v/100;let last=-1;
+ const draw=v=>{const t=at(v),lv=brainLevels(X,t),k=lv.join("");if(k!==last){wrap.innerHTML=brainSVG(lv,{id:"bm"});last=k}when.textContent=v>=100?"Today":v<=0?"Day one":new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"})};
+ sl.oninput=()=>draw(+sl.value);
+ let raf=null;play.onclick=()=>{if(raf){cancelAnimationFrame(raf);raf=null;play.textContent="▶ Replay her growth";return}
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),dur=reduce?0:6000;play.textContent="❚❚ Pause";
+  const step=ts=>{const v=dur?Math.min(100,(ts-t0)/dur*100):100;sl.value=v;draw(v);if(v<100)raf=requestAnimationFrame(step);else{raf=null;play.textContent="▶ Replay her growth"}};raf=requestAnimationFrame(step)};
+}
+
 /* ---------- views ---------- */
 function kpi(v,l,delta){return`<div class="panel kpi"><b>${v}</b><span>${l}</span>${delta?`<div class="d${/^−|^-/.test(delta)?" neg":""}">${esc(delta)}</div>`:""}</div>`}
 function spark(weeks){const pts=weeks.map((w,i)=>[i*60+10,w.acc==null?null:60-w.acc*0.5]).filter(p=>p[1]!=null);if(pts.length<2)return`<p class="muted small">Accuracy trend appears after two weeks of practice.</p>`;
@@ -159,6 +273,7 @@ function overview(X){
  const tot=(D.courses||[]).reduce((a,c)=>a+c.lessons_done,0),acc=X.weeks.at(-1).acc,accP=X.weeks.at(-2).acc,dT=X.timeWeek-X.timePrev;
  const al=alerts(X);
  return`<div class="grid g4">${kpi(mins(X.timeWeek),"Time learning this week",X.timePrev||X.timeWeek?(dT>=0?"+":"−")+mins(Math.abs(dT))+" vs last week":"")}${kpi(X.streak+" day"+(X.streak===1?"":"s"),"Current streak")}${kpi(tot,"Lessons at Proficient or better",X.lessonsWeek?X.lessonsWeek+" practice sets this week":"")}${kpi(acc==null?"—":acc+"%","Accuracy this week",acc!=null&&accP!=null?(acc-accP>=0?"+":"−")+Math.abs(acc-accP)+" points vs last week":"")}</div>
+ ${brainCard(X)}
  <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Needs attention</h2>${al.length?al.map(a=>`<div class="alert ${a[0]}"><i></i><div><b>${esc(a[1])}</b><span class="muted small">${esc(a[2])}</span></div></div>`).join(""):`<p class="muted">Nothing needs attention right now.</p>`}</div>
  <div class="panel"><h2>Talk to Harshi about…</h2><ul class="talk">${talkAbout(X).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>
  <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Accuracy trend</h2>${spark(X.weeks)}</div>
@@ -244,9 +359,11 @@ function render(){
  if(!kid){frame(`<div class="empty"><h2>Waiting for Harshi to join</h2><p>Go to <b>Settings</b> for the family code and the link that sets up her phone.</p></div>`+(tab==="set"?setV():""));bindSet();return}
  if(!D){frame(`<p class="muted">Loading her progress…</p>`);return}
  const X=derive();
- frame(({over:overview,courses:coursesV,ready:readyV,skills:skillsV,act:actV,chat:chatV,road:roadV,set:setV})[tab](X));
+ frame(({over:overview,brain:brainV,courses:coursesV,ready:readyV,skills:skillsV,act:actV,chat:chatV,road:roadV,set:setV})[tab](X));
  if($("copyC"))$("copyC").onclick=async()=>{const t=summaryText(X);try{await navigator.clipboard.writeText(t);$("copyC").textContent="Copied — paste it to Claude"}catch(e){prompt("Copy this:",t)}};
  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{skFilter=b.dataset.f;render()});
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;history.replaceState(null,"","#"+tab);render();window.scrollTo({top:0})});
+ if(tab==="brain")bindBrain(X);
  bindSet();
 }
 function bindSet(){
