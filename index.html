@@ -261,6 +261,74 @@ main{padding:22px 0 40px}
 .tile span{font-size:14px;color:var(--mut)}
 .tell{border-left:4px solid var(--sun);padding:8px 12px;background:var(--soft);border-radius:0 12px 12px 0;font-size:15px}
 </style>
+<style>
+/* ---------- Feed ---------- */
+body[data-v=feed] #bar,body[data-v=feed] #tabs,body[data-v=feed] .fab{display:none!important}
+body[data-v=feed]{overflow:hidden;padding:0}
+.feed{position:fixed;inset:0;z-index:30;background:#0b0e24;color:#fff;overflow:hidden;font-size:17px}
+.ftop{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(6,8,30,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.fx{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;padding:0}.fx .ic{width:22px;height:22px}
+.fring{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;color:rgba(255,255,255,.85)}.fring svg{width:38px;height:38px}.fring b{font-size:17px;color:#fff}
+.fcombo{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14)}.fcombo:empty{display:none}.fcombo .ic{width:18px;height:18px;color:#ffd23f}
+.fcombo.hot{background:#ffd23f;color:#1b1200}.fcombo.hot .ic{color:#c2410c}
+.fxp{font-size:13px;font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}.fcombo{white-space:nowrap}.feed .qlabel{color:rgba(255,255,255,.78)!important}.fcombo:empty+.fxp{margin-left:auto}
+.fstage{position:absolute;inset:0}
+.fcard{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(72px + env(safe-area-inset-top,0px)) max(20px,calc(50% - 320px)) calc(40px + env(safe-area-inset-bottom,0px));
+ background:radial-gradient(130% 70% at 85% -10%,color-mix(in srgb,var(--fc) 70%,#fff 30%) 0%,var(--fc) 42%,color-mix(in srgb,var(--fc) 50%,#05061a) 100%)}
+.fcard.boss{background:radial-gradient(120% 70% at 50% -10%,#3b2a00 0%,#141a3a 45%,#05061a 100%)}
+.fcard.boss .fq{color:#ffe28a}
+.fcard.in{animation:fin .4s cubic-bezier(.2,.8,.2,1)}.fcard.out{animation:fout .36s ease-in forwards;pointer-events:none}
+@keyframes fin{from{transform:translateY(42%);opacity:0}}@keyframes fout{to{transform:translateY(-34%);opacity:0}}
+.fmeta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;font-size:13px;font-weight:700}
+.fmeta>span{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16)}.fmeta>span:first-child{background:rgba(0,0,0,.2)}
+.fmeta .lvchip{background:#fff;color:var(--fc)}.fcard.boss .fmeta .lvchip{color:#141a3a}
+.fboss{background:#ffd23f!important;color:#1b1200;display:inline-flex;align-items:center;gap:4px}.fboss .ic{width:15px;height:15px}
+.fq{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:clamp(23px,5.8vw,32px);line-height:1.22;margin:0 0 20px;color:#fff;letter-spacing:-.01em}
+.fq.big{font-size:clamp(28px,7.4vw,42px);line-height:1.15}
+.fq .qlabel{display:block;font-family:inherit;font-size:14px;font-weight:700;opacity:.75;margin-bottom:6px;letter-spacing:0}
+.fq .qsent{display:block;margin-top:12px;font-weight:600;font-size:.82em;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.18)}
+.fpass{background:rgba(0,0,0,.2);border-radius:16px;padding:14px 16px;margin:0 0 16px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.94)}
+.feed .qtable{margin:0 0 16px}.feed .qtable .cap{color:rgba(255,255,255,.8)}.feed .qtable table{color:#fff;background:rgba(0,0,0,.18);border-radius:12px}.feed .qtable th,.feed .qtable td{border-color:rgba(255,255,255,.18)}
+.fopts{display:grid;gap:10px}.fopts.two{grid-template-columns:1fr 1fr}.fopts.grid{grid-template-columns:1fr 1fr}
+.fop{width:100%;text-align:left;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:15px 18px;font-size:18px;font-weight:600;line-height:1.3;min-height:56px;transition:transform .12s,background .15s}
+.fopts.two .fop,.fopts.grid .fop{text-align:center;font-size:21px;font-family:Outfit,system-ui,sans-serif;font-weight:700}
+.fop:active{transform:scale(.98)}.fop:not(:disabled):hover{background:rgba(255,255,255,.2)}
+.fop.right{background:#fff;color:#065f46;border-color:#fff}.fop.right::after{content:" ✓";font-weight:800}
+.fop.wrong{background:rgba(255,94,77,.9);border-color:transparent}.fop:disabled:not(.right):not(.wrong){opacity:.55}
+.fnum{display:flex;gap:10px;align-items:center}.fnum input{flex:1;min-width:0;font-size:24px;font-weight:700;padding:14px 16px;border-radius:16px;border:0;background:#fff;color:#14173a}.fnum span{font-weight:700}
+.fchk{background:#ffd23f;color:#1b1200;border-radius:16px;padding:0 20px;min-height:58px;font-weight:800;font-size:17px}
+.fcalc{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:-6px 0 14px;display:inline-flex;gap:6px;align-items:center;font-weight:700}.fcalc .ic{width:18px;height:18px}
+.feed .calc{margin-bottom:14px}
+.ffb:empty{display:none}.ffb{margin-top:18px}
+.fres{border-radius:18px;padding:16px;background:rgba(0,0,0,.22);animation:fres .3s ease-out}@keyframes fres{from{transform:translateY(14px);opacity:0}}
+.fres.ok{box-shadow:inset 4px 0 0 #7cf0b5}.fres.no{box-shadow:inset 4px 0 0 #ffb4a8}
+.fverd{margin:0 0 8px;font-size:18px;line-height:1.45}.fverd b{font-family:Outfit,system-ui,sans-serif}
+.feed .xpg{background:#ffd23f;color:#1b1200;border-radius:99px;padding:2px 9px;font-weight:800;font-size:14px;white-space:nowrap}
+.feed .rchg{background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:2px 9px;font-weight:700;font-size:13px;white-space:nowrap}.feed .rchg.dn{opacity:.75}
+.fup{display:flex;align-items:center;gap:6px;margin:6px 0;font-weight:700;color:#ffe28a}.fup .ic{width:18px;height:18px}.fdown{margin:6px 0;font-size:15px;opacity:.85}
+.fwhy{margin:8px 0;font-size:16px;line-height:1.5;color:rgba(255,255,255,.92)}.fwhy summary{cursor:pointer;font-weight:700}.fwhy ol{margin:8px 0 0;padding-left:20px}
+.fnext{margin:12px 0;font-size:15px;color:rgba(255,255,255,.8)}.fnext b{color:#fff}
+.fgo{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:6px;border-radius:16px;background:#fff;color:#14173a;font-weight:800;font-size:18px}
+.fgo .ic{width:20px;height:20px}
+.fgo.auto::after{content:"";position:absolute;left:0;bottom:0;height:4px;background:var(--fc);animation:fauto var(--ad,1.7s) linear forwards}@keyframes fauto{from{width:0}to{width:100%}}
+.fskip{display:block;margin:12px auto 0;background:none;color:rgba(255,255,255,.8);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.flesson p{font-size:18px;line-height:1.55;margin:0 0 12px}.fex{background:rgba(0,0,0,.2);border-radius:16px;padding:14px 16px;margin:6px 0 16px;font-size:16px;line-height:1.5}.fex p{margin:0 0 6px}.fex ol{margin:6px 0 0;padding-left:20px}
+.fsub{font-size:17px;line-height:1.5;color:rgba(255,255,255,.88);margin:-8px 0 18px}
+.fseq{font-family:Outfit,system-ui,sans-serif;font-size:clamp(28px,8vw,44px);font-weight:700;margin:0 0 22px;line-height:1.25}.fseq i{font-style:normal;opacity:.5;margin-right:6px}.fseq b{color:#ffd23f}
+.fgic{display:grid;place-items:center;width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.16);margin:8px 0 18px}.fgic .ic{width:44px;height:44px}
+.fspbar{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:16px}.fspbar i{display:block;height:100%;width:100%;background:#ffd23f;transition:width .1s linear}
+.fsq{font-family:Outfit,system-ui,sans-serif;font-size:clamp(36px,10vw,56px);font-weight:700;margin:0 0 14px}
+.fscore{min-width:56px;text-align:center;font-family:Outfit,system-ui,sans-serif;font-size:28px;background:rgba(255,255,255,.16);border-radius:14px;padding:10px}
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}.fstats span{background:rgba(0,0,0,.2);border-radius:14px;padding:12px 6px;text-align:center;font-size:13px;color:rgba(255,255,255,.8)}.fstats b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:24px;color:#fff}
+.feed h3{font-size:16px;margin:14px 0 6px;color:rgba(255,255,255,.85)}.fups{margin:0 0 10px;padding-left:20px;line-height:1.7}
+.fhint{text-align:center;font-size:14px;font-weight:700;color:rgba(255,255,255,.75);margin:26px 0 0}.fhint::before{content:"";display:block;width:12px;height:12px;margin:0 auto 6px;border-left:3px solid currentColor;border-top:3px solid currentColor;transform:rotate(45deg);animation:fbob 1.4s ease-in-out infinite}@keyframes fbob{50%{translate:0 -6px}}
+.fban{position:absolute;z-index:6;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:min(92vw,460px);display:flex;gap:10px;align-items:center;background:#fff;color:#14173a;border-radius:99px;padding:9px 18px 9px 12px;box-shadow:0 12px 40px -8px rgba(0,0,0,.5);pointer-events:none;font-size:15px}
+.fban.in{animation:fban .4s cubic-bezier(.2,.9,.3,1.3)}@keyframes fban{from{translate:-50% 30px;opacity:0}}.fban .ic{width:24px;height:24px;color:#e3a400;flex:none}.fban b{display:block}.fban span span{font-size:13px;color:#545a82}
+.feedc{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#2337ff;color:#fff;border-radius:24px;padding:18px;border:0}
+.fcring{position:relative;flex:none;width:64px;height:64px}.fcring svg{width:64px;height:64px}.fcring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Outfit,system-ui,sans-serif;font-size:20px}
+.fcb b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:21px;margin-bottom:2px}.fcb span{font-size:15px;color:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){.fcard.in,.fcard.out,.fres,.fban.in,.fhint::before{animation:none!important}.fgo.auto::after{animation:none!important;display:none}}
+</style>
 <main class="wrap" id="app" aria-live="polite"></main>
 <button id="fab" class="fab" aria-label="Ask your coach"></button>
 <nav id="tabs" aria-label="Main"></nav>
@@ -368,6 +436,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color
 <script src="mathgen.js"></script>
 <script src="games.js"></script>
 <script src="content.js"></script>
+<script src="more.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="cloud.js"></script>
 <script src="config.js"></script>
@@ -938,7 +1007,28 @@ function openLesson(c,l){S.resume=S.resume||{};S.resume[c.id]=l;S.lastCourse=c.i
 function certCheck(){S.certs=S.certs||{};for(const c of CL){if(S.certs[c.id])continue;const s=courseStats(c);if(s.done===s.total){S.certs[c.id]=today();S.xp+=100;save();setTimeout(()=>{confetti();chime(3);toast("trophy","Certificate earned!",c.t+" complete")},400);try{Cloud.event({kind:"certificate",course:c.id})}catch(e){}}}}
 function tagChips(tags){if(!tags.length)return"";const seen=new Set();return`<div class="tags"><span class="tlab">Where this shows up</span>${tags.filter(t=>CT.TAGS[t]&&!seen.has(CT.TAGS[t].t)&&seen.add(CT.TAGS[t].t)).map(t=>`<button class="tag tg-${CT.TAGS[t].g.toLowerCase()}" data-tag="${t}" aria-expanded="false">${esc(CT.TAGS[t].t)}</button>`).join("")}<p class="tagwhy" hidden></p></div>`}
 function bindTags(){document.querySelectorAll(".tags").forEach(box=>{const w=box.querySelector(".tagwhy");box.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{const open=b.getAttribute("aria-expanded")==="true";box.querySelectorAll("[data-tag]").forEach(x=>x.setAttribute("aria-expanded","false"));if(open){w.hidden=true;return}b.setAttribute("aria-expanded","true");w.textContent=CT.TAGS[b.dataset.tag].why;w.hidden=false})})}
-function genQ(sk,l,c){const q=CT.has(sk)?CT.gen(sk,l):sk.startsWith("sci_")?(l>=4&&CT.hasHard(sk)?CT.genHard(sk,l):GM.sciQ(sk)):MG.G[sk](l,c);q.tags=tagsOf(sk);return q}
+/* Question picker: mixes the original templates with the extra ones in more.js, and avoids repeats.
+   It remembers (on this device) when each exact question was last shown and the last few templates per skill,
+   then picks the least-recently-seen option out of several tries. */
+const MO=window.More||{math:()=>null,mathCount:()=>0,sci:()=>null,FACTS:[]};
+function rawQ(sk,l,c){
+ const ex=MG.G[sk]?MO.mathCount(sk,l):0;
+ if(ex&&Math.random()<ex/(ex+1.5)){const q=MO.math(sk,l,c);if(q)return q}
+ if(sk.startsWith("sci_")&&Math.random()<0.7){const q=MO.sci(sk,l);if(q)return q}
+ return CT.has(sk)?CT.gen(sk,l):sk.startsWith("sci_")?(l>=4&&CT.hasHard(sk)?CT.genHard(sk,l):GM.sciQ(sk)):MG.G[sk](l,c)}
+const SEENK="harshiAtarCoach.seen";let SEEN=null;
+function seenDB(){if(!SEEN){try{SEEN=JSON.parse(localStorage.getItem(SEENK)||"{}")}catch(e){SEEN={}}SEEN.x=SEEN.x||{};SEEN.t=SEEN.t||{}}return SEEN}
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const qExact=q=>hsh(plainQ((q.passage||"").slice(0,90)+"|"+q.q+"|"+(q.opts||[]).join("/")));
+const qTpl=q=>plainQ((q.passage||"").slice(0,40)+" "+q.q).replace(/[\d.,]+/g,"#").replace(/\b[A-Z][a-z]+\b/g,"N").slice(0,64);
+function genQ(sk,l,c){
+ const db=seenDB(),now=Date.now(),rt=(db.t[sk]||[]).slice(-3);let best=null;
+ for(let i=0;i<14;i++){const q=rawQ(sk,l,c),fx=qExact(q),ft=qTpl(q),age=(now-(db.x[fx]||0))/864e5,sc=Math.min(age,21)/21*2+(rt.includes(ft)?0:1.2)+Math.random()*0.05;
+  if(!best||sc>best.sc)best={q,fx,ft,sc};if(age>21&&!rt.includes(ft))break}
+ db.x[best.fx]=now;db.t[sk]=(db.t[sk]||[]).concat(best.ft).slice(-6);
+ const ks=Object.keys(db.x);if(ks.length>2500)ks.sort((a,b)=>db.x[a]-db.x[b]).slice(0,ks.length-2000).forEach(k=>delete db.x[k]);
+ try{localStorage.setItem(SEENK,JSON.stringify(db))}catch(e){}
+ best.q.tags=tagsOf(sk);return best.q}
 const courseBack=sk=>()=>{const c=sk&&courseOf(sk)||(S.mset&&CL.find(x=>x.id===S.mset.course))||CL[0];courseView(c.id)};
 
 /* ---------- readiness ---------- */
@@ -1009,6 +1099,172 @@ function reteachView(sk){
  <div class="row"><button class="btn" id="rtGo">Back to the questions</button></div></section>`;
  $("rtGo").onclick=()=>{S.mset.reteach=null;save();if(S.mset.i>=S.mset.qs.length)finishSet();else setView()};window.scrollTo({top:0});hero();
 }
+/* ---------- Feed: one endless stream of short, mixed cards, swiped up one at a time ----------
+   Questions from every course at the level her rating points to (stretching higher while she's on a run),
+   60-second lessons before anything new and after two misses, brain-game breaks, myth-or-fact, medical words,
+   number patterns and 20-second sprints. Counts active minutes toward a 30-minute daily goal and wraps up at 45. */
+const FEED_GOAL=30*60,FEED_CAP=45*60;
+const QSK=CL.filter(c=>!c.kind).flatMap(c=>lessonsOf(c)).filter(id=>SKM[id]);
+const FCOL={maths:"#2337ff",science:"#08876f",english:"#d9531a",ucat:"#6741e6",fact:"#c8325f",word:"#b4410d",pattern:"#0d6e86",sprint:"#9a5b00",game:"#c41f72",lesson:"#26304f",wrap:"#2337ff"};
+function fday(){S.flow=S.flow||{};S.flow.d=S.flow.d||{};S.flow.taught=S.flow.taught||{};const d=today();return S.flow.d[d]=S.flow.d[d]||{s:0,n:0,ok:0,xp:0,best:0}}
+let F=null,fAuto=null;
+function feedNew(){F={day:today(),n:0,combo:0,hist:[],miss:{},lv:[],gain:{},card:null,next:null,ans:null,lastAct:Date.now(),inGame:false,gi:R0(GM.LIST.length),qk:R0(5),t0:0,cnt:0,ok:0,swiped:0}}
+const R0=n=>Math.floor(Math.random()*n);
+["pointerdown","keydown","touchstart","wheel"].forEach(ev=>addEventListener(ev,()=>{if(F)F.lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(!F||F.day!==today())return;const on=(V==="feed"||F.inGame)&&!document.hidden&&Date.now()-F.lastAct<75000;if(!on)return;
+ const e=fday();if(e.s>=FEED_CAP)return;e.s++;if(e.s%15===0)save();if(V==="feed")feedHud();
+ if(e.s===FEED_GOAL){S.xp+=50;e.xp+=50;save();confetti();chime(3);feedBanner("trophy","30 minutes — goal done! +50 XP","15 bonus minutes left today");try{Cloud.event({kind:"feed_goal",course:"feed",detail:{min:30}})}catch(x){}}},1000);
+function pickSkill(){
+ const last=F.hist.slice(-4),lc=F.hist.length?(courseOf(F.hist.at(-1))||{}).id:null,cand=QSK.filter(s=>!last.includes(s));
+ const w=cand.map(s=>{const st=msk(s);let x=1+(st.t<8?0.5:0)+(needsReview(s)?0.8:0)+(F.miss[s]?0.5:0);if((courseOf(s)||{}).id===lc)x*=0.3;return x});
+ let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0)return cand[i]}return cand[0]}
+function feedLevel(sk,boss){const b=lvlFor(rating(sk),sk),mx=maxL(sk);if(boss)return Math.min(mx,b+1);if(F.miss[sk])return b;const p=F.combo>=8?0.55:F.combo>=4?0.4:0.2;return b<mx&&Math.random()<p?b+1:b}
+function leastSeen(n,pre){const db=seenDB(),now=Date.now();let best=0,bs=-1;for(let k=0;k<12;k++){const i=R0(n),a=now-(db.x[pre+i]||0);if(a>bs){bs=a;best=i}}db.x[pre+best]=now;return best}
+function makeCard(n){
+ if(F.reteach){const sk=F.reteach;F.reteach=null;F.after=sk;return{k:"lesson",sk,why:"miss"}}
+ if(F.after){const sk=F.after;F.after=null;const L=lvlFor(rating(sk),sk);return{k:"q",sk,L,q:genQ(sk,L,mctx())}}
+ if(n>0&&n%13===0)return{k:"game",g:GM.LIST[(F.gi++)%GM.LIST.length]};
+ if(n%7===4){const k=["fact","word","pattern","sprint","fact","word","pattern"][(F.qk++)%7],lv=Math.min(3,1+Math.floor(F.cnt/12)+(F.combo>=5?1:0));
+  if(k==="fact"&&MO.FACTS.length){const f=MO.FACTS[leastSeen(MO.FACTS.length,"fact:")];return{k,f}}
+  if(k==="word"){const w=GM.wordQ();return{k,w}}
+  if(k==="pattern"){const p=GM.seqQ(lv);return{k,p,lv}}
+  return{k:"sprint",lv:Math.max(2,lv)}}
+ const boss=n>0&&n%9===8,sk=pickSkill();
+ if(!boss&&msk(sk).t===0&&!S.flow.taught[sk]){S.flow.taught[sk]=today();F.after=sk;return{k:"lesson",sk,why:"new"}}
+ const L=feedLevel(sk,boss);return{k:"q",sk,L,boss,q:genQ(sk,L,mctx())}}
+function teaser(c){if(!c)return"";const co=c.sk&&courseOf(c.sk);
+ return c.k==="q"?(c.boss?`Boss question · ${LVN[c.L]} ${esc(SKM[c.sk].t)}`:`${esc(co?co.t:"")} · ${esc(SKM[c.sk].t)}`):c.k==="lesson"?`A 60-second lesson: ${esc(SKM[c.sk].t)}`:c.k==="game"?`Brain break: ${esc(c.g.t)}`:c.k==="fact"?"Myth or fact?":c.k==="word"?"Decode a medical word":c.k==="pattern"?"Crack the pattern":"20-second maths sprint"}
+function feedView(){
+ if(!F||F.day!==today())feedNew();V="feed";chrome();
+ const e=fday();
+ $("app").innerHTML=`<section id="feed" class="feed" aria-label="Feed">
+ <div class="ftop"><button class="fx" id="fX" aria-label="Close the feed">${IC("x","ic")}</button>
+  <div class="fring" id="fRing" role="img"></div><span class="fcombo" id="fCombo"></span><span class="fxp" id="fXp"></span></div>
+ <div class="fstage" id="fStage"></div><div id="fBan" class="fban" hidden></div></section>`;
+ $("fX").onclick=()=>{clearTimeout(fAuto);save();home()};
+ const st=$("fStage");let y0=null,x0=null;
+ st.addEventListener("touchstart",ev=>{y0=ev.touches[0].clientY;x0=ev.touches[0].clientX},{passive:true});
+ st.addEventListener("touchend",ev=>{if(y0==null)return;const dy=ev.changedTouches[0].clientY-y0,dx=ev.changedTouches[0].clientX-x0;y0=null;
+  const card=st.querySelector(".fcard.cur");const sc=card&&card.scrollHeight>card.clientHeight+4;if(dy<-70&&Math.abs(dy)>Math.abs(dx)*1.4&&(!sc||card.scrollTop+card.clientHeight>=card.scrollHeight-6))feedSwipe()},{passive:true});
+ let wl=0;st.addEventListener("wheel",ev=>{const card=st.querySelector(".fcard.cur");if(card&&card.scrollHeight>card.clientHeight+4&&card.scrollTop+card.clientHeight<card.scrollHeight-6)return;if(ev.deltaY>40&&Date.now()-wl>900){wl=Date.now();feedSwipe()}},{passive:true});
+ feedHud();
+ if(e.s>=FEED_CAP)return feedWrap();
+ if(F.card&&!F.ans)renderCard(F.card,false);else feedNext();
+}
+addEventListener("keydown",ev=>{if(V!=="feed"||!F||!F.card)return;if(ev.target&&ev.target.tagName==="INPUT")return;
+ if((ev.key==="ArrowDown"||ev.key===" "||ev.key==="Enter")&&(F.ans||["lesson","game"].includes(F.card.k))){ev.preventDefault();const b=$("fGo");if(b)b.click();else feedNext()}
+ const n=+ev.key;if(n>=1&&n<=6&&!F.ans){const b=document.querySelectorAll(".fcard.cur [data-i]")[n-1];if(b)b.click()}});
+function feedHud(){const e=fday(),m=Math.floor(e.s/60),p=Math.min(1,e.s/FEED_GOAL),C=2*Math.PI*17,r=$("fRing");if(!r)return;
+ r.innerHTML=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 20 20)"/></svg><span><b>${m}</b> / ${e.s>=FEED_GOAL?45:30} min</span>`;
+ r.setAttribute("aria-label",`${m} of ${e.s>=FEED_GOAL?45:30} minutes today`);
+ const c=$("fCombo");c.innerHTML=F.combo>=2?`${IC("flame","ic")} ${F.combo}${F.combo>=10?" · ×3":F.combo>=5?" · ×2":""}`:"";c.classList.toggle("hot",F.combo>=5);
+ $("fXp").textContent=`+${e.xp} XP`}
+function feedBanner(icon,a,b){const el=$("fBan");if(!el)return toast(icon,a,b);el.innerHTML=`${IC(icon,"ic")}<span><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:""}</span>`;el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},3400)}
+function feedSwipe(){if(!F||!F.card)return;if(F.card.k==="q"&&!F.ans){F.combo=0;F.swiped++;feedHud()}if(F.card.k==="sprint"&&F.sp&&F.sp.on)return;feedNext()}
+function feedNext(){
+ clearTimeout(fAuto);clearInterval(F.spT);const e=fday();
+ if(e.s>=FEED_CAP)return feedWrap();
+ F.n++;const c=F.next||makeCard(F.n);F.next=null;F.card=c;F.ans=null;if(c.sk)F.hist.push(c.sk);renderCard(c,true)}
+function cardShell(c,inner){const co=c.sk&&courseOf(c.sk),col=c.boss?"#141a3a":FCOL[c.k==="q"?(co?co.id:"maths"):c.k];return`<article class="fcard${c.boss?" boss":""}" style="--fc:${col}">${inner}</article>`}
+function renderCard(c,anim){
+ const st=$("fStage");if(!st)return;const old=st.querySelector(".fcard.cur");F.t0=Date.now();
+ let h="";
+ if(c.k==="q"){const q=c.q,s=SKM[c.sk],co=courseOf(c.sk);
+  h=`<p class="fmeta"><span>${esc(co?co.t:"")}</span><span>${esc(s.t)}</span><span class="lvchip l${c.L}">${LVN[c.L]}</span>${c.boss?`<span class="fboss">${IC("trophy","ic")} Boss · ×3 XP</span>`:""}</p>
+  ${q.passage?`<div class="fpass">${esc(q.passage)}</div>`:""}${q.table?tableHTML(q.table):""}
+  <h2 class="fq">${q.q}</h2>${q.calc?`<button class="fcalc" id="calcB">${IC("calc","ic")} Calculator</button>${calcHTML()}`:""}
+  ${q.type==="mc"?`<div class="fopts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="fop" data-i="${i}">${o}</button>`).join("")}</div>`:`<div class="fnum"><input id="fIn" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer">${q.unit?`<span>${esc(q.unit)}</span>`:""}<button class="fchk" id="fChk">Check</button></div>`}
+  <div class="ffb" id="fFb"></div>`}
+ else if(c.k==="lesson"){const s=SKM[c.sk];let ex=s.ex?{q:esc(s.ex.q),a:esc(s.ex.a)}:null;
+  if(MG.G[c.sk]){const e=MG.G[c.sk](Math.max(1,lvlFor(rating(c.sk),c.sk)-1),mctx());ex={q:e.q,a:e.type==="mc"?e.opts[e.a]:MG.N(e.a)+(e.unit?(e.unit==="%"?"%":" "+esc(e.unit)):""),steps:e.steps}}
+  h=`<p class="fmeta"><span>${c.why==="miss"?"Quick reset":"New for you"}</span><span>${esc(s.t)}</span></p><h2 class="fq">${c.why==="miss"?"Let’s look at the idea again":"60-second lesson"}</h2>
+  <div class="flesson">${s.L.slice(0,3).map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+  ${ex?`<div class="fex"><p><b>Example:</b> ${ex.q}</p><p><b>Answer:</b> ${ex.a}</p>${ex.steps?`<ol>${ex.steps.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}</div>`:""}
+  <button class="fgo" id="fGo">Got it — try one</button>`}
+ else if(c.k==="fact")h=`<p class="fmeta"><span>Myth or fact?</span></p><h2 class="fq big">${esc(c.f[0])}</h2><div class="fopts two"><button class="fop" data-i="1">Fact</button><button class="fop" data-i="0">Myth</button></div><div class="ffb" id="fFb"></div>`;
+ else if(c.k==="word")h=`<p class="fmeta"><span>Medical words</span></p><h2 class="fq big">${c.w.q}</h2><div class="fopts">${c.w.opts.map((o,i)=>`<button class="fop" data-i="${i}">${esc(o)}</button>`).join("")}</div><div class="ffb" id="fFb"></div>`;
+ else if(c.k==="pattern")h=`<p class="fmeta"><span>Patterns</span><span>Level ${c.lv}</span></p><h2 class="fq">What comes next?</h2><p class="fseq">${c.p.shown.map(MG.N).join("<i>,</i> ")}<i>,</i> <b>?</b></p><div class="fopts grid">${c.p.opts.map((o,i)=>`<button class="fop" data-i="${i}">${MG.N(o)}</button>`).join("")}</div><div class="ffb" id="fFb"></div>`;
+ else if(c.k==="sprint")h=`<p class="fmeta"><span>Sprint</span><span>20 seconds</span></p><h2 class="fq big">How many can you get in 20 seconds?</h2><p class="fsub">Type each answer — it moves on by itself when you’re right.</p><div id="fSp"><button class="fgo" id="fSpGo">${IC("bolt","ic")} Start</button></div><div class="ffb" id="fFb"></div>`;
+ else if(c.k==="game")h=`<p class="fmeta"><span>Brain break</span><span>${esc(c.g.skill)}</span></p><span class="fgic" style="--gc:${c.g.col}">${IC(c.g.icon,"ic")}</span><h2 class="fq big">${esc(c.g.t)}</h2><p class="fsub">${esc(c.g.desc)}</p><button class="fgo" id="fPlay">${IC("play","ic")} Play · about a minute</button><button class="fskip" id="fGo">Skip it</button>`;
+ const div=document.createElement("div");div.innerHTML=cardShell(c,h);const el=div.firstElementChild;el.classList.add("cur");
+ if(anim&&old){old.classList.remove("cur");old.classList.add("out");setTimeout(()=>old.remove(),380);el.classList.add("in")}else if(old)old.remove();
+ st.append(el);if(F.n<=2&&!F.swiped)el.insertAdjacentHTML("beforeend",`<p class="fhint">Swipe up for the next one</p>`);
+ bindCard(c,el);feedHud()}
+function bindCard(c,el){
+ const go=el.querySelector("#fGo");if(go)go.onclick=()=>feedNext();
+ if(c.k==="q"){bindTags();if($("calcB")){$("calcB").onclick=()=>{$("calc").hidden=!$("calc").hidden};bindCalc()}
+  if(c.q.type==="mc")el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>feedAnswer(+b.dataset.i));
+  else{const inp=el.querySelector("#fIn"),ck=el.querySelector("#fChk");setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(x){}},380);inp.onkeydown=ev=>{if(ev.key==="Enter")ck.click()};ck.onclick=()=>{if(!inp.value.trim()){inp.placeholder="Type an answer — a guess is fine";return}feedAnswer(inp.value)}}}
+ if(["fact","word","pattern"].includes(c.k))el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>quickAnswer(c,+b.dataset.i,el));
+ if(c.k==="sprint")el.querySelector("#fSpGo").onclick=()=>sprint(c,el);
+ if(c.k==="game")el.querySelector("#fPlay").onclick=()=>{F.inGame=true;F.ans={ok:true};V="game";chrome();clearTimeout(fAuto);
+  GM.play(c.g.id,$("app"),{...gameApi,exit:()=>{GM.clear();F.inGame=false;const e=fday();e.n++;feedView()}});window.scrollTo({top:0})}}
+function autoNext(el,ms){const b=el.querySelector("#fGo");if(!b)return;b.classList.add("auto");b.style.setProperty("--ad",ms+"ms");
+ const stop=()=>{clearTimeout(fAuto);b.classList.remove("auto")};el.querySelectorAll("details,.fwhy,.fpass,.qtable").forEach(x=>x.addEventListener("click",stop));el.addEventListener("touchmove",stop,{passive:true});
+ fAuto=setTimeout(()=>{if(F&&V==="feed"&&el.classList.contains("cur"))feedNext()},ms)}
+function rewardFor(ok,boss){const e=fday();if(ok){F.combo++;F.ok++;e.ok++}else F.combo=0;F.cnt++;e.n++;e.best=Math.max(e.best||0,F.combo);
+ const mult=F.combo>=10?3:F.combo>=5?2:1;return{mult,e}}
+function maybeDrop(){if(F.combo>0&&F.combo%5===0){const x=10+R0(31),e=fday();S.xp+=x;e.xp+=x;setTimeout(()=>{feedBanner("star",`${F.combo} in a row! +${x} bonus XP`,F.combo===5?"Double XP from now":F.combo===10?"Triple XP from now":"");chime(2)},350)}}
+function feedAnswer(v){
+ const c=F.card;if(F.ans||c.k!=="q")return;const q=c.q,ms=Date.now()-F.t0,ok=MG.check(q,v),sk=c.sk,co=courseOf(sk);F.ans={ok,v};
+ tick("m");if(co)tick("x_"+co.id);
+ const st=msk(sk);st.m=effM(sk);st.t++;if(ok)st.c++;st.last=today();
+ const before=lvlFor(rating(sk),sk),dr=rateAns(sk,c.L,ok,ms,false),after=lvlFor(rating(sk),sk);st.m=Math.max(st.m,1,rMast(rating(sk)));
+ if(ok)F.miss[sk]=0;else{F.miss[sk]=(F.miss[sk]||0)+1;if(F.miss[sk]>=2){F.reteach=sk;F.miss[sk]=0;F.next=null}}
+ const {mult,e}=rewardFor(ok,c.boss),xp=ok?5*mult*(c.boss?3:1):0;S.xp+=xp;e.xp+=xp;F.gain[sk]=(F.gain[sk]||0)+dr;if(after>before)F.lv.push([sk,after]);
+ try{Cloud.event({kind:"answer",course:co&&co.id,skill:sk,correct:ok,level:c.L,ms,tags:q.tags||tagsOf(sk),detail:{set:"feed",boss:!!c.boss,q:plainQ(q.q).slice(0,240),passage:q.passage?plainQ(q.passage).slice(0,120):undefined,ans:plainQ(q.type==="mc"?q.opts[v]:v).slice(0,80),right:plainQ(q.type==="mc"?q.opts[q.a]:MG.N(q.a)).slice(0,80)}})}catch(x){}
+ chime(ok?1:0);S.last=today();save();
+ const el=$("fStage").querySelector(".fcard.cur");el.classList.add(ok?"good":"bad");
+ if(q.type==="mc")el.querySelectorAll("[data-i]").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("right");else if(i===v)b.classList.add("wrong")});else{el.querySelector("#fIn").disabled=true;el.querySelector("#fChk").remove()}
+ const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
+ if(!F.reteach&&!F.next)F.next=makeCard(F.n+1);
+ el.querySelector("#fFb").innerHTML=`<div class="fres ${ok?"ok":"no"}"><p class="fverd"><b>${ok?pick(["Correct!","Nailed it.","Yes!","Spot on."]):"Not quite."}</b>${ok?"":` The answer is <b>${right}</b>.`}${xp?` <span class="xpg">+${xp} XP</span>`:""}${dr?` <span class="rchg${dr<0?" dn":""}">rating ${dr>0?"+":""}${dr}</span>`:""}</p>
+  ${after>before?`<p class="fup">${IC("bolt","ic")} Level up: ${esc(SKM[sk].t)} is now <b>${LVN[after]}</b></p>`:after<before?`<p class="fdown">Easing ${esc(SKM[sk].t)} back to ${LVN[after]} to lock it in.</p>`:""}
+  <details class="fwhy"${ok?"":" open"}><summary>${MG.G[sk]?"Show the working":"Why"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+  ${F.reteach?`<p class="fnext">Two misses on this one — next, a quick look at the idea.</p>`:`<p class="fnext">Up next: <b>${teaser(F.next)}</b></p>`}
+  <button class="fgo" id="fGo">Next</button></div>`;
+ el.querySelector("#fGo").onclick=()=>feedNext();
+ if(ok)autoNext(el,c.boss?2600:1700);maybeDrop();feedHud();
+ const ffb=el.querySelector("#fFb");setTimeout(()=>{try{ffb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}},60)}
+function quickAnswer(c,i,el){
+ if(F.ans)return;let ok,why,right;
+ if(c.k==="fact"){ok=(i===1)===c.f[1];why=c.f[2];right=c.f[1]?"Fact":"Myth"}
+ else if(c.k==="word"){ok=i===c.w.a;why=c.w.why;right=c.w.opts[c.w.a]}
+ else{ok=i===c.p.a;why=c.p.why;right=MG.N(c.p.ans)}
+ F.ans={ok};const {mult,e}=rewardFor(ok),xp=ok?3*mult:0;S.xp+=xp;e.xp+=xp;tick("g");
+ try{Cloud.event({kind:"quick",course:"feed",skill:c.k,correct:ok,detail:{set:"feed"}})}catch(x){}
+ chime(ok?1:0);S.last=today();save();el.classList.add(ok?"good":"bad");
+ el.querySelectorAll("[data-i]").forEach(b=>{b.disabled=true;const j=+b.dataset.i,isR=c.k==="fact"?(j===1)===c.f[1]:j===(c.k==="word"?c.w.a:c.p.a);if(isR)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+ F.next=F.next||makeCard(F.n+1);
+ el.querySelector("#fFb").innerHTML=`<div class="fres ${ok?"ok":"no"}"><p class="fverd"><b>${ok?pick(["Correct!","Yes!","Got it."]):c.k==="fact"?`It’s a ${right.toLowerCase()}.`:"Not quite."}</b>${!ok&&c.k!=="fact"?` It’s <b>${esc(right)}</b>.`:""}${xp?` <span class="xpg">+${xp} XP</span>`:""}</p><p class="fwhy">${esc(why)}</p>
+  <p class="fnext">Up next: <b>${teaser(F.next)}</b></p><button class="fgo" id="fGo">Next</button></div>`;
+ el.querySelector("#fGo").onclick=()=>feedNext();if(ok)autoNext(el,c.k==="fact"?2600:1700);maybeDrop();feedHud()}
+function sprint(c,el){
+ const box=el.querySelector("#fSp"),T=20;let score=0,q=GM.mathQ(c.lv),t0=Date.now();F.sp={on:true};
+ const draw=()=>{box.innerHTML=`<div class="fspbar"><i id="fSpT"></i></div><p class="fsq">${esc(q.q)} =</p><div class="fnum"><input id="fSpIn" inputmode="numeric" autocomplete="off" aria-label="Answer"><span class="fscore">${score}</span></div><button class="fskip" id="fSpSkip">Skip this sum</button>`;
+  const inp=$("fSpIn");inp.focus({preventScroll:true});inp.oninput=()=>{if(+inp.value.replace(/[^0-9-]/g,"")===q.ans&&inp.value.trim()!==""){score++;chime(1);q=GM.mathQ(c.lv);draw()}};$("fSpSkip").onclick=()=>{q=GM.mathQ(c.lv);draw()}};
+ draw();F.spT=setInterval(()=>{const el2=$("fSpT"),t=(Date.now()-t0)/1000;if(el2)el2.style.width=Math.max(0,100-t/T*100)+"%";if(t>=T){clearInterval(F.spT);F.sp.on=false;done()}},100);
+ const done=()=>{const ok=score>=5;F.ans={ok};const {mult,e}=rewardFor(ok),xp=2*Math.min(score,30)*mult;S.xp+=xp;e.xp+=xp;tick("g");
+  try{Cloud.event({kind:"quick",course:"feed",skill:"sprint",correct:ok,detail:{set:"feed",score}})}catch(x){}
+  S.flow.sprint=Math.max(S.flow.sprint||0,score);save();F.next=F.next||makeCard(F.n+1);
+  box.innerHTML=`<p class="fsq">${score} right</p>`;
+  el.querySelector("#fFb").innerHTML=`<div class="fres ${ok?"ok":"no"}"><p class="fverd"><b>${score>=S.flow.sprint&&score>0?"New personal best!":ok?"Quick work.":"Warm-up done."}</b> ${xp?`<span class="xpg">+${xp} XP</span>`:""}</p><p class="fwhy">Best ever: ${S.flow.sprint}. Five or more keeps your streak going.</p><p class="fnext">Up next: <b>${teaser(F.next)}</b></p><button class="fgo" id="fGo">Next</button></div>`;
+  el.querySelector("#fGo").onclick=()=>feedNext();maybeDrop();feedHud()}}
+function feedWrap(){
+ clearTimeout(fAuto);const e=fday(),st=$("fStage");if(!st)return;F&&(F.card=null);const ups=(F?F.lv:[]).slice(-6),gains=Object.entries(F?F.gain:{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ try{Cloud.event({kind:"feed_done",course:"feed",detail:{min:Math.round(e.s/60),cards:e.n,ok:e.ok,best:e.best,xp:e.xp}})}catch(x){}
+ snapRatings();save();
+ st.innerHTML=cardShell({k:"wrap"},`<p class="fmeta"><span>Today’s feed</span></p><h2 class="fq big">That’s today’s ${Math.round(e.s/60)} minutes done.</h2>
+  <div class="fstats"><span><b>${e.n}</b>cards</span><span><b>${e.n?Math.round(e.ok/e.n*100):0}%</b>right</span><span><b>${e.best||0}</b>best run</span><span><b>${e.xp}</b>XP</span></div>
+  ${ups.length?`<h3>Levelled up today</h3><ul class="fups">${ups.map(([sk,L])=>`<li>${esc(SKM[sk].t)} → <b>${LVN[L]}</b></li>`).join("")}</ul>`:""}
+  ${gains.length?`<h3>Biggest gains</h3><ul class="fups">${gains.map(([sk,d])=>`<li>${esc(SKM[sk].t)} <b>+${d}</b> rating</li>`).join("")}</ul>`:""}
+  <p class="fsub">Your brain locks in what you learned while you sleep. Tomorrow’s feed starts at your new levels.</p>
+  <button class="fgo" id="fHome">Back to Today</button>`);
+ st.querySelector(".fcard").classList.add("cur");$("fHome").onclick=home;feedHud()}
+function feedCard(){const e=fday(),m=Math.floor(e.s/60),done=e.s>=FEED_CAP,goal=e.s>=FEED_GOAL,p=Math.min(1,e.s/FEED_GOAL),C=2*Math.PI*26;
+ return`<section class="sec"><button class="feedc" id="feedGo"><span class="fcring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 32 32)"/></svg><b>${m}</b></span>
+ <span class="fcb"><b>${done?"Today’s feed is done":e.s>0?"Keep your feed going":"Start today’s feed"}</b><span>${done?`${e.n} cards · ${e.xp} XP · back tomorrow with a new mix`:goal?`Goal done · ${45-m} bonus minutes left`:`${m} of 30 minutes · questions, lessons and brain breaks, one swipe at a time`}</span></span></button></section>`}
+
 function startSet(kind,id){
  const c=mctx(),mk=(sk,l)=>({sk,l,q:genQ(sk,l,c)}),lv=sk=>pickL(sk);let qs=[],course=null;
  if(kind==="practice"){qs=Array.from({length:5},()=>mk(id,pickL(id)));course=(courseOf(id)||{}).id}
@@ -1140,8 +1396,8 @@ const isBlank=()=>!S.xp&&!Object.keys(S.ans).length&&!Object.values(S.math.sk||{
    Three-way merge against the last copy both devices agreed on (base).
    Counters add both sides' new work; levels and bests keep the higher; lists combine;
    a half-finished set stays with the device it's on; for anything else this device's latest change wins. */
-const MCOUNT=/^(xp|math\.sk\.[^.]+\.(c|t|r)|games\.[^.]+\.plays|log\.[^.]+\.[^.]+)$/;
-const MMAX=/^(math\.sk\.[^.]+\.(m|l|last)|games\.[^.]+\.(best|level|last)|last|math\.placed)$/;
+const MCOUNT=/^(xp|math\.sk\.[^.]+\.(c|t|r)|games\.[^.]+\.plays|log\.[^.]+\.[^.]+|flow\.d\.[^.]+\.(s|n|ok|xp))$/;
+const MMAX=/^(math\.sk\.[^.]+\.(m|l|last)|games\.[^.]+\.(best|level|last)|last|math\.placed|flow\.d\.[^.]+\.best|flow\.sprint)$/;
 const MATOM=new Set(["mset","pos","wk","deep","week","pet","aiR","pin","tone","goal","pick","dream","sound","lastCourse","syncAt","syncErr"]);
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
@@ -1293,17 +1549,17 @@ function roadCard(){const g=goal();
  const sj=g.subj.map(x=>x[0]==="One you love"&&S.pick?S.pick:x[0]);
  const n=nowMs();return`<section class="sec"><button class="tile rcard" id="tRoad" style="width:100%"><b>Your road map: ${esc(g.t)}</b>${n?`<span class="nowline"><strong>Do this now:</strong> ${esc(n.t)} — ${esc(n.do[0])}</span>`:""}<span>Aim: ATAR ${esc(g.aim)} · ${esc(sj.join(" · "))}</span></button></section>`}
 /* ---------- app shell: top bar, bottom tabs, Today / Learn / Coach / Me ---------- */
-const TABS=[["home","Today","M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"],["train","Train",""],["learn","Learn",""],["road","Road map",""],["me","Me",""]].map(t=>[t[0],t[1],t[0]==="home"?'<path d="'+t[2]+'"/>':t[0]==="train"?'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 4 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 4 3 3 0 0 1-6 1"/>':t[0]==="learn"?'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>':t[0]==="road"?'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']);
+const TABS=[["home","Today","M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"],["feed","Feed",""],["train","Train",""],["learn","Learn",""],["road","Road map",""],["me","Me",""]].map(t=>[t[0],t[1],t[0]==="home"?'<path d="'+t[2]+'"/>':t[0]==="feed"?'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/>':t[0]==="train"?'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 4 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 4 3 3 0 0 1-6 1"/>':t[0]==="learn"?'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>':t[0]==="road"?'<path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']);
 function tabOf(){const v=V,r=S.pos&&S.pos.r;
- if(v==="home")return"home";if(v==="road"||v==="deep")return"road";if(v==="train"||v==="game")return"train";
+ if(v==="home")return"home";if(v==="feed")return"feed";if(v==="road"||v==="deep")return"road";if(v==="train"||v==="game")return"train";
  if(["lab","skill","mdone","set","learnhome","sci","know","course","ready","reteach","cert"].includes(v))return"learn";
  if(v==="q"||v==="done")return["r4","r5"].includes(r||lastRound)?"learn":"coach";
  if(["ask","coach"].includes(v))return"coach";return"me"}
 let lastRound=null;
-function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game";document.body.dataset.v=V;const fab=$("fab");if(fab)fab.hidden=focus||V==="ask";document.body.classList.toggle("focus",focus);
+function chrome(){const t=tabOf(),focus=V==="q"||V==="set"||V==="game"||V==="feed";document.body.dataset.v=V;const fab=$("fab");if(fab)fab.hidden=focus||V==="ask";document.body.classList.toggle("focus",focus);
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
  const T=TABS.find(x=>x[0]===t);$("barT").textContent=focus?"":T?T[1]:"Coach"}
-function go(t){({home,train:trainView,road:roadmap,learn:learnHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
+function go(t){({home,feed:feedView,train:trainView,road:roadmap,learn:learnHome,coach:coachHome,me:meView})[t]();window.scrollTo({top:0})}
 function continueItem(){const pend=S.bonus.filter(b=>!b.done),lc=S.checkins.at(-1),dn=Object.keys(S.done).length;
  if(S.mset)return{t:"Continue your "+({practice:"practice set",timed:"timed set",placement:"placement test",daily:"daily mix",test:"weekly test",unit:"unit test",challenge:"course challenge"}[S.mset.kind]),s:"Question "+(S.mset.i+1)+" of "+S.mset.qs.length,f:setView};
  if(S.pos){const R=rnd(S.pos.r);return{t:"Continue: "+R.t,s:"Pick up where you left off",f:()=>startRound(S.pos.r)}}
@@ -1323,6 +1579,7 @@ function home(){
   <svg class="ecg" viewBox="0 0 300 60" aria-label="Progress to ${esc(n?n[1]:"top rank")}"><path d="${ECG}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linejoin="round"/><clipPath id="ecgC"><rect width="${Math.max(6,pct*300)}" height="60"/></clipPath><path d="${ECG}" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linejoin="round" clip-path="url(#ecgC)"/></svg>
   <div class="meta"><span>${S.xp} XP</span><span>${n?(n[0]-S.xp)+" XP to "+esc(n[1]):"Top rank reached"}</span></div>
   <p class="nudge">${esc(nudge())}</p></section>
+ ${feedCard()}
  <section class="sec"><button class="clearn" id="clGo" style="--gc:${cl.c.col}"><span class="cband">${IC(cl.c.icon,"ic")}</span><span class="cbody"><span class="eyebrow">Continue learning · ${esc(cl.c.t)}</span><b>${esc(cl.t)}</b><span>${esc(cl.s)}</span><span class="cprog"><i style="width:${cs.pct}%"></i></span><span class="cmeta">${cs.pct}% of the course</span></span></button></section>
  ${questCard()}
  <section class="sec"><button class="card readyc" id="rdGo"><span class="rch"><b>Exam readiness</b><span class="muted small">Practice mastered for each exam · tap for details</span></span>${miniRings()}</button></section>
@@ -1331,7 +1588,7 @@ function home(){
  ${pend.length&&!/coach has/.test(c.t)?`<section class="sec"><button class="card row-card" id="bGo"><span class="eyebrow">New from your coach</span><b>${esc(pend[0].t)}</b><span>${pend[0].qs.length} questions</span><i>›</i></button></section>`:""}
  ${!me&&Cloud.cfg().url?`<section class="sec"><button class="card row-card" id="acGo"><span class="eyebrow">Back up your progress</span><b>Sign in so Dad can see your progress</b><span>Takes a minute — just your email</span><i>›</i></button></section>`:""}
  ${saveOk?"":`<p class="tell">Your browser isn’t saving automatically. Use Me → Save code after each session.</p>`}`;
- $("clGo").onclick=cl.f;$("rdGo").onclick=readinessView;if($("cGo"))$("cGo").onclick=c.f;if($("acGo"))$("acGo").onclick=()=>accountView();bindQuests();const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
+ $("feedGo").onclick=feedView;$("clGo").onclick=cl.f;$("rdGo").onclick=readinessView;if($("cGo"))$("cGo").onclick=c.f;if($("acGo"))$("acGo").onclick=()=>accountView();bindQuests();const m=$("msGo");if(m)m.onclick=roadmap;const b=$("bGo");if(b)b.onclick=()=>startRound(pend[0].id);
  const pb=$("petBtn");pb.onclick=()=>{pb.classList.remove("hop");void pb.offsetWidth;pb.classList.add("hop");chime(2);const bb=$("bubble");bb.hidden=false;const q=quests().find(x=>!x.done);bb.textContent=activeOn(today())?pick(PETLINES)+"Harshi!"+(q?" Next on your plan: "+q.t+".":" Today’s plan is done!"):"I missed you! Do one thing from today’s plan to wake me up.";clearTimeout(bb._t);bb._t=setTimeout(()=>bb.hidden=true,4500)};
  hero();
 }
@@ -1893,7 +2150,8 @@ function migrate(){
  ["r3_bed","m2"].forEach(id=>wrap(S.ans,id));
  S.checkins.forEach(c=>wrap(c,"w3b"));wrap(S.wk,"w3b");
  if((S.schema||1)<2){Object.values((S.math&&S.math.sk)||{}).forEach(st=>{if(st.m>0&&!st.last)st.last=today()});S.schema=2}
- ["resume","units","challenges","certs","games"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.math=S.math||{sk:{},placed:false,tests:[]};
+ ["resume","units","challenges","certs","games"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});
+ if(!S.flow||typeof S.flow!=="object")S.flow={d:{},taught:{}};S.flow.d=S.flow.d||{};S.flow.taught=S.flow.taught||{};{const ks=Object.keys(S.flow.d).sort();while(ks.length>60)delete S.flow.d[ks.shift()]}S.math=S.math||{sk:{},placed:false,tests:[]};
  save();
 }
 function regBonus(b){b.qs.forEach(q=>QM[q.id]={...q,round:b.id})}
@@ -1932,7 +2190,7 @@ function start(d){
  home();
 }
 H?.snapshot?.(()=>({S}));
-Object.defineProperty(window,"__coach",{value:Object.freeze({state:()=>S,view:()=>V})});
+Object.defineProperty(window,"__coach",{value:Object.freeze({state:()=>S,view:()=>V,feed:()=>F,flowDay:()=>fday()})});
 if(H?.ready)H.ready(start);else start(H?.data??{});
 addEventListener("claude:export",e=>e.detail.setRows("#app",Object.values(QM).filter(q=>S.ans[q.id]!==undefined).map(q=>({Question:q.q,Answer:txt(q.id)}))));
 }

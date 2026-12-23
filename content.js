@@ -372,5 +372,5 @@
 
   /* Banks of how many distinct items each skill has (for tests). */
   const SIZE = { en_infer: INFER.reduce((a, p) => a + p.Q.length, 0), en_vocab: VOCAB.length, en_arg: ARG.length, ucat_vr: VR.reduce((a, p) => a + p.S.length, 0), ucat_sjt: SJT.length, sci_gene: SCI_EXTRA.sci_gene.length, sci_method: SCI_EXTRA.sci_method.length };
-  window.Content = { TAGS, SKILL_TAGS, PACE, TARGETS, COURSES, SKILLS, SCI_EX, MIN, gen, has: (id) => !!GEN[id], hasHard, genHard, SIZE, _banks: { INFER, VOCAB, ARG, VR, SYL, SJT, SCI_EXTRA } };
+  window.Content = { TAGS, SKILL_TAGS, PACE, TARGETS, COURSES, SKILLS, SCI_EX, MIN, gen, has: (id) => !!GEN[id], hasHard, genHard, SIZE, _banks: { INFER, VOCAB, ARG, VR, SYL, SJT, SCI_EXTRA, SCI_HARD, SC } };
 })();

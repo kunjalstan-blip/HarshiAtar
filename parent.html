@@ -375,10 +375,20 @@ function updateBrain(X){brainPrep(X);BUI.X=X;if(+$("bT").value>=100){BUI.inst.se
 function kpi(v,l,delta){return`<div class="panel kpi"><b>${v}</b><span>${l}</span>${delta?`<div class="d${/^−|^-/.test(delta)?" neg":""}">${esc(delta)}</div>`:""}</div>`}
 function spark(weeks){const pts=weeks.map((w,i)=>[i*60+10,w.acc==null?null:60-w.acc*0.5]).filter(p=>p[1]!=null);if(pts.length<2)return`<p class="muted small">Accuracy trend appears after two weeks of practice.</p>`;
  return`<svg class="spark" viewBox="0 0 320 64" role="img" aria-label="Accuracy over the last six weeks"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--acc)"/>`).join("")}</svg><p class="muted small">Weekly accuracy, last 6 weeks: ${weeks.map(w=>w.acc==null?"—":w.acc+"%").join(" · ")}</p>`}
+function feedPanel(X){
+ const d=((X.S.flow||{}).d)||{},days=[];for(let i=13;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);const k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");days.push([t,d[k]||{s:0,n:0,ok:0,xp:0,best:0}])}
+ const td=days.at(-1)[1],wk=days.slice(-7),hit=wk.filter(x=>x[1].s>=1800).length,mx=45*60,H=120,W=560,bw=W/14;
+ const bars=days.map(([t,e],i)=>{const h=Math.max(e.s?3:0,Math.min(1,e.s/mx)*H);return`<rect x="${i*bw+5}" y="${H-h+4}" width="${bw-10}" height="${h}" rx="4" fill="${e.s>=1800?"var(--ok)":"var(--acc)"}" opacity="${e.s?1:.25}"><title>${t.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})}: ${Math.round(e.s/60)} min, ${e.n} cards</title></rect><text x="${i*bw+bw/2}" y="${H+22}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${t.toLocaleDateString("en-AU",{weekday:"narrow"})}</text>`}).join("");
+ const gy=H-1800/mx*H+4;
+ return`<div class="panel" style="margin-top:16px"><div class="chead"><h2>Daily feed</h2><span class="muted small">Goal 30 min a day · wraps up at 45</span></div>
+ <div class="grid g4" style="margin:8px 0 12px">${kpi(Math.round(td.s/60)+" min","Today",td.s>=1800?"Goal done":"")}${kpi(td.n,"Cards today",td.n?Math.round(td.ok/td.n*100)+"% right":"")}${kpi(td.best||0,"Best run today")}${kpi(hit+" of 7","Days at goal this week")}</div>
+ <svg viewBox="0 0 ${W} ${H+30}" style="width:100%;height:auto;max-height:190px" role="img" aria-label="Feed minutes for the last 14 days">${bars}<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--ok)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W-2}" y="${gy-5}" text-anchor="end" font-size="12" fill="var(--ok)" font-weight="700">30 min</text></svg>
+ <p class="muted small">Only active time counts: the clock pauses when she switches away or stops touching the screen for over a minute.</p></div>`}
 function overview(X){
  const tot=(D.courses||[]).reduce((a,c)=>a+c.lessons_done,0),acc=X.weeks.at(-1).acc,accP=X.weeks.at(-2).acc,dT=X.timeWeek-X.timePrev;
  const al=alerts(X);
  return`<div class="grid g4">${kpi(mins(X.timeWeek),"Time learning this week",X.timePrev||X.timeWeek?(dT>=0?"+":"−")+mins(Math.abs(dT))+" vs last week":"")}${kpi(X.streak+" day"+(X.streak===1?"":"s"),"Current streak")}${kpi(tot,"Lessons at Proficient or better",X.lessonsWeek?X.lessonsWeek+" practice sets this week":"")}${kpi(acc==null?"—":acc+"%","Accuracy this week",acc!=null&&accP!=null?(acc-accP>=0?"+":"−")+Math.abs(acc-accP)+" points vs last week":"")}</div>
+ ${feedPanel(X)}
  ${brainCard(X)}
  <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Needs attention</h2>${al.length?al.map(a=>`<div class="alert ${a[0]}"><i></i><div><b>${esc(a[1])}</b><span class="muted small">${esc(a[2])}</span></div></div>`).join(""):`<p class="muted">Nothing needs attention right now.</p>`}</div>
  <div class="panel"><h2>Talk to Harshi about…</h2><ul class="talk">${talkAbout(X).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>
