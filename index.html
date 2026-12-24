@@ -327,7 +327,13 @@ body[data-v=feed]{overflow:hidden;padding:0}
 .feedc{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#2337ff;color:#fff;border-radius:24px;padding:18px;border:0}
 .fcring{position:relative;flex:none;width:64px;height:64px}.fcring svg{width:64px;height:64px}.fcring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Outfit,system-ui,sans-serif;font-size:20px}
 .fcb b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:21px;margin-bottom:2px}.fcb span{font-size:15px;color:rgba(255,255,255,.85)}
-@media (prefers-reduced-motion:reduce){.fcard.in,.fcard.out,.fres,.fban.in,.fhint::before{animation:none!important}.fgo.auto::after{animation:none!important;display:none}}
+.fback{margin-left:-2px}.fback[hidden]{display:none}
+.fcard.rev{z-index:3;filter:saturate(.8)}.fcard.rin{animation:frin .38s cubic-bezier(.2,.8,.2,1)}@keyframes frin{from{transform:translateY(-38%);opacity:0}}
+.frevtag{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:99px;background:#ffd23f;color:#1b1200;font-size:13px;font-weight:800}
+.fneg,.negb{flex:none;min-width:52px;min-height:58px;border-radius:16px;font-size:24px;font-weight:800;line-height:1}
+.fnum .fneg{background:rgba(255,255,255,.2)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4)!important}.fnum .fneg.on{background:#ffd23f!important;color:#1b1200!important;border-color:#ffd23f!important}
+.numrow .negb{min-height:52px;border-radius:12px;background:#fff!important;color:#14173a!important;border:2px solid #14173a!important;box-shadow:none!important}.numrow .negb.on{background:#14173a!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.fcard.rin,.fcard.in,.fcard.out,.fres,.fban.in,.fhint::before{animation:none!important}.fgo.auto::after{animation:none!important;display:none}}
 </style>
 <main class="wrap" id="app" aria-live="polite"></main>
 <button id="fab" class="fab" aria-label="Ask your coach"></button>
@@ -1110,6 +1116,8 @@ function fday(){S.flow=S.flow||{};S.flow.d=S.flow.d||{};S.flow.taught=S.flow.tau
 let F=null,fAuto=null;
 function feedNew(){F={day:today(),n:0,combo:0,hist:[],miss:{},lv:[],gain:{},card:null,next:null,ans:null,lastAct:Date.now(),inGame:false,gi:R0(GM.LIST.length),qk:R0(5),t0:0,cnt:0,ok:0,swiped:0}}
 const R0=n=>Math.floor(Math.random()*n);
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-neg]");if(!b)return;ev.preventDefault();const inp=$(b.dataset.neg);if(!inp||inp.disabled)return;
+ const v=inp.value.trim();inp.value=/^[-−–]/.test(v)?v.replace(/^[-−–]\s*/,""):"-"+v;b.classList.toggle("on",inp.value.startsWith("-"));try{inp.focus({preventScroll:true});inp.setSelectionRange(inp.value.length,inp.value.length)}catch(x){}});
 ["pointerdown","keydown","touchstart","wheel"].forEach(ev=>addEventListener(ev,()=>{if(F)F.lastAct=Date.now()},{passive:true}));
 setInterval(()=>{if(!F||F.day!==today())return;const on=(V==="feed"||F.inGame)&&!document.hidden&&Date.now()-F.lastAct<75000;if(!on)return;
  const e=fday();if(e.s>=FEED_CAP)return;e.s++;if(e.s%15===0)save();if(V==="feed")feedHud();
@@ -1138,14 +1146,14 @@ function feedView(){
  if(!F||F.day!==today())feedNew();V="feed";chrome();
  const e=fday();
  $("app").innerHTML=`<section id="feed" class="feed" aria-label="Feed">
- <div class="ftop"><button class="fx" id="fX" aria-label="Close the feed">${IC("x","ic")}</button>
+ <div class="ftop"><button class="fx" id="fX" aria-label="Close the feed">${IC("x","ic")}</button><button class="fx fback" id="fBack" aria-label="Go back to the previous card" hidden><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
   <div class="fring" id="fRing" role="img"></div><span class="fcombo" id="fCombo"></span><span class="fxp" id="fXp"></span></div>
  <div class="fstage" id="fStage"></div><div id="fBan" class="fban" hidden></div></section>`;
- $("fX").onclick=()=>{clearTimeout(fAuto);save();home()};
+ $("fX").onclick=()=>{clearTimeout(fAuto);save();home()};$("fBack").onclick=()=>feedBack();F.rv=null;
  const st=$("fStage");let y0=null,x0=null;
  st.addEventListener("touchstart",ev=>{y0=ev.touches[0].clientY;x0=ev.touches[0].clientX},{passive:true});
  st.addEventListener("touchend",ev=>{if(y0==null)return;const dy=ev.changedTouches[0].clientY-y0,dx=ev.changedTouches[0].clientX-x0;y0=null;
-  const card=st.querySelector(".fcard.cur");const sc=card&&card.scrollHeight>card.clientHeight+4;if(dy<-70&&Math.abs(dy)>Math.abs(dx)*1.4&&(!sc||card.scrollTop+card.clientHeight>=card.scrollHeight-6))feedSwipe()},{passive:true});
+  const card=st.querySelector(".fcard.cur");const sc=card&&card.scrollHeight>card.clientHeight+4;if(dy<-70&&Math.abs(dy)>Math.abs(dx)*1.4&&(!sc||card.scrollTop+card.clientHeight>=card.scrollHeight-6))feedSwipe();else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.4&&(!card||card.scrollTop<=2))feedBack()},{passive:true});
  let wl=0;st.addEventListener("wheel",ev=>{const card=st.querySelector(".fcard.cur");if(card&&card.scrollHeight>card.clientHeight+4&&card.scrollTop+card.clientHeight<card.scrollHeight-6)return;if(ev.deltaY>40&&Date.now()-wl>900){wl=Date.now();feedSwipe()}},{passive:true});
  feedHud();
  if(e.s>=FEED_CAP)return feedWrap();
@@ -1160,11 +1168,25 @@ function feedHud(){const e=fday(),m=Math.floor(e.s/60),p=Math.min(1,e.s/FEED_GOA
  const c=$("fCombo");c.innerHTML=F.combo>=2?`${IC("flame","ic")} ${F.combo}${F.combo>=10?" · ×3":F.combo>=5?" · ×2":""}`:"";c.classList.toggle("hot",F.combo>=5);
  $("fXp").textContent=`+${e.xp} XP`}
 function feedBanner(icon,a,b){const el=$("fBan");if(!el)return toast(icon,a,b);el.innerHTML=`${IC(icon,"ic")}<span><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:""}</span>`;el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},3400)}
-function feedSwipe(){if(!F||!F.card)return;if(F.card.k==="q"&&!F.ans){F.combo=0;F.swiped++;feedHud()}if(F.card.k==="sprint"&&F.sp&&F.sp.on)return;feedNext()}
+function feedSwipe(){if(!F)return;if(F.rv!=null)return feedFwd();if(!F.card)return;if(F.card.k==="q"&&!F.ans){F.combo=0;F.swiped++;feedHud()}if(F.card.k==="sprint"&&F.sp&&F.sp.on)return;feedNext()}
 function feedNext(){
- clearTimeout(fAuto);clearInterval(F.spT);const e=fday();
+ clearTimeout(fAuto);clearInterval(F.spT);if(F.rv!=null)reviewClose();keepPast();const e=fday();
  if(e.s>=FEED_CAP)return feedWrap();
  F.n++;const c=F.next||makeCard(F.n);F.next=null;F.card=c;F.ans=null;if(c.sk)F.hist.push(c.sk);renderCard(c,true)}
+/* Every answered card is kept (up to 40) so she can swipe down or tap the back arrow to see it again, with its answer and working. */
+function keepPast(){const el=$("fStage")&&$("fStage").querySelector(".fcard.cur");if(!el||!F.card||!F.ans||F.card.k==="game")return;
+ const cl=el.cloneNode(true);cl.classList.remove("cur","in","out");cl.querySelectorAll(".fhint,#fGo,.fskip,.calc,#calcB").forEach(x=>x.remove());cl.querySelectorAll("details").forEach(d=>d.open=true);cl.querySelectorAll("button,input").forEach(b=>{b.disabled=true;b.removeAttribute("id")});
+ F.past=(F.past||[]).concat({h:cl.outerHTML,ok:F.ans.ok}).slice(-40);fbackBtn()}
+function fbackBtn(){const b=$("fBack");if(b)b.hidden=!(F&&F.past&&F.past.length&&(F.rv==null?F.past.length:F.rv>0))}
+function feedBack(){if(!F||!F.past||!F.past.length)return;clearTimeout(fAuto);
+ if(F.rv==null)F.rv=F.past.length-1;else if(F.rv>0)F.rv--;else return;reviewShow(-1)}
+function feedFwd(){if(F.rv==null)return;if(F.rv<F.past.length-1){F.rv++;reviewShow(1)}else reviewClose(true)}
+function reviewShow(dir){const st=$("fStage");let ov=st.querySelector(".fcard.rev");const d=document.createElement("div");d.innerHTML=F.past[F.rv].h;const el=d.firstElementChild;el.classList.add("rev",dir<0?"rin":"in");
+ const back=F.past.length-F.rv;el.insertAdjacentHTML("afterbegin",`<p class="frevtag">Looking back · ${back} card${back>1?"s":""} ago${F.past[F.rv].ok?"":" · you missed this one"}</p>`);
+ el.insertAdjacentHTML("beforeend",`<button class="fgo" data-rvback>${back>1?"Forward":"Back to where I was"}</button><button class="fskip" data-rvlive>Return to the feed</button>`);
+ el.querySelector("[data-rvback]").onclick=()=>feedFwd();el.querySelector("[data-rvlive]").onclick=()=>reviewClose(true);
+ if(ov)ov.remove();st.append(el);fbackBtn()}
+function reviewClose(anim){const ov=$("fStage")&&$("fStage").querySelector(".fcard.rev");F.rv=null;if(ov){if(anim){ov.classList.add("out");setTimeout(()=>ov.remove(),360)}else ov.remove()}fbackBtn()}
 function cardShell(c,inner){const co=c.sk&&courseOf(c.sk),col=c.boss?"#141a3a":FCOL[c.k==="q"?(co?co.id:"maths"):c.k];return`<article class="fcard${c.boss?" boss":""}" style="--fc:${col}">${inner}</article>`}
 function renderCard(c,anim){
  const st=$("fStage");if(!st)return;const old=st.querySelector(".fcard.cur");F.t0=Date.now();
@@ -1173,7 +1195,7 @@ function renderCard(c,anim){
   h=`<p class="fmeta"><span>${esc(co?co.t:"")}</span><span>${esc(s.t)}</span><span class="lvchip l${c.L}">${LVN[c.L]}</span>${c.boss?`<span class="fboss">${IC("trophy","ic")} Boss · ×3 XP</span>`:""}</p>
   ${q.passage?`<div class="fpass">${esc(q.passage)}</div>`:""}${q.table?tableHTML(q.table):""}
   <h2 class="fq">${q.q}</h2>${q.calc?`<button class="fcalc" id="calcB">${IC("calc","ic")} Calculator</button>${calcHTML()}`:""}
-  ${q.type==="mc"?`<div class="fopts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="fop" data-i="${i}">${o}</button>`).join("")}</div>`:`<div class="fnum"><input id="fIn" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer">${q.unit?`<span>${esc(q.unit)}</span>`:""}<button class="fchk" id="fChk">Check</button></div>`}
+  ${q.type==="mc"?`<div class="fopts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="fop" data-i="${i}">${o}</button>`).join("")}</div>`:`<div class="fnum"><button class="fneg" data-neg="fIn" aria-label="Make the answer negative or positive">±</button><input id="fIn" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer">${q.unit?`<span>${esc(q.unit)}</span>`:""}<button class="fchk" id="fChk">Check</button></div>`}
   <div class="ffb" id="fFb"></div>`}
  else if(c.k==="lesson"){const s=SKM[c.sk];let ex=s.ex?{q:esc(s.ex.q),a:esc(s.ex.a)}:null;
   if(MG.G[c.sk]){const e=MG.G[c.sk](Math.max(1,lvlFor(rating(c.sk),c.sk)-1),mctx());ex={q:e.q,a:e.type==="mc"?e.opts[e.a]:MG.N(e.a)+(e.unit?(e.unit==="%"?"%":" "+esc(e.unit)):""),steps:e.steps}}
@@ -1300,7 +1322,7 @@ function setView(){
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}${q.table?tableHTML(q.table):""}
  <h2 class="mq">${q.q}</h2>
  ${q.calc?`<button class="btn ghost calcb" id="calcB">${IC("calc","ic")} Calculator</button>${calcHTML()}`:""}
- ${q.type==="mc"?`<div class="opts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
+ ${q.type==="mc"?`<div class="opts${q.keep?" keep":""}">${q.opts.map((o,i)=>`<button class="op" data-i="${i}"${r?" disabled":""}>${o}</button>`).join("")}</div>`:`<div class="numrow">${r?"":`<button class="negb" data-neg="mIn" aria-label="Make the answer negative or positive">±</button>`}<input id="mIn" inputmode="decimal" autocomplete="off" placeholder="Your answer"${r?" disabled":""} value="${r?esc(r.ans):""}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:""}</div>`}
  <div id="mHint"></div><div id="mFb"></div>
  <div class="row" id="mBtns">${r?"":`${q.type==="num"?`<button class="btn" id="mChk">Check</button>`:""}<button class="btn alt" id="mHintB">Hint</button>`}<button class="btn ghost" id="mExit">Save and exit</button></div>
  ${tagChips(q.tags||tagsOf(it.sk))}</section>`;

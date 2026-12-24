@@ -112,7 +112,7 @@
       if (l === 2) {
         const x = R(-8, 10), a = R(3, 9), c = R(1, a - 1), b = nz(-12, 12), d = a * x + b - c * x;
         return { type: "num", a: x, q: `Solve ${a}x ${sgn(b)} = ${c === 1 ? "" : c}x ${d ? sgn(d) : ""}`.trim(), hint: "Get all the x terms on one side and the numbers on the other.",
-          steps: [`${a}x − ${c === 1 ? "" : c}x = ${N(d)} ${sgn(-b)}`, `${a - c}x = ${N(d - b)}`, `x = ${N(d - b)} ÷ ${a - c} = ${N(x)}`] };
+          steps: [`${a}x − ${c === 1 ? "" : c}x = ${N(d)} ${sgn(-b)}`, ...(a - c === 1 ? [`x = ${N(d - b)}`] : [`${a - c}x = ${N(d - b)}`, `x = ${N(d - b)} ÷ ${a - c} = ${N(x)}`])] };
       }
       const k = P([2, 3, 4, 5]), m = P([10, 20, 30, 50]), w = R(8, 40), D = k * w + m;
       return { type: "num", a: w, unit: "kg", q: `A dose formula is D = ${k}w + ${m}, where D is the dose in mg and w is weight in kg. If D = ${D}, what is w?`,
