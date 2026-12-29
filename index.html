@@ -333,6 +333,14 @@ body[data-v=feed]{overflow:hidden;padding:0}
 .fneg,.negb{flex:none;min-width:52px;min-height:58px;border-radius:16px;font-size:24px;font-weight:800;line-height:1}
 .fnum .fneg{background:rgba(255,255,255,.2)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4)!important}.fnum .fneg.on{background:#ffd23f!important;color:#1b1200!important;border-color:#ffd23f!important}
 .numrow .negb{min-height:52px;border-radius:12px;background:#fff!important;color:#14173a!important;border:2px solid #14173a!important;box-shadow:none!important}.numrow .negb.on{background:#14173a!important;color:#fff!important}
+.tch h4{margin:14px 0 4px;font-size:14px;font-weight:800;letter-spacing:.01em}.tch h4:first-child{margin-top:4px}.tch p{margin:0 0 6px;line-height:1.5}.tch ol{margin:0 0 6px;padding-left:20px;line-height:1.55}
+.feed .tch{font-size:16px;color:rgba(255,255,255,.94)}.feed .tch h4{color:#ffe28a}
+.fb .tch h4{color:var(--ink,#14173a)}.fb .tch{font-size:15px}
+.pun{margin:8px 0 6px}.punh{font-weight:700;margin:0 0 6px}.pun table{border-collapse:collapse;font-family:Outfit,system-ui,sans-serif;font-size:20px}.pun th,.pun td{width:52px;height:44px;text-align:center;border:1.5px solid currentColor}.pun th{border-color:transparent;font-weight:800;opacity:.85}
+.pun td{border:1.5px solid rgba(255,255,255,.55)!important;background:rgba(255,255,255,.08)}.fb .pun td{border-color:#b9bedc!important;background:#fff}.pun td.rec{background:#ffd23f!important;color:#1b1200}.punk{font-size:14px;margin:8px 0 0;opacity:.9}
+.frow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.fsec{flex:1;min-width:150px;min-height:46px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15px;border:1.5px solid rgba(255,255,255,.35)}.fsec:disabled{opacity:.8;background:rgba(255,210,63,.25)}
+.feed .ai{background:rgba(0,0,0,.2);border-radius:14px;padding:12px 14px;margin:8px 0;color:#fff}.tchw{font-size:14px;opacity:.85}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.fcard.rin,.fcard.in,.fcard.out,.fres,.fban.in,.fhint::before{animation:none!important}.fgo.auto::after{animation:none!important;display:none}}
 </style>
 <main class="wrap" id="app" aria-live="polite"></main>
@@ -443,6 +451,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color
 <script src="games.js"></script>
 <script src="content.js"></script>
 <script src="more.js"></script>
+<script src="teach.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="cloud.js"></script>
 <script src="config.js"></script>
@@ -1013,6 +1022,20 @@ function openLesson(c,l){S.resume=S.resume||{};S.resume[c.id]=l;S.lastCourse=c.i
 function certCheck(){S.certs=S.certs||{};for(const c of CL){if(S.certs[c.id])continue;const s=courseStats(c);if(s.done===s.total){S.certs[c.id]=today();S.xp+=100;save();setTimeout(()=>{confetti();chime(3);toast("trophy","Certificate earned!",c.t+" complete")},400);try{Cloud.event({kind:"certificate",course:c.id})}catch(e){}}}}
 function tagChips(tags){if(!tags.length)return"";const seen=new Set();return`<div class="tags"><span class="tlab">Where this shows up</span>${tags.filter(t=>CT.TAGS[t]&&!seen.has(CT.TAGS[t].t)&&seen.add(CT.TAGS[t].t)).map(t=>`<button class="tag tg-${CT.TAGS[t].g.toLowerCase()}" data-tag="${t}" aria-expanded="false">${esc(CT.TAGS[t].t)}</button>`).join("")}<p class="tagwhy" hidden></p></div>`}
 function bindTags(){document.querySelectorAll(".tags").forEach(box=>{const w=box.querySelector(".tagwhy");box.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{const open=b.getAttribute("aria-expanded")==="true";box.querySelectorAll("[data-tag]").forEach(x=>x.setAttribute("aria-expanded","false"));if(open){w.hidden=true;return}b.setAttribute("aria-expanded","true");w.textContent=CT.TAGS[b.dataset.tag].why;w.hidden=false})})}
+/* Explanations that teach: the full working, what probably went wrong with her answer, the idea behind
+   the question (matched to its topic) and a tip for next time. Shared by the feed and practice sets. */
+const TE=window.Teach||{SK:{},topics:()=>[],diagnose:()=>"",mcNote:()=>"",punnett:()=>""};
+function teachHTML(sk,q,v,ok){
+ const k=TE.SK[sk]||[],ideas=TE.topics(sk,q),idea=ideas.length?ideas:k[0]?[k[0]]:[];
+ const mine=ok?"":q.type==="mc"?(v!=null&&q.opts[v]!=null?TE.mcNote(sk,q,v):""):TE.diagnose(q,v);
+ return`<div class="tch"><h4>${MG.G[sk]||q.type==="num"?"The working":"Why that’s the answer"}</h4><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol>${TE.punnett(q)}
+ ${mine?`<h4>About your answer</h4><p>${esc(mine)}</p>`:""}
+ ${idea.length?`<h4>The idea behind it</h4>${idea.map(x=>`<p>${esc(x)}</p>`).join("")}`:""}
+ ${k[2]?`<h4>Next time</h4><p>${esc(k[2])}</p>`:""}</div>`}
+function aiExplain(sk,q,v,ok,box,btn){btn.disabled=true;box.innerHTML=`<p class="tchw">Your coach is writing another explanation…</p>`;
+ const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a);
+ aiText("ask",[{role:"user",content:`I’m a Year 9 student practising ${SKM[sk]?SKM[sk].t:"this"}. ${q.passage?"Passage: "+plainQ(q.passage)+" ":""}Question: ${plainQ(q.q)} ${q.type==="mc"?"Options: "+q.opts.map(plainQ).join(" | ")+". ":""}The correct answer is ${plainQ(right)}. ${ok?"I got it right but want to understand it better.":"My answer was "+plainQ(q.type==="mc"?q.opts[v]:v)+"."} Explain it a different way from a textbook: simply, step by step, with a small everyday example, and say exactly where my thinking probably went wrong. Under 160 words. Finish with one quick way to check my answer next time.`}],90000)
+ .then(a=>{box.innerHTML=a.text?`<div class="ai">${fmt(a.text)}</div>`:`<p class="tchw">${esc(a.err||"No explanation came back.")}</p>`;btn.remove()})}
 /* Question picker: mixes the original templates with the extra ones in more.js, and avoids repeats.
    It remembers (on this device) when each exact question was last shown and the last few templates per skill,
    then picks the least-recently-seen option out of several tries. */
@@ -1175,7 +1198,7 @@ function feedNext(){
  F.n++;const c=F.next||makeCard(F.n);F.next=null;F.card=c;F.ans=null;if(c.sk)F.hist.push(c.sk);renderCard(c,true)}
 /* Every answered card is kept (up to 40) so she can swipe down or tap the back arrow to see it again, with its answer and working. */
 function keepPast(){const el=$("fStage")&&$("fStage").querySelector(".fcard.cur");if(!el||!F.card||!F.ans||F.card.k==="game")return;
- const cl=el.cloneNode(true);cl.classList.remove("cur","in","out");cl.querySelectorAll(".fhint,#fGo,.fskip,.calc,#calcB").forEach(x=>x.remove());cl.querySelectorAll("details").forEach(d=>d.open=true);cl.querySelectorAll("button,input").forEach(b=>{b.disabled=true;b.removeAttribute("id")});
+ const cl=el.cloneNode(true);cl.classList.remove("cur","in","out");cl.querySelectorAll(".fhint,#fGo,.fskip,.calc,#calcB,.frow").forEach(x=>x.remove());cl.querySelectorAll("details").forEach(d=>d.open=true);cl.querySelectorAll("button,input").forEach(b=>{b.disabled=true;b.removeAttribute("id")});
  F.past=(F.past||[]).concat({h:cl.outerHTML,ok:F.ans.ok}).slice(-40);fbackBtn()}
 function fbackBtn(){const b=$("fBack");if(b)b.hidden=!(F&&F.past&&F.past.length&&(F.rv==null?F.past.length:F.rv>0))}
 function feedBack(){if(!F||!F.past||!F.past.length)return;clearTimeout(fAuto);
@@ -1242,11 +1265,14 @@ function feedAnswer(v){
  if(!F.reteach&&!F.next)F.next=makeCard(F.n+1);
  el.querySelector("#fFb").innerHTML=`<div class="fres ${ok?"ok":"no"}"><p class="fverd"><b>${ok?pick(["Correct!","Nailed it.","Yes!","Spot on."]):"Not quite."}</b>${ok?"":` The answer is <b>${right}</b>.`}${xp?` <span class="xpg">+${xp} XP</span>`:""}${dr?` <span class="rchg${dr<0?" dn":""}">rating ${dr>0?"+":""}${dr}</span>`:""}</p>
   ${after>before?`<p class="fup">${IC("bolt","ic")} Level up: ${esc(SKM[sk].t)} is now <b>${LVN[after]}</b></p>`:after<before?`<p class="fdown">Easing ${esc(SKM[sk].t)} back to ${LVN[after]} to lock it in.</p>`:""}
-  <details class="fwhy"${ok?"":" open"}><summary>${MG.G[sk]?"Show the working":"Why"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+  ${teachHTML(sk,q,v,ok)}<div id="fAi"></div>
+  <div class="frow">${F.reteach?"":`<button class="fsec" id="fTeach">Teach me this properly</button>`}${aiOn()?`<button class="fsec" id="fExp">Explain it another way</button>`:""}</div>
   ${F.reteach?`<p class="fnext">Two misses on this one — next, a quick look at the idea.</p>`:`<p class="fnext">Up next: <b>${teaser(F.next)}</b></p>`}
   <button class="fgo" id="fGo">Next</button></div>`;
  el.querySelector("#fGo").onclick=()=>feedNext();
- if(ok)autoNext(el,c.boss?2600:1700);maybeDrop();feedHud();
+ const tb=el.querySelector("#fTeach");if(tb)tb.onclick=()=>{F.reteach=sk;F.next=null;tb.disabled=true;tb.textContent="A 60-second lesson on this is next";const n=el.querySelector(".fnext");if(n)n.innerHTML="Up next: <b>a 60-second lesson, then one to try</b>"};
+ const xb=el.querySelector("#fExp");if(xb)xb.onclick=()=>aiExplain(sk,q,v,ok,el.querySelector("#fAi"),xb);
+ maybeDrop();feedHud();
  const ffb=el.querySelector("#fFb");setTimeout(()=>{try{ffb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}},60)}
 function quickAnswer(c,i,el){
  if(F.ans)return;let ok,why,right;
@@ -1260,7 +1286,7 @@ function quickAnswer(c,i,el){
  F.next=F.next||makeCard(F.n+1);
  el.querySelector("#fFb").innerHTML=`<div class="fres ${ok?"ok":"no"}"><p class="fverd"><b>${ok?pick(["Correct!","Yes!","Got it."]):c.k==="fact"?`It’s a ${right.toLowerCase()}.`:"Not quite."}</b>${!ok&&c.k!=="fact"?` It’s <b>${esc(right)}</b>.`:""}${xp?` <span class="xpg">+${xp} XP</span>`:""}</p><p class="fwhy">${esc(why)}</p>
   <p class="fnext">Up next: <b>${teaser(F.next)}</b></p><button class="fgo" id="fGo">Next</button></div>`;
- el.querySelector("#fGo").onclick=()=>feedNext();if(ok)autoNext(el,c.k==="fact"?2600:1700);maybeDrop();feedHud()}
+ el.querySelector("#fGo").onclick=()=>feedNext();maybeDrop();feedHud()}
 function sprint(c,el){
  const box=el.querySelector("#fSp"),T=20;let score=0,q=GM.mathQ(c.lv),t0=Date.now();F.sp={on:true};
  const draw=()=>{box.innerHTML=`<div class="fspbar"><i id="fSpT"></i></div><p class="fsq">${esc(q.q)} =</p><div class="fnum"><input id="fSpIn" inputmode="numeric" autocomplete="off" aria-label="Answer"><span class="fscore">${score}</span></div><button class="fskip" id="fSpSkip">Skip this sum</button>`;
@@ -1348,9 +1374,10 @@ function setView(){
   const right=q.type==="mc"?q.opts[q.a]:MG.N(q.a)+(q.unit?(q.unit==="%"?"%":" "+esc(q.unit)):"");
   const pace=m.timed?CT.PACE[it.sk]:0,secs=r.ms!=null?Math.round(r.ms/1000):null;
   $("mFb").innerHTML=`<div class="fb"><b>${r.ok?pick(["Correct!","Nailed it.","Yes!"]):"Not quite."}</b> ${r.ok?"":"The answer is <b>"+right+"</b>."}${r.ok&&!r.hint?` <span class="xpg">+5 XP</span>`:""}${r.dr?` <span class="rchg${r.dr<0?" dn":""}">rating ${r.dr>0?"+":""}${r.dr}</span>`:""}${pace&&secs!=null?` <span class="pchip${secs>pace?" over":""}">${secs}s · ${secs<=pace?"on pace":"over by "+(secs-pace)+"s"}</span>`:""}
-   <details${r.ok?"":" open"}><summary>${MG.G[it.sk]?"Show the working":"Why"}</summary><ol>${q.steps.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+   ${teachHTML(it.sk,q,r.ans,r.ok)}${m.reteach?"":`<button class="btn alt sm" id="mTeach">Teach me this properly</button>`}
    ${m.reteach?`<p class="tell">Two misses in a row — next, a quick look at the idea again.</p>`:""}
    <div id="mAi"></div><div class="row"><button class="btn" id="mNext">${m.reteach?"Review the idea":m.i+1<m.qs.length?"Next":"See results"}</button>${aiOn()?`<button class="btn alt" id="mExp">Explain another way</button>`:""}</div></div>`;
+  {const tb=$("mTeach");if(tb)tb.onclick=()=>{m.reteach=it.sk;save();tb.disabled=true;tb.textContent="The lesson comes next";$("mNext").textContent="Review the idea"}}
   $("mNext").onclick=()=>{m.i++;m.hint=null;m.note=m.note&&/step up/.test(m.note)&&m.qs[m.i]&&m.qs[m.i].sk===it.sk?m.note:"";save();if(m.reteach)return reteachView(m.reteach);if(m.i>=m.qs.length)finishSet();else setView()};$("mNext").focus({preventScroll:true});
   const ex=$("mExp");if(ex)ex.onclick=async()=>{ex.disabled=true;$("mAi").innerHTML=`<p class="muted small">Your coach is writing an explanation…</p>`;
    const a=await aiText("ask",[{role:"user",content:`I’m practising ${s.t}. ${q.passage?"Passage: "+plainQ(q.passage)+" ":""}Question: ${plainQ(q.q)} The correct answer is ${plainQ(right)}. ${r.ok?"I got it right but want to understand it better.":"My answer was "+plainQ(q.type==="mc"?q.opts[r.ans]:r.ans)+"."} Explain it simply, step by step, like Khan Academy, in under 150 words, and tell me a quick way to check my answer. No web search needed.`}],90000);
