@@ -1176,8 +1176,8 @@ function feedView(){
  const st=$("fStage");let y0=null,x0=null;
  st.addEventListener("touchstart",ev=>{y0=ev.touches[0].clientY;x0=ev.touches[0].clientX},{passive:true});
  st.addEventListener("touchend",ev=>{if(y0==null)return;const dy=ev.changedTouches[0].clientY-y0,dx=ev.changedTouches[0].clientX-x0;y0=null;
-  const card=st.querySelector(".fcard.cur");const sc=card&&card.scrollHeight>card.clientHeight+4;if(dy<-70&&Math.abs(dy)>Math.abs(dx)*1.4&&(!sc||card.scrollTop+card.clientHeight>=card.scrollHeight-6))feedSwipe();else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.4&&(!card||card.scrollTop<=2))feedBack()},{passive:true});
- let wl=0;st.addEventListener("wheel",ev=>{const card=st.querySelector(".fcard.cur");if(card&&card.scrollHeight>card.clientHeight+4&&card.scrollTop+card.clientHeight<card.scrollHeight-6)return;if(ev.deltaY>40&&Date.now()-wl>900){wl=Date.now();feedSwipe()}},{passive:true});
+  const card=st.querySelector(".fcard.rev")||st.querySelector(".fcard.cur");const sc=card&&card.scrollHeight>card.clientHeight+4;if(dy<-70&&Math.abs(dy)>Math.abs(dx)*1.4&&(!sc||card.scrollTop+card.clientHeight>=card.scrollHeight-6))feedSwipe();else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.4&&(!card||card.scrollTop<=2))feedBack()},{passive:true});
+ let wl=0;st.addEventListener("wheel",ev=>{const card=st.querySelector(".fcard.rev")||st.querySelector(".fcard.cur");if(card&&card.scrollHeight>card.clientHeight+4&&card.scrollTop+card.clientHeight<card.scrollHeight-6)return;if(ev.deltaY>40&&Date.now()-wl>900){wl=Date.now();feedSwipe()}},{passive:true});
  feedHud();
  if(e.s>=FEED_CAP)return feedWrap();
  if(F.card&&!F.ans)renderCard(F.card,false);else feedNext();
